@@ -98,7 +98,7 @@ export const CURRICULUM_STAGES = [
     number: '06',
     category: 'data',
     moduleKey: 'stage-05-07',
-    available: false,
+    available: true,
     has3D: true,
     duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'Arrays', km: 'បញ្ជីទិន្នន័យ (Arrays)' },

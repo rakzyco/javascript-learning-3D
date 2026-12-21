@@ -50,6 +50,8 @@ let splitRatio = 50; // percentage for left column in split mode
 let activeStepIndex = 0;
 let stepPlayTimer = null;
 let threeStage = null;
+let activeVisualizer = null;
+let visualizerMountSeq = 0;
 let noteSaveTimer = null;
 let lessonLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
 let lastLoadError = null;
@@ -261,8 +263,14 @@ async function executeCurrentCode() {
   const result = await runCodeInSandbox(textarea.value);
   renderConsoleOutput(result);
 
-  if (result.ok && threeStage && result.sceneCommands.length > 0) {
-    threeStage.applyCommands(result.sceneCommands);
+  if (result.ok && result.sceneCommands.length > 0) {
+    if (threeStage) {
+      threeStage.applyCommands(result.sceneCommands);
+    }
+    const lastArrayCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncArray');
+    if (lastArrayCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastArrayCmd.items);
+    }
   }
 }
 
@@ -287,6 +295,43 @@ function syncXYZReadouts({ x, y, z }) {
   if (vy) vy.textContent = fy;
   if (vz) vz.textContent = fz;
   if (codeEl) codeEl.textContent = `sceneAPI.setPosition(${fx}, ${fy}, ${fz});`;
+}
+
+/* ---------- Optional Interactive Data Visualizer Mounting (Phase 3B) ---------- */
+function destroyActiveVisualizer() {
+  visualizerMountSeq += 1;
+  if (activeVisualizer && typeof activeVisualizer.destroy === 'function') {
+    activeVisualizer.destroy();
+  }
+  activeVisualizer = null;
+}
+
+async function mountDataVisualizer(lesson) {
+  destroyActiveVisualizer();
+  if (!lesson || !lesson.dataVisualizer) return;
+
+  const host = document.getElementById('sec-data-visualizer');
+  if (!host) return;
+
+  const seq = ++visualizerMountSeq;
+  try {
+    if (lesson.dataVisualizer === 'array') {
+      const mod = await import('./visualizers/array-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountArrayVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: ({ items, highlightIndices }) => {
+          if (threeStage && typeof threeStage.renderArrayCubes === 'function') {
+            threeStage.renderArrayCubes(items, { highlightIndices });
+          }
+        }
+      });
+    }
+  } catch {
+    if (seq === visualizerMountSeq && host) {
+      host.innerHTML = `<p class="lesson-error-detail">${escapeHtml(t('lessonsUI.loadErrorDesc'))}</p>`;
+    }
+  }
 }
 
 /* ---------- Three.js Mounting ---------- */
@@ -490,6 +535,7 @@ function renderLessonErrorState(lessonId = activeLessonId, error = lastLoadError
 /* ---------- Render Active Lesson ---------- */
 function renderActiveLesson() {
   stopStepPlayback();
+  destroyActiveVisualizer();
   const container = document.getElementById('lesson-detail-container');
   if (!container) return;
 
@@ -731,6 +777,66 @@ function renderActiveLesson() {
           }
         </div>
       </section>
+
+      ${
+        lesson.dataVisualizer
+          ? `<!-- Interactive Data Visualizer (Phase 3B) -->
+      <section class="lesson-block" id="sec-data-visualizer"></section>`
+          : ''
+      }
+
+      ${
+        Array.isArray(lesson.topicGuide) && lesson.topicGuide.length > 0
+          ? `<!-- Complete Topic-by-Topic Guide (Phase 3B) -->
+      <section class="lesson-block" id="sec-topic-guide">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secTopicGuide'))}</h3>
+        <p class="visual3d-desc">${escapeHtml(t('lessonsUI.secTopicGuideDesc'))}</p>
+        <div class="topic-guide-list">
+          ${lesson.topicGuide
+            .map(
+              (topic) => `
+            <details class="topic-guide-card">
+              <summary class="topic-guide-summary">
+                <span class="pill-tag accent">${escapeHtml(topic.num)}</span>
+                <span class="topic-guide-title">${escapeHtml(topic.title[lang] || topic.title.en)}</span>
+                <span class="topic-guide-terms">
+                  ${(topic.terms || []).map((term) => `<span class="code-chip">${escapeHtml(term)}</span>`).join('')}
+                </span>
+              </summary>
+              <div class="topic-guide-body">
+                <p class="lesson-prose">${escapeHtml(topic.explanation[lang] || topic.explanation.en)}</p>
+                <div class="topic-guide-grid">
+                  <div>
+                    <span class="mono-meta">${escapeHtml(t('lessonsUI.topicSyntaxLabel'))}</span>
+                    <pre class="syntax-box"><code>${highlightJavaScript(topic.syntax)}</code></pre>
+                  </div>
+                  <div>
+                    <span class="mono-meta">${escapeHtml(t('lessonsUI.topicOutputLabel'))}</span>
+                    <pre class="expected-output-box"><code>${escapeHtml(topic.output)}</code></pre>
+                  </div>
+                </div>
+                <div class="mistake-compare">
+                  <div class="mistake-col bad">
+                    <span class="mistake-label">${escapeHtml(t('lessonsUI.avoidLabel'))}</span>
+                    <pre><code>${escapeHtml(topic.mistake.bad)}</code></pre>
+                  </div>
+                  <div class="mistake-col good">
+                    <span class="mistake-label">${escapeHtml(t('lessonsUI.correctLabel'))}</span>
+                    <pre><code>${escapeHtml(topic.mistake.good)}</code></pre>
+                  </div>
+                </div>
+                <p class="topic-guide-exercise">
+                  <strong>${escapeHtml(t('lessonsUI.topicExerciseLabel'))}:</strong>
+                  ${escapeHtml(topic.exercise[lang] || topic.exercise.en)}
+                </p>
+              </div>
+            </details>`
+            )
+            .join('')}
+        </div>
+      </section>`
+          : ''
+      }
 
       <!-- 7. Visual Code Execution Stepper + Step-by-Step Explanation -->
       <section class="lesson-block" id="sec-visual-stepper">
@@ -1171,6 +1277,9 @@ function renderActiveLesson() {
   if (prevBtn && prevId) prevBtn.addEventListener('click', () => selectLesson(prevId));
   if (nextBtn && nextId) nextBtn.addEventListener('click', () => selectLesson(nextId));
 
+  // Mount interactive data visualizer if this lesson defines one
+  mountDataVisualizer(lesson);
+
   // Mount Three.js scene if this lesson includes a 3D visual demo
   mountThreeVisual(lesson);
 }
@@ -1259,6 +1368,9 @@ export function refreshLessonsLanguage() {
   updateProgressBanner();
   renderCurriculumList();
   updateMobileCurrentStageLabel();
+  if (activeVisualizer && typeof activeVisualizer.updateLanguage === 'function') {
+    activeVisualizer.updateLanguage();
+  }
 }
 
 export function refreshLessonsTheme() {

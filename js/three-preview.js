@@ -255,10 +255,88 @@ export class LessonThreeStage {
     while (this.group.children.length > 0) {
       const child = this.group.children[0];
       if (child.geometry) child.geometry.dispose();
-      if (child.material) child.material.dispose();
+      if (child.material) {
+        if (child.material.map) child.material.map.dispose();
+        child.material.dispose();
+      }
       this.group.remove(child);
     }
     this.primaryMesh = null;
+  }
+
+  createLabelSprite(index, value, isHighlighted = false) {
+    if (!THREE || typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = isHighlighted ? 'rgba(16, 185, 129, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+    ctx.strokeStyle = isHighlighted ? '#6ee7b7' : '#6366f1';
+    ctx.lineWidth = 6;
+    ctx.fillRect(8, 8, 240, 112);
+    ctx.strokeRect(8, 8, 240, 112);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 30px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`[${index}]`, 128, 46);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px monospace';
+    const rawText = typeof value === 'string' ? `"${value}"` : String(value);
+    const labelText = rawText.length > 9 ? `${rawText.slice(0, 8)}…` : rawText;
+    ctx.fillText(labelText, 128, 98);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(1.05, 0.52, 1);
+    return sprite;
+  }
+
+  renderArrayCubes(items = [], { highlightIndices = [] } = {}) {
+    if (!THREE || !this.group || !Array.isArray(items)) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+
+    const count = Math.min(items.length, 10);
+    if (count === 0) return;
+
+    const hlSet = new Set(highlightIndices);
+    const spacing = count > 6 ? 1.02 : 1.22;
+    const startX = -((count - 1) * spacing) / 2;
+    const palette = [0x38bdf8, 0x6366f1, 0x8b5cf6, 0x06b6d4, 0x3b82f6];
+
+    for (let i = 0; i < count; i++) {
+      const val = items[i];
+      const isHl = hlSet.has(i);
+      const numeric = typeof val === 'number' && Number.isFinite(val) ? Math.abs(val) : 20;
+      const height = Math.min(Math.max(0.45 + (numeric / 60) * 1.4, 0.55), 2.1);
+
+      const geo = new THREE.BoxGeometry(0.76, height, 0.76);
+      const mat = new THREE.MeshStandardMaterial({
+        color: isHl ? 0x10b981 : palette[i % palette.length],
+        emissive: isHl ? 0x065f46 : 0x000000,
+        roughness: 0.32,
+        metalness: 0.22
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const x = startX + i * spacing;
+      const y = height / 2 - 1.15;
+      mesh.position.set(x, y, 0);
+      mesh.scale.set(0.05, 0.05, 0.05);
+      mesh.userData.targetScale = 1;
+      mesh.userData.targetY = isHl ? y + 0.18 : y;
+      this.group.add(mesh);
+
+      const sprite = this.createLabelSprite(i, val, isHl);
+      if (sprite) {
+        sprite.position.set(x, y + height / 2 + 0.45, 0);
+        this.group.add(sprite);
+      }
+    }
   }
 
   applyCommands(commands) {
@@ -300,6 +378,8 @@ export class LessonThreeStage {
         this.primaryMesh.material.wireframe = Boolean(cmd.enabled);
       } else if (cmd.action === 'setPosition') {
         this.setObjectPosition(cmd.x, cmd.y, cmd.z, true);
+      } else if (cmd.action === 'syncArray') {
+        this.renderArrayCubes(cmd.items, { highlightIndices: cmd.highlightIndices || [] });
       }
     }
   }
@@ -383,6 +463,17 @@ export class LessonThreeStage {
       }
       this.group.rotation.y += (this.targetRotY - this.group.rotation.y) * 0.12;
       this.group.rotation.x += (this.targetRotX - this.group.rotation.x) * 0.12;
+      for (const child of this.group.children) {
+        if (child.userData && typeof child.userData.targetScale === 'number') {
+          const ts = child.userData.targetScale;
+          child.scale.x += (ts - child.scale.x) * 0.18;
+          child.scale.y += (ts - child.scale.y) * 0.18;
+          child.scale.z += (ts - child.scale.z) * 0.18;
+        }
+        if (child.userData && typeof child.userData.targetY === 'number') {
+          child.position.y += (child.userData.targetY - child.position.y) * 0.16;
+        }
+      }
     }
 
     if (this.renderer && this.scene && this.camera) {

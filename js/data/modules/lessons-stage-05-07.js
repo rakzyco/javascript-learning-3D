@@ -3,7 +3,8 @@
  *
  * Loaded lazily on demand by js/data/lessons-registry.js via dynamic ES module import().
  * Milestone 3B.1: Stage 05 (Functions) implemented.
- * Stage 06 (Arrays) and Stage 07 (Objects) will be added in Milestones 3B.2 and 3B.3.
+ * Milestone 3B.2: Stage 06 (Arrays) implemented.
+ * Stage 07 (Objects) will be added in Milestone 3B.3.
  */
 
 export const LESSONS = {
@@ -201,6 +202,474 @@ console.log("Item B (20% off):", calcDiscount(250, 20));`,
         km: 'ដំណើរការដោយ Three.js — កែប្រែ Arguments ក្នុង createPillar(x, blocks, color) រួចចុចដំណើរការកូដ ដើម្បីបង្កើតឈុត 3D ឡើងវិញ។'
       }
     }
+  },
+
+  'stage-06': {
+    id: 'stage-06',
+    stageNumber: '06',
+    category: 'data',
+    dataVisualizer: 'array',
+    duration: { en: '24 min', km: '២៤ នាទី' },
+    title: {
+      en: 'Stage 06: Arrays',
+      km: 'ដំណាក់កាលទី ០៦៖ បញ្ជីទិន្នន័យ (Arrays)'
+    },
+    objectives: {
+      en: [
+        'Create arrays, read/update elements by zero-based index, and inspect .length.',
+        'Modify arrays with mutating methods (push, pop, shift, unshift) and compare them with non-mutating methods.',
+        'Iterate, transform, search, and aggregate data using for...of, forEach, map, filter, find, includes, and reduce.',
+        'Connect arrays to HTML/DOM lists, arrays of objects, and synchronized 3D cubes in Three.js.'
+      ],
+      km: [
+        'បង្កើត Array អាន ឬកែប្រែធាតុតាមលេខរៀង Index (ចាប់ពី 0) និងពិនិត្យប្រវែង .length។',
+        'កែប្រែ Array ដោយប្រើ push, pop, shift, unshift និងប្រៀបធៀប Mutating ជាមួយ Non-mutating Methods។',
+        'ដំណើរការ បម្លែង ស្វែងរក និងបូកសរុបទិន្នន័យដោយប្រើ for...of, forEach, map, filter, find, includes និង reduce។',
+        'ប្រើប្រាស់ Array ជាមួយ HTML/DOM, Arrays of Objects និងគូប 3D Three.js ដែលភ្ជាប់ផ្ទាល់ជាមួយ Array Visualizer។'
+      ]
+    },
+    concept: {
+      en: 'An Array is an ordered list that stores multiple values inside a single variable, wrapped in square brackets [ ]. Every element has a zero-based index: the first item is at index 0, the second at index 1, and the last at arr.length - 1. JavaScript provides rich built-in methods to add/remove items (push, pop, shift, unshift) and to transform or query data cleanly without mutating the original list (map, filter, find, includes, reduce).',
+      km: 'Array គឺជាបញ្ជីទិន្នន័យដែលមានលំដាប់លំដោយ សម្រាប់ផ្ទុកតម្លៃច្រើនក្នុងអថេរតែមួយ ដោយដាក់ក្នុងសញ្ញាដង្កៀបជ្រុង [ ]។ ធាតុនីមួយៗមានលេខរៀង (Index) ចាប់ផ្តើមពី 0៖ ធាតុទី ១ នៅ index 0, ធាតុទី ២ នៅ index 1 និងធាតុចុងក្រោយនៅ arr.length - 1។ JavaScript មាន Method ភ្ជាប់មកស្រាប់សម្រាប់បន្ថែម/ដកធាតុ (push, pop, shift, unshift) និងសម្រាប់បម្លែង ឬស្វែងរកទិន្នន័យដោយមិនកែបញ្ជីដើម (map, filter, find, includes, reduce)។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Array ដូចជាជួរប្រអប់ដែលមានលេខសម្គាល់ [0], [1], [2]... ជាប់ៗគ្នា។ នៅពេលអ្នកប្រើ push() ឬ pop() អ្នកកំពុងបន្ថែម ឬដកប្រអប់នៅខាងចុងជួរ។ នៅពេលអ្នកប្រើ map() ឬ filter() JavaScript បង្កើតជួរប្រអប់ថ្មីមួយទៀត ដោយរក្សាជួរដើមឱ្យនៅដដែល។ អ្នកអាចសាកល្បងចុចលើ Array Visualizer ខាងក្រោម ហើយមើលគូប 3D ផ្លាស់ប្តូរតាមភ្លាមៗ!',
+    terms: [
+      {
+        term: 'Array & Index',
+        en: 'An ordered collection [a, b, c] where each item is accessed by its zero-based position (0, 1, 2...).',
+        km: 'បញ្ជីទិន្នន័យមានលំដាប់ [a, b, c] ដែលធាតុនីមួយៗត្រូវបានហៅប្រើតាមទីតាំង Index ចាប់ពី 0។'
+      },
+      {
+        term: '.length',
+        en: 'A property returning the total number of elements currently inside the array.',
+        km: 'លក្ខណៈសម្បត្តិដែលប្រាប់ចំនួនធាតុសរុបដែលមាននៅក្នុង Array។'
+      },
+      {
+        term: 'Mutating Methods',
+        en: 'Methods like push(), pop(), shift(), unshift(), and splice() that change the original array in place.',
+        km: 'Method ដូចជា push(), pop(), shift(), unshift(), splice() ដែលកែប្រែ Array ដើមផ្ទាល់តែម្តង។'
+      },
+      {
+        term: 'Non-mutating Methods',
+        en: 'Methods like map(), filter(), slice(), and reduce() that leave the original array untouched and return a new value.',
+        km: 'Method ដូចជា map(), filter(), slice(), reduce() ដែលមិនកែ Array ដើមទេ តែត្រឡប់លទ្ធផលថ្មី។'
+      },
+      {
+        term: 'map() / filter() / reduce()',
+        en: 'Core functional methods: map transforms every item, filter keeps matching items, reduce combines all items into one value.',
+        km: 'Method សំខាន់ៗទាំង ៣៖ map បម្លែងធាតុទាំងអស់, filter ជ្រើសធាតុត្រូវលក្ខខណ្ឌ, reduce បូកបញ្ចូលធាតុទាំងអស់ជាតម្លៃតែមួយ។'
+      },
+      {
+        term: 'find() / includes()',
+        en: 'Search helpers: find() returns the first matching item, includes() returns true or false.',
+        km: 'Method ស្វែងរក៖ find() ត្រឡប់ធាតុដំបូងដែលត្រូវលក្ខខណ្ឌ, includes() ត្រឡប់ true ឬ false។'
+      }
+    ],
+    syntax: `// Creating, indexing, mutating, and transforming arrays
+const scores = [10, 25, 40, 15, 30];
+scores.push(50);                               // Mutates: adds 50 at end
+const passed = scores.filter((s) => s >= 20);  // Non-mutating: [25, 40, 30, 50]
+const boosted = passed.map((s) => s + 5);      // Non-mutating: [30, 45, 35, 55]
+const total = boosted.reduce((sum, s) => sum + s, 0); // 165`,
+    starterCode: `// Stage 06: Arrays — Transform Data & Sync 3D Cubes
+const scores = [10, 25, 40, 15, 30];
+scores.push(50);
+
+const passed = scores.filter((s) => s >= 20);
+const boosted = passed.map((s) => s + 5);
+const total = boosted.reduce((sum, s) => sum + s, 0);
+
+console.log("Original length:", scores.length);
+console.log("Passed (>= 20):", passed);
+console.log("Boosted (+5):", boosted);
+console.log("Total boosted:", total);
+
+// Sync the boosted array into both the 3D cubes & 2D Array Visualizer:
+sceneAPI.syncArray(boosted);`,
+    steps: {
+      en: [
+        'Line 2 creates an array of 5 numbers: [10, 25, 40, 15, 30].',
+        'Line 3 calls scores.push(50), mutating scores so its length becomes 6.',
+        'Line 5 uses filter() to keep only scores >= 20 in a new array [25, 40, 30, 50].',
+        'Line 6 uses map() to add +5 to each passing score, creating [30, 45, 35, 55].',
+        'Line 7 uses reduce() starting from 0 to sum all boosted values into 165.',
+        'Line 15 calls sceneAPI.syncArray(boosted) to render labeled 3D cubes and update the 2D Array Visualizer.'
+      ],
+      km: [
+        'ជួរទី ២ បង្កើត Array លេខចំនួន ៥ ធាតុ៖ [10, 25, 40, 15, 30]។',
+        'ជួរទី ៣ ហៅ scores.push(50) បន្ថែម 50 នៅខាងចុង ធ្វើឱ្យប្រវែងក្លាយជា 6។',
+        'ជួរទី ៥ ប្រើ filter() ជ្រើសយកតែពិន្ទុ >= 20 បង្កើតជា Array ថ្មី [25, 40, 30, 50]។',
+        'ជួរទី ៦ ប្រើ map() បូក +5 លើធាតុនីមួយៗ បាន [30, 45, 35, 55]។',
+        'ជួរទី ៧ ប្រើ reduce() ចាប់ផ្តើមពី 0 ដើម្បីបូកសរុបបាន 165។',
+        'ជួរទី ១៥ ហៅ sceneAPI.syncArray(boosted) ដើម្បីបង្ហាញគូប 3D មានស្លាក index/តម្លៃ និងធ្វើបច្ចុប្បន្នភាព Array Visualizer 2D។'
+      ]
+    },
+    expectedOutput: `Original length: 6
+Passed (>= 20): [25,40,30,50]
+Boosted (+5): [30,45,35,55]
+Total boosted: 165`,
+    mistakes: [
+      {
+        bad: 'const arr = [10, 20, 30];\nconsole.log(arr[3]); // undefined!',
+        good: 'const arr = [10, 20, 30];\nconsole.log(arr[arr.length - 1]); // 30',
+        explanation: {
+          en: 'Arrays are zero-indexed, so a 3-item array has indices 0, 1, and 2. arr[arr.length] is always undefined.',
+          km: 'Array រាប់ Index ពី 0 ដូច្នេះ Array មាន ៣ ធាតុមាន Index 0, 1, 2។ arr[arr.length] តែងតែត្រឡប់ undefined។'
+        }
+      },
+      {
+        bad: 'const next = arr.push(99); // next is a NUMBER (length)!',
+        good: 'arr.push(99);\n// or non-mutating: const next = [...arr, 99];',
+        explanation: {
+          en: 'push() mutates the array and returns its new length, not the array itself.',
+          km: 'push() កែ Array ដើមផ្ទាល់ ហើយត្រឡប់ប្រវែងថ្មីជាលេខ មិនមែនត្រឡប់ Array ទេ។'
+        }
+      },
+      {
+        bad: 'const sum = [].reduce((acc, n) => acc + n); // TypeError!',
+        good: 'const sum = [].reduce((acc, n) => acc + n, 0); // 0',
+        explanation: {
+          en: 'Always pass an initial value (like 0) to reduce() so it never crashes on an empty array.',
+          km: 'ត្រូវបញ្ជូនតម្លៃចាប់ផ្តើម (ដូចជា 0) ក្នុង reduce() ជានិច្ច ដើម្បីកុំឱ្យមានកំហុសពេល Array ទទេ។'
+        }
+      }
+    ],
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'What is an Array?', km: '១. អ្វីទៅជា Array?' },
+        terms: ['Array', 'Collection', 'Element'],
+        explanation: {
+          en: 'An array stores a list of related values in one ordered variable instead of creating separate variables like item1, item2, item3.',
+          km: 'Array ផ្ទុកបញ្ជីតម្លៃច្រើនដែលពាក់ព័ន្ធគ្នាក្នុងអថេរតែមួយ ជំនួសឱ្យការបង្កើតអថេរដាច់ដោយឡែក item1, item2, item3។'
+        },
+        syntax: 'const colors = ["cyan", "indigo", "emerald"];\nconsole.log(colors);',
+        output: '["cyan","indigo","emerald"]',
+        mistake: {
+          bad: 'const a = "cyan", b = "indigo"; // hard to loop',
+          good: 'const colors = ["cyan", "indigo"]; // easy to loop'
+        },
+        exercise: {
+          en: 'Create an array named fruits containing 3 fruit names and log it.',
+          km: 'បង្កើត Array ឈ្មោះ fruits ដែលមានឈ្មោះផ្លែឈើ ៣ មុខ រួចបង្ហាញក្នុង Console។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Creating Arrays', km: '២. ការបង្កើត Arrays' },
+        terms: ['Array Literal []', 'Array.isArray()'],
+        explanation: {
+          en: 'Use square brackets [] (array literal) to create empty or pre-filled arrays. Check if a value is an array with Array.isArray().',
+          km: 'ប្រើសញ្ញាដង្កៀបជ្រុង [] ដើម្បីបង្កើត Array ទទេ ឬមានទិន្នន័យស្រាប់។ ពិនិត្យថាជា Array ឬអត់ដោយប្រើ Array.isArray()។'
+        },
+        syntax: 'const empty = [];\nconst nums = [5, 10, 15];\nconsole.log(Array.isArray(nums));',
+        output: 'true',
+        mistake: {
+          bad: 'typeof [1, 2] === "array" // false (typeof is "object")',
+          good: 'Array.isArray([1, 2]) // true'
+        },
+        exercise: {
+          en: 'Create an empty array tasks = [] and verify it with Array.isArray(tasks).',
+          km: 'បង្កើត Array ទទេ tasks = [] រួចពិនិត្យដោយប្រើ Array.isArray(tasks)។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Array Indexing', km: '៣. លេខរៀង Index ក្នុង Array' },
+        terms: ['Zero-based Index', 'Bracket Notation', '.at()'],
+        explanation: {
+          en: 'Access or update any item with arr[index]. Counting starts at 0. Modern JS also supports arr.at(-1) for the last item.',
+          km: 'ហៅ ឬកែធាតុដោយប្រើ arr[index] ដោយរាប់ពី 0។ JavaScript ទំនើបក៏មាន arr.at(-1) សម្រាប់យកធាតុចុងក្រោយដែរ។'
+        },
+        syntax: 'const langs = ["HTML", "CSS", "JS"];\nlangs[1] = "CSS3";\nconsole.log(langs[0], langs.at(-1));',
+        output: 'HTML JS',
+        mistake: {
+          bad: 'langs[1] // thinks it is the 1st item',
+          good: 'langs[0] // 1st item is always index 0'
+        },
+        exercise: {
+          en: 'Replace the second item of ["A", "B", "C"] with "Z" and log index 1.',
+          km: 'ជំនួសធាតុទី ២ នៃ ["A", "B", "C"] ដោយ "Z" រួចបង្ហាញ index 1។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Array Length', km: '៤. ប្រវែង Array (.length)' },
+        terms: ['.length', 'Last Index'],
+        explanation: {
+          en: 'arr.length tells you how many items are in the array and updates automatically when items are added or removed.',
+          km: 'arr.length ប្រាប់ចំនួនធាតុសរុបក្នុង Array ហើយវាធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិពេលបន្ថែម ឬលុបធាតុ។'
+        },
+        syntax: 'const nums = [10, 20, 30, 40];\nconsole.log(nums.length, nums[nums.length - 1]);',
+        output: '4 40',
+        mistake: {
+          bad: 'nums.length() // TypeError: length is a property, not a function',
+          good: 'nums.length // 4'
+        },
+        exercise: {
+          en: 'Log both the length and the last element of [4, 8, 12, 16, 20].',
+          km: 'បង្ហាញទាំងប្រវែង .length និងធាតុចុងក្រោយនៃ [4, 8, 12, 16, 20]។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'push() and pop()', km: '៥. push() និង pop()' },
+        terms: ['push()', 'pop()', 'End of Array'],
+        explanation: {
+          en: 'push(item) adds to the end of an array and returns the new length. pop() removes and returns the last item.',
+          km: 'push(item) បន្ថែមធាតុនៅខាងចុង ហើយត្រឡប់ប្រវែងថ្មី។ pop() ដកធាតុចុងក្រោយចេញ ហើយត្រឡប់ធាតុនោះ។'
+        },
+        syntax: 'const stack = [1, 2];\nstack.push(3);\nconst last = stack.pop();\nconsole.log(stack, last);',
+        output: '[1,2] 3',
+        mistake: {
+          bad: 'const arr = [1, 2].push(3); // arr becomes 3!',
+          good: 'const arr = [1, 2]; arr.push(3);'
+        },
+        exercise: {
+          en: 'Start with [10, 20], push 30 and 40, then pop once and log the remaining array.',
+          km: 'ចាប់ផ្តើមពី [10, 20], push 30 និង 40 រួច pop ១ ដង ហើយបង្ហាញ Array ដែលនៅសល់។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'shift() and unshift()', km: '៦. shift() និង unshift()' },
+        terms: ['unshift()', 'shift()', 'Index Shift'],
+        explanation: {
+          en: 'unshift(item) adds to index 0; shift() removes index 0. Both shift the indices of all remaining items.',
+          km: 'unshift(item) បន្ថែមនៅ index 0; shift() ដកធាតុនៅ index 0 ចេញ។ ទាំងពីរនេះរំកិល index នៃធាតុផ្សេងទៀតទាំងអស់។'
+        },
+        syntax: 'const queue = ["B", "C"];\nqueue.unshift("A");\nconst first = queue.shift();\nconsole.log(first, queue);',
+        output: 'A ["B","C"]',
+        mistake: {
+          bad: 'Confusing shift (remove) with unshift (add)',
+          good: 'unshift = longer word -> adds; shift = shorter word -> removes'
+        },
+        exercise: {
+          en: 'Add "First" to the start of ["Second", "Third"] with unshift(), then remove it with shift().',
+          km: 'បន្ថែម "First" នៅដើម ["Second", "Third"] ដោយ unshift() រួចដកវាចេញដោយ shift()។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'for...of and forEach()', km: '៧. for...of និង forEach()' },
+        terms: ['for...of', 'forEach()', 'Callback'],
+        explanation: {
+          en: 'Use for...of for clean readable loops (supports break/continue) or forEach((item, index) => ...) to run a callback on every element.',
+          km: 'ប្រើ for...of សម្រាប់ Loop ដែលងាយអាន (អាចប្រើ break/continue) ឬ forEach((item, index) => ...) ដើម្បីរត់កូដលើធាតុនីមួយៗ។'
+        },
+        syntax: 'const nums = [5, 10];\nfor (const n of nums) console.log(n);\nnums.forEach((n, i) => console.log(i, n));',
+        output: '5\n10\n0 5\n1 10',
+        mistake: {
+          bad: 'const doubled = nums.forEach((n) => n * 2); // undefined!',
+          good: 'const doubled = nums.map((n) => n * 2); // [10, 20]'
+        },
+        exercise: {
+          en: 'Use forEach() to log each index and value of ["Cube", "Sphere", "Cone"].',
+          km: 'ប្រើ forEach() ដើម្បីបង្ហាញ index និងតម្លៃនីមួយៗនៃ ["Cube", "Sphere", "Cone"]។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'map()', km: '៨. map()' },
+        terms: ['map()', 'Transformation', 'New Array'],
+        explanation: {
+          en: 'map() creates a new array of the exact same length by transforming every element with your callback function.',
+          km: 'map() បង្កើត Array ថ្មីដែលមានប្រវែងដូចដើម ដោយបម្លែងធាតុនីមួយៗតាម Function របស់អ្នក។'
+        },
+        syntax: 'const prices = [10, 20, 30];\nconst withTax = prices.map((p) => p * 1.1);\nconsole.log(withTax);',
+        output: '[11,22,33]',
+        mistake: {
+          bad: 'prices.map((p) => { p * 2; }); // missing return -> [undefined, ...]',
+          good: 'prices.map((p) => p * 2);'
+        },
+        exercise: {
+          en: 'Use map() to double every number in [3, 6, 9] and log the new array.',
+          km: 'ប្រើ map() ដើម្បីគុណលេខនីមួយៗក្នុង [3, 6, 9] នឹង 2 រួចបង្ហាញ Array ថ្មី។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'filter()', km: '៩. filter()' },
+        terms: ['filter()', 'Predicate', 'Boolean'],
+        explanation: {
+          en: 'filter() tests every item with a true/false condition and returns a new array containing only the matching elements.',
+          km: 'filter() ពិនិត្យធាតុនីមួយៗតាមលក្ខខណ្ឌ true/false ហើយត្រឡប់ Array ថ្មីដែលមានតែធាតុត្រូវលក្ខខណ្ឌ។'
+        },
+        syntax: 'const ages = [14, 19, 25, 16];\nconst adults = ages.filter((a) => a >= 18);\nconsole.log(adults);',
+        output: '[19,25]',
+        mistake: {
+          bad: 'ages.filter((a) => a + 1); // does not transform, checks truthiness!',
+          good: 'ages.filter((a) => a >= 18); // return a boolean condition'
+        },
+        exercise: {
+          en: 'Filter [12, 45, 7, 30, 18] to keep only numbers greater than or equal to 18.',
+          km: 'ប្រើ filter() លើ [12, 45, 7, 30, 18] ដើម្បីយកតែលេខ >= 18។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'find()', km: '១០. find()' },
+        terms: ['find()', 'First Match', 'undefined'],
+        explanation: {
+          en: 'find() returns the FIRST element that satisfies your condition (not an array), or undefined if nothing matches.',
+          km: 'find() ត្រឡប់ធាតុដំបូងគេដែលត្រូវលក្ខខណ្ឌ (មិនមែនជា Array ទេ) ឬត្រឡប់ undefined បើរកមិនឃើញ។'
+        },
+        syntax: 'const nums = [5, 18, 24, 30];\nconst firstOver20 = nums.find((n) => n > 20);\nconsole.log(firstOver20);',
+        output: '24',
+        mistake: {
+          bad: 'Expecting find() to return all matches',
+          good: 'Use find() for 1st match; use filter() for all matches'
+        },
+        exercise: {
+          en: 'Use find() on [8, 15, 22, 40] to get the first number larger than 15.',
+          km: 'ប្រើ find() លើ [8, 15, 22, 40] ដើម្បីរកលេខដំបូងដែលធំជាង 15។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'includes()', km: '១១. includes()' },
+        terms: ['includes()', 'indexOf()', 'Boolean'],
+        explanation: {
+          en: 'includes(value) checks whether an exact value exists in the array and returns true or false.',
+          km: 'includes(value) ពិនិត្យថាតើតម្លៃជាក់លាក់នោះមាននៅក្នុង Array ឬអត់ ហើយត្រឡប់ true ឬ false។'
+        },
+        syntax: 'const roles = ["admin", "student"];\nconsole.log(roles.includes("student"), roles.includes("guest"));',
+        output: 'true false',
+        mistake: {
+          bad: 'roles.includes("Student") // false (case-sensitive)',
+          good: 'roles.includes("student") // exact match'
+        },
+        exercise: {
+          en: 'Check if ["js", "html", "css"] includes "js" and "python".',
+          km: 'ពិនិត្យមើលថា ["js", "html", "css"] មាន "js" និង "python" ឬអត់ដោយប្រើ includes()។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'reduce()', km: '១២. reduce()' },
+        terms: ['reduce()', 'Accumulator', 'Initial Value'],
+        explanation: {
+          en: 'reduce((acc, item) => ..., initialValue) combines every element in an array into a single final result such as a total sum.',
+          km: 'reduce((acc, item) => ..., initialValue) បញ្ចូលធាតុទាំងអស់ក្នុង Array ឱ្យទៅជាតម្លៃចុងក្រោយតែមួយ ដូចជាផលបូកសរុប។'
+        },
+        syntax: 'const cart = [15, 25, 10];\nconst total = cart.reduce((sum, price) => sum + price, 0);\nconsole.log(total);',
+        output: '50',
+        mistake: {
+          bad: 'cart.reduce((sum, p) => { sum + p; }, 0) // forgot return',
+          good: 'cart.reduce((sum, p) => sum + p, 0)'
+        },
+        exercise: {
+          en: 'Use reduce() to calculate the total sum of [10, 20, 30, 40].',
+          km: 'ប្រើ reduce() ដើម្បីគណនាផលបូកសរុបនៃ [10, 20, 30, 40]។'
+        }
+      },
+      {
+        num: '13',
+        title: { en: 'Mutating vs Non-mutating Methods', km: '១៣. Mutating ទល់នឹង Non-mutating Methods' },
+        terms: ['Mutation', 'Immutability', 'Spread [...arr]'],
+        explanation: {
+          en: 'Mutating methods (push, pop, shift, unshift, splice, sort) modify the original array. Non-mutating methods (map, filter, slice, [...arr]) preserve the original.',
+          km: 'Mutating Methods (push, pop, shift, unshift, splice, sort) កែ Array ដើមផ្ទាល់។ Non-mutating Methods (map, filter, slice, [...arr]) រក្សា Array ដើមឱ្យនៅដដែល។'
+        },
+        syntax: 'const orig = [3, 1, 2];\nconst copy = [...orig].sort((a, b) => a - b);\nconsole.log(orig, copy);',
+        output: '[3,1,2] [1,2,3]',
+        mistake: {
+          bad: 'const sorted = orig.sort(); // mutates orig too!',
+          good: 'const sorted = [...orig].sort((a, b) => a - b);'
+        },
+        exercise: {
+          en: 'Copy [5, 2, 8] using spread [...arr], append 10 without changing the original, and log both.',
+          km: 'ចម្លង [5, 2, 8] ដោយប្រើ [...arr] រួចបន្ថែម 10 ដោយមិនកែ Array ដើម ហើយបង្ហាញទាំងពីរ។'
+        }
+      },
+      {
+        num: '14',
+        title: { en: 'Arrays with HTML and DOM', km: '១៤. Arrays ជាមួយ HTML និង DOM' },
+        terms: ['DOM', 'map().join("")', 'innerHTML'],
+        explanation: {
+          en: 'In real web apps, map() converts a data array into HTML strings and join("") merges them cleanly for rendering inside a DOM container.',
+          km: 'ក្នុងគេហទំព័រពិត map() បម្លែងទិន្នន័យ Array ទៅជាកូដ HTML ហើយ join("") ភ្ជាប់វាចូលគ្នាដើម្បីបង្ហាញក្នុង DOM។'
+        },
+        syntax: 'const tags = ["JS", "3D", "Web"];\nconst html = tags.map((t) => `<li>${t}</li>`).join("");\nconsole.log(html);',
+        output: '<li>JS</li><li>3D</li><li>Web</li>',
+        mistake: {
+          bad: 'tags.map((t) => `<li>${t}</li>`).toString() // inserts unwanted commas!',
+          good: 'tags.map((t) => `<li>${t}</li>`).join("")'
+        },
+        exercise: {
+          en: 'Turn ["Home", "Lessons", "3D"] into a single string of <span> tags using map() and join("").',
+          km: 'បម្លែង ["Home", "Lessons", "3D"] ទៅជាខ្សែអក្សរ <span> ដោយប្រើ map() និង join("")។'
+        }
+      },
+      {
+        num: '15',
+        title: { en: 'Arrays of Objects', km: '១៥. Arrays of Objects' },
+        terms: ['Array of Objects', 'Property Access', 'Pipeline'],
+        explanation: {
+          en: 'Real-world datasets store objects inside arrays (e.g. products or students), combining filter(), map(), and reduce() cleanly.',
+          km: 'ទិន្នន័យពិតប្រាកដភាគច្រើនផ្ទុក Object នៅក្នុង Array (ដូចជាបញ្ជីទំនិញ ឬសិស្ស) ហើយប្រើ filter(), map(), reduce() រួមគ្នា។'
+        },
+        syntax: 'const items = [{ name: "Pen", price: 2 }, { name: "Book", price: 12 }];\nconst names = items.filter((i) => i.price > 5).map((i) => i.name);\nconsole.log(names);',
+        output: '["Book"]',
+        mistake: {
+          bad: 'items.filter((i) => i > 5) // comparing whole object to number!',
+          good: 'items.filter((i) => i.price > 5) // compare property'
+        },
+        exercise: {
+          en: 'Given [{ name: "A", score: 50 }, { name: "B", score: 85 }], filter scores >= 60 and map their names.',
+          km: 'ពី [{ name: "A", score: 50 }, { name: "B", score: 85 }] ប្រើ filter() យក score >= 60 រួច map() យកឈ្មោះ។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Start with const nums = [8, 15, 22, 5, 30]. Keep only numbers >= 15 using filter(), double them using map(), compute their sum with reduce(), log all results, and call sceneAPI.syncArray(doubled) to update the 3D cubes.',
+        km: 'ចាប់ផ្តើមពី const nums = [8, 15, 22, 5, 30]។ ប្រើ filter() ជ្រើសយកតែលេខ >= 15, ប្រើ map() គុណនឹង 2, ប្រើ reduce() បូកសរុប, បង្ហាញលទ្ធផលទាំងអស់ និងហៅ sceneAPI.syncArray(doubled) ដើម្បីធ្វើបច្ចុប្បន្នភាពគូប 3D។'
+      },
+      starterCode: `// Exercise: Filter >= 15, double with map(), sum with reduce(), and sync 3D!
+const nums = [8, 15, 22, 5, 30];
+
+const filtered = nums; // TODO: use filter((n) => n >= 15)
+const doubled = filtered; // TODO: use map((n) => n * 2)
+const sum = 0; // TODO: use reduce((acc, n) => acc + n, 0)
+
+console.log("Filtered:", filtered);
+console.log("Doubled:", doubled);
+console.log("Sum:", sum);
+sceneAPI.syncArray(doubled);`,
+      hint: {
+        en: 'Chain or write step by step: nums.filter((n) => n >= 15), then filtered.map((n) => n * 2), then doubled.reduce((acc, n) => acc + n, 0).',
+        km: 'សរសេរជាជំហានៗ៖ nums.filter((n) => n >= 15), បន្ទាប់មក filtered.map((n) => n * 2), រួច doubled.reduce((acc, n) => acc + n, 0)។'
+      },
+      modelSolution: {
+        code: `const nums = [8, 15, 22, 5, 30];
+
+const filtered = nums.filter((n) => n >= 15);
+const doubled = filtered.map((n) => n * 2);
+const sum = doubled.reduce((acc, n) => acc + n, 0);
+
+console.log("Filtered:", filtered);
+console.log("Doubled:", doubled);
+console.log("Sum:", sum);
+sceneAPI.syncArray(doubled);`,
+        explanation: {
+          en: 'filter() keeps [15, 22, 30], map() doubles them to [30, 44, 60], reduce() sums them to 134, and sceneAPI.syncArray(doubled) updates both the 3D cubes and the 2D Array Visualizer.',
+          km: 'filter() រក្សាទុក [15, 22, 30], map() គុណនឹង 2 បាន [30, 44, 60], reduce() បូកសរុបបាន 134 ហើយ sceneAPI.syncArray(doubled) ធ្វើបច្ចុប្បន្នភាពទាំងគូប 3D និង Array Visualizer 2D។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'array-cubes',
+      title: {
+        en: '3D Visual Demo: Interactive Synchronized 3D Array Cubes',
+        km: 'ការបង្ហាញ 3D៖ គូប Array 3D ដែលភ្ជាប់ផ្ទាល់ជាមួយ Visualizer'
+      },
+      caption: {
+        en: 'Powered by Three.js — each cube represents one array element with its [index] and value. Use the Array Visualizer below or run code above to animate the 3D array live.',
+        km: 'ដំណើរការដោយ Three.js — គូបនីមួយៗតំណាងឱ្យធាតុ Array មួយដែលមានស្លាក [index] និងតម្លៃ។ ចុច Array Visualizer ខាងក្រោម ឬ Run កូដខាងលើ ដើម្បីមើលចលនា 3D ផ្ទាល់។'
+      }
+    }
   }
 };
 
@@ -240,6 +709,51 @@ export const VISUAL_STEPS = {
       vars: { totalBlocks: '9', 'calcTotal(15)': '15', 'calcTotal(15, 3)': '45' },
       en: 'Uses the returned values to print 9 total blocks, then tests calcTotal() with default qty (15) and explicit qty 3 (45).',
       km: 'ប្រើតម្លៃដែល return មកបង្ហាញដុំគូបសរុប 9 រួចសាកល្បង calcTotal() ជាមួយ qty លំនាំដើម (15) និង qty 3 (45)។'
+    }
+  ],
+
+  'stage-06': [
+    {
+      line: '2',
+      code: 'const scores = [10, 25, 40, 15, 30];',
+      vars: { scores: '[10, 25, 40, 15, 30]', length: '5' },
+      en: 'Creates an array of 5 numeric scores with indices 0 through 4.',
+      km: 'បង្កើត Array ពិន្ទុចំនួន ៥ ធាតុដែលមានលេខរៀង index ពី 0 ដល់ 4។'
+    },
+    {
+      line: '3',
+      code: 'scores.push(50);',
+      vars: { scores: '[10, 25, 40, 15, 30, 50]', length: '6', mutated: 'true' },
+      en: 'Appends 50 to the end of scores (index 5) and increases length to 6.',
+      km: 'បន្ថែម 50 នៅខាងចុង scores (index 5) ធ្វើឱ្យប្រវែងកើនដល់ 6។'
+    },
+    {
+      line: '5',
+      code: 'const passed = scores.filter((s) => s >= 20);',
+      vars: { passed: '[25, 40, 30, 50]', skipped: '10, 15' },
+      en: 'Creates a new array containing only the 4 scores greater than or equal to 20.',
+      km: 'បង្កើត Array ថ្មីដែលមានតែពិន្ទុទាំង ៤ ដែលធំជាង ឬស្មើ 20។'
+    },
+    {
+      line: '6',
+      code: 'const boosted = passed.map((s) => s + 5);',
+      vars: { boosted: '[30, 45, 35, 55]', length: '4' },
+      en: 'Transforms every passing score by adding +5 into a brand-new array.',
+      km: 'បម្លែងពិន្ទុជាប់នីមួយៗដោយបូក +5 បង្កើតជា Array ថ្មី។'
+    },
+    {
+      line: '7',
+      code: 'const total = boosted.reduce((sum, s) => sum + s, 0);',
+      vars: { total: '165', expression: '30 + 45 + 35 + 55' },
+      en: 'Accumulates all boosted numbers starting from 0 into the single total 165.',
+      km: 'បូកបញ្ចូលលេខទាំងអស់ចាប់ពី 0 ឱ្យបានផលបូកសរុប 165។'
+    },
+    {
+      line: '15',
+      code: 'sceneAPI.syncArray(boosted);',
+      vars: { cubes3D: '4 labeled cubes', visualizer2D: 'Synced' },
+      en: 'Sends boosted to Three.js and the 2D Array Visualizer so both display [30, 45, 35, 55].',
+      km: 'បញ្ជូន boosted ទៅកាន់ Three.js និង Array Visualizer 2D ដើម្បីបង្ហាញ [30, 45, 35, 55] ព្រមគ្នា។'
     }
   ]
 };

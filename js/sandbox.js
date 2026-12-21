@@ -80,6 +80,17 @@ function buildSandboxDocument(userCode, runId) {
           size: Number(size) || 0.85
         });
       }
+    },
+    syncArray(items, highlightIndices = []) {
+      if (Array.isArray(items) && sceneCommands.length < 200) {
+        const safeItems = items.slice(0, 12).map((v) =>
+          typeof v === 'object' && v !== null ? JSON.stringify(v) : v
+        );
+        const safeHl = Array.isArray(highlightIndices)
+          ? highlightIndices.filter((n) => Number.isInteger(n))
+          : [];
+        sceneCommands.push({ action: 'syncArray', items: safeItems, highlightIndices: safeHl });
+      }
     }
   };
 
