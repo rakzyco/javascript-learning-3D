@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive JavaScript 3D Learning Platform - Stage 1 UI Foundation">
+  <meta name="description" content="Interactive JavaScript 3D Learning Platform — Stage 2 Interactive Learning System">
   <title>JS3D Studio — Interactive JavaScript 3D Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/lessons.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -156,7 +157,7 @@
       <div class="sidebar-footer">
         <div class="stage-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="stage-pill-text" data-i18n="sidebar.stageBadge">Stage 1 · UI Foundation</span>
+          <span class="stage-pill-text" data-i18n="sidebar.stageBadge">Stage 2 · Interactive Lessons</span>
         </div>
       </div>
     </aside>
@@ -184,7 +185,7 @@
 
           <div class="page-heading">
             <h1 class="page-title" id="page-title" data-i18n="nav.dashboard">Dashboard</h1>
-            <p class="page-subtitle" id="page-subtitle" data-i18n="topbar.dashboardSubtitle">Overview of your JavaScript & 3D learning journey</p>
+            <p class="page-subtitle" id="page-subtitle" data-i18n="topbar.dashboardSubtitle">Overview of your JavaScript &amp; 3D learning journey</p>
           </div>
         </div>
 
@@ -233,17 +234,17 @@
               <span class="eyebrow-badge" data-i18n="dashboard.welcomeBadge">Interactive JavaScript 3D Track</span>
               <h2 id="welcome-heading" class="welcome-title" data-i18n="dashboard.welcomeTitle">Welcome back, Developer</h2>
               <p class="welcome-desc" data-i18n="dashboard.welcomeDesc">
-                Master core JavaScript concepts and build interactive Three.js 3D scenes step by step. Explore the Stage 1 UI foundation and preview upcoming tracks.
+                Master core JavaScript concepts and build interactive Three.js 3D scenes step by step. Run live code examples and interactive 3D visual lessons in Stage 2.
               </p>
               <div class="welcome-actions">
-                <button type="button" class="btn btn-primary" data-action="continue-lesson" data-i18n="dashboard.resumeBtn">Preview Current Lesson</button>
+                <button type="button" class="btn btn-primary" data-action="continue-lesson" data-i18n="dashboard.resumeBtn">Open Interactive Lessons</button>
                 <button type="button" class="btn btn-secondary" data-nav-target="playground" data-i18n="dashboard.openPlaygroundBtn">Preview 3D Playground</button>
               </div>
             </div>
             <div class="welcome-meta">
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="dashboard.currentTrackLabel">Current Track</span>
-                <span class="meta-value" data-i18n="dashboard.currentTrackValue">DOM & Interactive Logic</span>
+                <span class="meta-value" data-i18n="dashboard.currentTrackValue">DOM &amp; Interactive Logic</span>
               </div>
               <div class="meta-chip">
                 <span class="meta-label" data-i18n="dashboard.nextMilestoneLabel">Next Milestone</span>
@@ -297,7 +298,7 @@
                   <span class="stat-badge">3D</span>
                 </div>
                 <p class="stat-value">3 <span class="stat-muted">/ 9</span></p>
-                <p class="stat-caption" data-i18n="stats.scenesCaption">Vector, Mesh & Animation</p>
+                <p class="stat-caption" data-i18n="stats.scenesCaption">Vector, Mesh &amp; Animation</p>
               </article>
             </div>
           </section>
@@ -308,11 +309,11 @@
             <article class="card continue-card">
               <div class="card-header-row">
                 <span class="pill-tag accent" data-i18n="dashboard.continueLabel">Continue Learning</span>
-                <span class="mono-meta" data-i18n="dashboard.continueMeta">Module 02 · 15 min</span>
+                <span class="mono-meta" data-i18n="dashboard.continueMeta">Stages 01–04 Ready</span>
               </div>
-              <h3 class="card-title-lg" data-i18n="dashboard.continueTitle">DOM Events & Interactive State</h3>
+              <h3 class="card-title-lg" data-i18n="dashboard.continueTitle">JavaScript Fundamentals to Loops</h3>
               <p class="card-desc" data-i18n="dashboard.continueDesc">
-                Learn how JavaScript Function handlers connect user input to real-time visual updates—the same pattern used to control Three.js cameras and objects.
+                Run editable JavaScript code in an isolated sandbox and see Variables, Conditions, and Loops control real Three.js 3D objects in real time.
               </p>
               <div class="continue-progress">
                 <div class="progress-meta">
@@ -325,11 +326,11 @@
               </div>
               <div class="card-footer-row">
                 <div class="topic-tags">
-                  <span class="code-chip">DOM</span>
-                  <span class="code-chip">Function</span>
-                  <span class="code-chip">Events</span>
+                  <span class="code-chip">JavaScript</span>
+                  <span class="code-chip">Loops</span>
+                  <span class="code-chip">Three.js</span>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" data-action="continue-lesson" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="continue-lesson" data-i18n="common.continue">Continue</button>
               </div>
             </article>
 
@@ -351,7 +352,7 @@
                   </div>
                 </div>
                 <div class="cube-hud">
-                  <span class="mono-meta" data-i18n="dashboard.cubeHudLabel">CSS 3D Transform · Stage 1</span>
+                  <span class="mono-meta" data-i18n="dashboard.cubeHudLabel">CSS 3D Transform · Preview</span>
                 </div>
               </div>
               <div class="card-footer-row">
@@ -392,7 +393,7 @@
                   <span class="step-index">02</span>
                   <span class="status-pill in-progress" data-i18n="status.inProgress">In Progress</span>
                 </div>
-                <h3 class="card-title" data-i18n="paths.domTitle">DOM & Interactive Logic</h3>
+                <h3 class="card-title" data-i18n="paths.domTitle">DOM &amp; Interactive Logic</h3>
                 <p class="card-desc" data-i18n="paths.domDesc">DOM manipulation, event loops, state updates, and modular ES6+ architecture.</p>
                 <div class="progress-track" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="paths.domTitle">
                   <div class="progress-fill" style="width: 20%"></div>
@@ -408,7 +409,7 @@
                   <span class="step-index">03</span>
                   <span class="status-pill upcoming" data-i18n="status.upcoming">Upcoming</span>
                 </div>
-                <h3 class="card-title" data-i18n="paths.threejsTitle">Three.js & 3D Animation</h3>
+                <h3 class="card-title" data-i18n="paths.threejsTitle">Three.js &amp; 3D Animation</h3>
                 <p class="card-desc" data-i18n="paths.threejsDesc">3D coordinates, lighting, meshes, materials, and smooth Animation loops.</p>
                 <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="paths.threejsTitle">
                   <div class="progress-fill" style="width: 0%"></div>
@@ -429,49 +430,49 @@
                 <button type="button" class="filter-pill active" data-category-filter="all" aria-pressed="true" data-i18n="filters.all">All</button>
                 <button type="button" class="filter-pill" data-category-filter="core" aria-pressed="false" data-i18n="filters.core">Core</button>
                 <button type="button" class="filter-pill" data-category-filter="data" aria-pressed="false" data-i18n="filters.data">Data</button>
-                <button type="button" class="filter-pill" data-category-filter="3d" aria-pressed="false" data-i18n="filters.threeD">3D & Motion</button>
+                <button type="button" class="filter-pill" data-category-filter="3d" aria-pressed="false" data-i18n="filters.threeD">3D &amp; Motion</button>
               </div>
             </div>
 
             <div class="category-grid" id="dashboard-category-grid">
-              <article class="card category-card interactive-card" role="button" data-category-group="core" data-open-lesson-filter="core" tabindex="0">
+              <article class="card category-card interactive-card" role="button" data-category-group="core" data-open-lesson-filter="fundamentals" tabindex="0">
                 <span class="code-chip">let / const</span>
-                <h3 class="card-title" data-i18n="categories.variablesTitle">Variables & Types</h3>
+                <h3 class="card-title" data-i18n="categories.variablesTitle">Variables &amp; Types</h3>
                 <p class="card-desc" data-i18n="categories.variablesDesc">Primitives, references, and clean state declarations.</p>
                 <span class="mono-meta" data-i18n="categories.fourLessons">4 lessons</span>
               </article>
 
-              <article class="card category-card interactive-card" role="button" data-category-group="core" data-open-lesson-filter="core" tabindex="0">
+              <article class="card category-card interactive-card" role="button" data-category-group="core" data-open-lesson-filter="fundamentals" tabindex="0">
                 <span class="code-chip">Function</span>
-                <h3 class="card-title" data-i18n="categories.functionsTitle">Function & Scope</h3>
+                <h3 class="card-title" data-i18n="categories.functionsTitle">Function &amp; Scope</h3>
                 <p class="card-desc" data-i18n="categories.functionsDesc">Arrow functions, closures, callbacks, and reusable modules.</p>
                 <span class="mono-meta" data-i18n="categories.fiveLessons">5 lessons</span>
               </article>
 
               <article class="card category-card interactive-card" role="button" data-category-group="data" data-open-lesson-filter="data" tabindex="0">
                 <span class="code-chip">Array</span>
-                <h3 class="card-title" data-i18n="categories.arraysTitle">Array & Iteration</h3>
+                <h3 class="card-title" data-i18n="categories.arraysTitle">Array &amp; Iteration</h3>
                 <p class="card-desc" data-i18n="categories.arraysDesc">Map, filter, reduce, and transforming 3D vertex collections.</p>
                 <span class="mono-meta" data-i18n="categories.fourLessons">4 lessons</span>
               </article>
 
               <article class="card category-card interactive-card" role="button" data-category-group="data" data-open-lesson-filter="data" tabindex="0">
                 <span class="code-chip">Object</span>
-                <h3 class="card-title" data-i18n="categories.objectsTitle">Object & Classes</h3>
+                <h3 class="card-title" data-i18n="categories.objectsTitle">Object &amp; Classes</h3>
                 <p class="card-desc" data-i18n="categories.objectsDesc">Structuring properties, methods, and 3D scene entities.</p>
                 <span class="mono-meta" data-i18n="categories.fourLessons">4 lessons</span>
               </article>
 
               <article class="card category-card interactive-card" role="button" data-category-group="3d" data-open-lesson-filter="dom" tabindex="0">
                 <span class="code-chip">DOM</span>
-                <h3 class="card-title" data-i18n="categories.domTitle">DOM & Events</h3>
+                <h3 class="card-title" data-i18n="categories.domTitle">DOM &amp; Events</h3>
                 <p class="card-desc" data-i18n="categories.domDesc">Connecting UI controls, keyboard input, and pointer events.</p>
                 <span class="mono-meta" data-i18n="categories.threeLessons">3 lessons</span>
               </article>
 
-              <article class="card category-card interactive-card" role="button" data-category-group="3d" data-open-lesson-filter="3d" tabindex="0">
+              <article class="card category-card interactive-card" role="button" data-category-group="3d" data-open-lesson-filter="threejs" tabindex="0">
                 <span class="code-chip">Three.js</span>
-                <h3 class="card-title" data-i18n="categories.animationTitle">3D & Animation</h3>
+                <h3 class="card-title" data-i18n="categories.animationTitle">3D &amp; Animation</h3>
                 <p class="card-desc" data-i18n="categories.animationDesc">requestAnimationFrame, transforms, and Three.js fundamentals.</p>
                 <span class="mono-meta" data-i18n="categories.fourLessons">4 lessons</span>
               </article>
@@ -516,7 +517,7 @@
                 <li class="activity-item" role="button" data-nav-target="lessons" tabindex="0">
                   <span class="activity-dot success" aria-hidden="true"></span>
                   <div class="activity-body">
-                    <p class="activity-title" data-i18n="activity.item4Title">Completed: Function Closures & Callbacks</p>
+                    <p class="activity-title" data-i18n="activity.item4Title">Completed: Function Closures &amp; Callbacks</p>
                     <p class="activity-meta" data-i18n="activity.item4Meta">JavaScript Lessons · 4 days ago</p>
                   </div>
                   <span class="activity-tag">+100 XP</span>
@@ -549,14 +550,14 @@
               </div>
               <p class="card-desc" data-i18n="learningPathPage.track1Desc">Master syntax, data structures (Array, Object), and clean Function composition.</p>
               <div class="roadmap-modules">
-                <span class="module-chip done" data-i18n="modules.m01">01. Variables & Types</span>
-                <span class="module-chip done" data-i18n="modules.m02">02. Function & Scope</span>
+                <span class="module-chip done" data-i18n="modules.m01">01. Variables &amp; Types</span>
+                <span class="module-chip done" data-i18n="modules.m02">02. Function &amp; Scope</span>
                 <span class="module-chip done" data-i18n="modules.m03">03. Array Methods</span>
-                <span class="module-chip done" data-i18n="modules.m04">04. Object & Prototypes</span>
+                <span class="module-chip done" data-i18n="modules.m04">04. Object &amp; Prototypes</span>
               </div>
               <div class="card-footer-row">
                 <div class="progress-track flex-grow" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="paths.fundamentalsTitle"><div class="progress-fill success" style="width: 100%"></div></div>
-                <button type="button" class="btn btn-secondary btn-sm" data-open-lesson-filter="core" data-i18n="learningPathPage.reviewBtn">Review Lessons</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-lesson-filter="fundamentals" data-i18n="learningPathPage.reviewBtn">Review Lessons</button>
               </div>
             </article>
 
@@ -564,7 +565,7 @@
               <div class="roadmap-header">
                 <div>
                   <span class="pill-tag accent" data-i18n="status.inProgress">In Progress</span>
-                  <h3 class="card-title-lg" data-i18n="paths.domTitle">DOM & Interactive Logic</h3>
+                  <h3 class="card-title-lg" data-i18n="paths.domTitle">DOM &amp; Interactive Logic</h3>
                 </div>
                 <span class="mono-meta">2 / 10</span>
               </div>
@@ -585,101 +586,80 @@
               <div class="roadmap-header">
                 <div>
                   <span class="pill-tag" data-i18n="status.upcoming">Upcoming</span>
-                  <h3 class="card-title-lg" data-i18n="paths.threejsTitle">Three.js & 3D Animation</h3>
+                  <h3 class="card-title-lg" data-i18n="paths.threejsTitle">Three.js &amp; 3D Animation</h3>
                 </div>
                 <span class="mono-meta">0 / 8</span>
               </div>
               <p class="card-desc" data-i18n="learningPathPage.track3Desc">Apply JavaScript logic to Three.js scenes, cameras, geometry, lighting, and Animation loops.</p>
               <div class="roadmap-modules">
                 <span class="module-chip" data-i18n="modules.m09">09. 3D Coordinates</span>
-                <span class="module-chip" data-i18n="modules.m10">10. Scene & Camera</span>
-                <span class="module-chip" data-i18n="modules.m11">11. Materials & Lights</span>
+                <span class="module-chip" data-i18n="modules.m10">10. Scene &amp; Camera</span>
+                <span class="module-chip" data-i18n="modules.m11">11. Materials &amp; Lights</span>
                 <span class="module-chip" data-i18n="modules.m12">12. Animation Loops</span>
               </div>
               <div class="card-footer-row">
                 <div class="progress-track flex-grow" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="paths.threejsTitle"><div class="progress-fill" style="width: 0%"></div></div>
-                <button type="button" class="btn btn-secondary btn-sm" data-open-lesson-filter="3d" data-i18n="learningPathPage.previewBtn">Preview Track</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-lesson-filter="threejs" data-i18n="learningPathPage.previewBtn">Preview Track</button>
               </div>
             </article>
           </div>
         </section>
 
-        <!-- ==================== 3. JAVASCRIPT LESSONS VIEW ==================== -->
+        <!-- ==================== 3. JAVASCRIPT LESSONS VIEW (STAGE 2) ==================== -->
         <section class="view-section" id="view-lessons" data-view="lessons" hidden>
-          <div class="section-header wrap-header">
-            <div>
-              <h2 class="section-title" data-i18n="lessonsPage.title">JavaScript Lessons Catalog</h2>
-              <p class="section-subtitle" data-i18n="lessonsPage.subtitle">Select a category to filter lessons. Interactive editor unlocks in Stage 2.</p>
+          <!-- Top Controls: Search, Categories, Real Lesson Progress -->
+          <div class="card lessons-top-panel">
+            <div class="lessons-controls-row">
+              <div>
+                <h2 class="section-title" data-i18n="lessonsPage.title">Interactive JavaScript Lessons</h2>
+                <p class="section-subtitle" data-i18n="lessonsPage.subtitle">Stages 01–04 are live with bilingual lessons, isolated code execution, and real Three.js 3D visual demos.</p>
+              </div>
+              <div class="lesson-search-wrap">
+                <input
+                  type="search"
+                  id="lesson-search-input"
+                  class="lesson-search-input"
+                  placeholder="Search lessons (EN / ខ្មែរ)..."
+                  aria-label="Search lessons"
+                  data-i18n-placeholder="lessonsUI.searchPlaceholder"
+                  data-i18n-aria="lessonsUI.searchAria"
+                >
+              </div>
             </div>
-            <div class="filter-pills" role="group" aria-label="Filter lessons" data-i18n-aria="aria.filterLessons" id="lessons-filter-bar">
-              <button type="button" class="filter-pill active" data-lesson-filter="all" aria-pressed="true" data-i18n="filters.all">All</button>
-              <button type="button" class="filter-pill" data-lesson-filter="core" aria-pressed="false" data-i18n="filters.core">Core</button>
-              <button type="button" class="filter-pill" data-lesson-filter="data" aria-pressed="false" data-i18n="filters.data">Data</button>
-              <button type="button" class="filter-pill" data-lesson-filter="dom" aria-pressed="false">DOM</button>
-              <button type="button" class="filter-pill" data-lesson-filter="3d" aria-pressed="false" data-i18n="filters.threeD">3D & Motion</button>
+
+            <div class="lessons-controls-row">
+              <div class="filter-pills" role="group" aria-label="Filter lessons" data-i18n-aria="aria.filterLessons" id="lessons-filter-bar">
+                <button type="button" class="filter-pill active" data-lesson-filter="all" aria-pressed="true" data-i18n="filters.all">All</button>
+                <button type="button" class="filter-pill" data-lesson-filter="fundamentals" aria-pressed="false" data-i18n="lessonsUI.catFundamentals">Fundamentals</button>
+                <button type="button" class="filter-pill" data-lesson-filter="data" aria-pressed="false" data-i18n="lessonsUI.catData">Functions &amp; Data</button>
+                <button type="button" class="filter-pill" data-lesson-filter="dom" aria-pressed="false" data-i18n="lessonsUI.catDom">DOM &amp; Browser</button>
+                <button type="button" class="filter-pill" data-lesson-filter="motion" aria-pressed="false" data-i18n="lessonsUI.catMotion">Math &amp; Animation</button>
+                <button type="button" class="filter-pill" data-lesson-filter="threejs" aria-pressed="false" data-i18n="lessonsUI.catThreejs">Three.js 3D</button>
+              </div>
+
+              <div class="lessons-progress-bar-wrap" style="min-width: 210px;">
+                <div class="progress-meta">
+                  <span data-i18n="lessonsUI.progressLabel">Stage 01–04 Progress</span>
+                  <span class="mono-meta" id="lessons-progress-count">0 / 4 (0%)</span>
+                </div>
+                <div class="progress-track" id="lessons-progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="lessonsUI.progressLabel">
+                  <div class="progress-fill success" id="lessons-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="lessons-grid" id="lessons-grid">
-            <article class="card lesson-card" data-lesson-category="core">
+          <!-- Split Learning Workspace: 20-Stage Sidebar + Active Lesson Reader & Workbench -->
+          <div class="lessons-workspace">
+            <aside class="card curriculum-sidebar" aria-label="Learning stages">
               <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l1Meta">Core · 12 min</span>
-                <span class="status-pill completed" data-i18n="status.completed">Completed</span>
+                <h3 class="card-title" data-i18n="lessonsUI.curriculumTitle">20-Stage Curriculum</h3>
+                <span class="mono-meta">01–20</span>
               </div>
-              <h3 class="card-title" data-i18n="lessons.l1Title">Variables, Scope & Immutability</h3>
-              <p class="card-desc" data-i18n="lessons.l1Desc">Understand block scope with let and const to write predictable JavaScript.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-lesson="l1" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
+              <ul class="curriculum-list" id="curriculum-stage-list" role="list"></ul>
+            </aside>
 
-            <article class="card lesson-card" data-lesson-category="core">
-              <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l2Meta">Function · 15 min</span>
-                <span class="status-pill completed" data-i18n="status.completed">Completed</span>
-              </div>
-              <h3 class="card-title" data-i18n="lessons.l2Title">Function Composition & Closures</h3>
-              <p class="card-desc" data-i18n="lessons.l2Desc">Write modular functions and closures to encapsulate reusable behavior.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-lesson="l2" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
-
-            <article class="card lesson-card" data-lesson-category="data">
-              <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l3Meta">Array · 18 min</span>
-                <span class="status-pill completed" data-i18n="status.completed">Completed</span>
-              </div>
-              <h3 class="card-title" data-i18n="lessons.l3Title">Array Methods for Data Transformation</h3>
-              <p class="card-desc" data-i18n="lessons.l3Desc">Use map, filter, and reduce to process lists and coordinate data cleanly.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-lesson="l3" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
-
-            <article class="card lesson-card" data-lesson-category="data">
-              <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l4Meta">Object · 16 min</span>
-                <span class="status-pill completed" data-i18n="status.completed">Completed</span>
-              </div>
-              <h3 class="card-title" data-i18n="lessons.l4Title">Object Modeling & Destructuring</h3>
-              <p class="card-desc" data-i18n="lessons.l4Desc">Model 3D positions, rotations, and configuration objects cleanly.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-lesson="l4" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
-
-            <article class="card lesson-card" data-lesson-category="dom">
-              <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l5Meta">DOM · 15 min</span>
-                <span class="status-pill in-progress" data-i18n="status.inProgress">In Progress</span>
-              </div>
-              <h3 class="card-title" data-i18n="lessons.l5Title">DOM Events & Interactive State</h3>
-              <p class="card-desc" data-i18n="lessons.l5Desc">Connect user controls and event listeners to live UI state changes.</p>
-              <button type="button" class="btn btn-primary btn-sm" data-preview-lesson="l5" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
-
-            <article class="card lesson-card" data-lesson-category="3d">
-              <div class="card-header-row">
-                <span class="code-chip" data-i18n="lessons.l6Meta">Three.js · 20 min</span>
-                <span class="status-pill upcoming" data-i18n="status.upcoming">Upcoming</span>
-              </div>
-              <h3 class="card-title" data-i18n="lessons.l6Title">Three.js Scene, Camera & Animation</h3>
-              <p class="card-desc" data-i18n="lessons.l6Desc">Prepare for Stage 2 by learning how scenes, meshes, and Animation frames work.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-lesson="l6" data-i18n="lessonsPage.previewLessonBtn">Preview Lesson</button>
-            </article>
+            <div id="lesson-detail-container" aria-live="polite"></div>
           </div>
         </section>
 
@@ -687,10 +667,10 @@
         <section class="view-section" id="view-playground" data-view="playground" hidden>
           <div class="card playground-banner">
             <div>
-              <span class="pill-tag accent" data-i18n="playground.stageNoticeBadge">UI Shell Ready · Stage 1</span>
+              <span class="pill-tag accent" data-i18n="playground.stageNoticeBadge">UI Shell Ready · Preview</span>
               <h2 class="card-title-lg" data-i18n="playground.title">3D Playground Workspace</h2>
               <p class="card-desc" data-i18n="playground.desc">
-                This layout reserves the split-pane workspace for the live JavaScript code editor and Three.js WebGL viewport in upcoming stages. The cube below is a pure CSS 3D visual preview (no Three.js engine loaded yet).
+                This standalone playground shell is reserved for free-form 3D projects in later stages. For live Three.js 3D demos driven by JavaScript right now, open Stages 02–04 in JavaScript Lessons.
               </p>
             </div>
           </div>
@@ -700,9 +680,9 @@
             <div class="card code-shell">
               <div class="shell-toolbar">
                 <span class="mono-meta">scene.js</span>
-                <span class="status-pill upcoming" data-i18n="playground.editorStageBadge">Editor in Stage 2</span>
+                <span class="status-pill upcoming" data-i18n="playground.editorStageBadge">Standalone Editor Soon</span>
               </div>
-              <pre class="code-preview"><code><span class="tok-comment">// Stage 1 Static Preview Snippet (Three.js connects in Stage 2)</span>
+              <pre class="code-preview"><code><span class="tok-comment">// Standalone Playground Preview (Live Three.js demos are active in Lessons 02–04)</span>
 <span class="tok-keyword">function</span> <span class="tok-fn">animateCube</span>(mesh) {
   mesh.rotation.x += <span class="tok-num">0.01</span>;
   mesh.rotation.y += <span class="tok-num">0.015</span>;
@@ -792,7 +772,7 @@
           <div class="demo-notice" role="note">
             <span class="demo-badge" data-i18n="common.demoData">Sample Data</span>
             <p class="card-desc" data-i18n="progressPage.demoNotice">
-              The metrics and charts below use sample data for the Stage 1 UI foundation. Real learning progress tracking will be connected in later stages.
+              The metrics and charts below use sample data for the dashboard layout. Your real Stage 01–04 lesson completion progress is saved automatically in JavaScript Lessons.
             </p>
           </div>
 
@@ -802,28 +782,28 @@
               <div class="skill-bars">
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillCore">Variables & Function</span>
+                    <span data-i18n="progressPage.skillCore">Variables &amp; Function</span>
                     <span class="mono-meta">92%</span>
                   </div>
                   <div class="progress-track" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillCore"><div class="progress-fill success" style="width: 92%"></div></div>
                 </div>
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillData">Array & Object</span>
+                    <span data-i18n="progressPage.skillData">Array &amp; Object</span>
                     <span class="mono-meta">84%</span>
                   </div>
                   <div class="progress-track" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillData"><div class="progress-fill success" style="width: 84%"></div></div>
                 </div>
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillDom">DOM & Events</span>
+                    <span data-i18n="progressPage.skillDom">DOM &amp; Events</span>
                     <span class="mono-meta">55%</span>
                   </div>
                   <div class="progress-track" role="progressbar" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillDom"><div class="progress-fill" style="width: 55%"></div></div>
                 </div>
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillThree">Three.js & Animation</span>
+                    <span data-i18n="progressPage.skillThree">Three.js &amp; Animation</span>
                     <span class="mono-meta">15%</span>
                   </div>
                   <div class="progress-track" role="progressbar" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillThree"><div class="progress-fill" style="width: 15%"></div></div>
@@ -921,11 +901,11 @@
     </div>
   </div>
 
-  <!-- Preview Modal (for Lesson & Practice previews in Stage 1) -->
+  <!-- Preview Modal (for Practice Challenge previews) -->
   <div class="modal-overlay" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div class="modal-dialog card">
       <div class="modal-header">
-        <span class="pill-tag accent" id="modal-badge" data-i18n="modal.lessonBadge">Lesson Preview · Stage 1</span>
+        <span class="pill-tag accent" id="modal-badge" data-i18n="modal.challengeBadge">Practice Challenge</span>
         <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal" data-i18n-aria="common.close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -933,14 +913,14 @@
           </svg>
         </button>
       </div>
-      <h3 class="card-title-lg" id="modal-title" data-i18n="lessons.l5Title">DOM Events & Interactive State</h3>
+      <h3 class="card-title-lg" id="modal-title" data-i18n="practicePage.c1Title">Filter Active 3D Objects</h3>
       <p class="card-desc" id="modal-desc"></p>
       <div class="modal-note" id="modal-note" data-i18n="modal.stageNote">
-        Interactive code execution and Three.js rendering will be connected in Stage 2.
+        Standalone practice runner connects in a later stage. Try live interactive exercises inside JavaScript Lessons Stages 01–04 right now.
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary btn-sm" id="modal-dismiss-btn" data-i18n="common.close">Close</button>
-        <button type="button" class="btn btn-primary btn-sm" id="modal-playground-btn" data-i18n="dashboard.openPlaygroundBtn">Preview 3D Playground</button>
+        <button type="button" class="btn btn-primary btn-sm" id="modal-lessons-btn" data-i18n="dashboard.resumeBtn">Open Interactive Lessons</button>
       </div>
     </div>
   </div>

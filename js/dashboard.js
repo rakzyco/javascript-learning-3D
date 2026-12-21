@@ -1,11 +1,12 @@
 /**
  * Dashboard & Workspace Interactions Module
- * Handles category filtering, lesson/practice filtering, accessible modal previews,
- * interactive CSS 3D cube controls, and toast notifications.
+ * Handles category filtering, practice filtering, accessible modal previews,
+ * interactive CSS 3D cube controls, toast notifications, and cross-view links to Stage 2 Lessons.
  */
 
 import { t } from './language.js';
 import { navigateTo } from './navigation.js';
+import { setLessonCategoryFilter } from './lessons.js';
 
 const MOTION_STORAGE_KEY = 'js3d_reduced_motion';
 
@@ -99,19 +100,6 @@ function filterDashboardCategories(group) {
   });
 }
 
-export function filterLessons(category) {
-  document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
-    const isActive = btn.dataset.lessonFilter === category;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-pressed', String(isActive));
-  });
-
-  document.querySelectorAll('#lessons-grid .lesson-card').forEach((card) => {
-    const match = category === 'all' || card.dataset.lessonCategory === category;
-    card.hidden = !match;
-  });
-}
-
 function filterPractice(difficulty) {
   document.querySelectorAll('#practice-filter-bar .filter-pill').forEach((btn) => {
     const isActive = btn.dataset.practiceFilter === difficulty;
@@ -190,12 +178,12 @@ export function initDashboardInteractions() {
     });
   });
 
-  // Category cards -> navigate to Lessons pre-filtered
+  // Category & Learning Path cards -> navigate to Stage 2 Lessons pre-filtered
   document.querySelectorAll('[data-open-lesson-filter]').forEach((el) => {
     const openFiltered = () => {
       const targetFilter = el.dataset.openLessonFilter;
       navigateTo('lessons');
-      filterLessons(targetFilter);
+      setLessonCategoryFilter(targetFilter);
     };
 
     el.addEventListener('click', openFiltered);
@@ -209,21 +197,10 @@ export function initDashboardInteractions() {
     }
   });
 
-  // Preview Current Lesson buttons -> open active lesson preview directly
+  // Continue / Open Interactive Lessons buttons -> jump directly into Stage 2 Lessons
   document.querySelectorAll('[data-action="continue-lesson"]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      openPreviewModal({
-        badgeKey: 'modal.lessonBadge',
-        titleKey: 'lessons.l5Title',
-        descKey: 'lessons.l5Desc'
-      });
-    });
-  });
-
-  // Lessons filter bar
-  document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterLessons(btn.dataset.lessonFilter);
+      navigateTo('lessons');
     });
   });
 
@@ -231,18 +208,6 @@ export function initDashboardInteractions() {
   document.querySelectorAll('#practice-filter-bar .filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       filterPractice(btn.dataset.practiceFilter);
-    });
-  });
-
-  // Lesson preview buttons
-  document.querySelectorAll('[data-preview-lesson]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.previewLesson;
-      openPreviewModal({
-        badgeKey: 'modal.lessonBadge',
-        titleKey: `lessons.${id}Title`,
-        descKey: `lessons.${id}Desc`
-      });
     });
   });
 
@@ -262,14 +227,14 @@ export function initDashboardInteractions() {
   const modal = document.getElementById('preview-modal');
   const closeBtn = document.getElementById('modal-close-btn');
   const dismissBtn = document.getElementById('modal-dismiss-btn');
-  const modalPlaygroundBtn = document.getElementById('modal-playground-btn');
+  const modalLessonsBtn = document.getElementById('modal-lessons-btn');
 
   if (closeBtn) closeBtn.addEventListener('click', closePreviewModal);
   if (dismissBtn) dismissBtn.addEventListener('click', closePreviewModal);
-  if (modalPlaygroundBtn) {
-    modalPlaygroundBtn.addEventListener('click', () => {
+  if (modalLessonsBtn) {
+    modalLessonsBtn.addEventListener('click', () => {
       closePreviewModal();
-      navigateTo('playground');
+      navigateTo('lessons');
     });
   }
   if (modal) {

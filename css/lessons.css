@@ -1,0 +1,616 @@
+/* ==========================================================================
+   JS3D Studio — Stage 2 Interactive Learning System Styles
+   Reuses core :root CSS variables for seamless Dark / Light theme consistency.
+   ========================================================================== */
+
+.lessons-top-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lessons-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lesson-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+.lesson-search-input {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.lesson-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.lesson-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.lessons-progress-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Split Workspace: 20-Stage Curriculum List + Active Lesson Detail */
+.lessons-workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.curriculum-sidebar {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: calc(var(--topbar-height) + 16px);
+  max-height: calc(100vh - var(--topbar-height) - 40px);
+  overflow-y: auto;
+}
+
+.curriculum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.curriculum-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: var(--bg-elevated);
+  text-align: left;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.curriculum-item:hover:not([disabled]) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-subtle);
+}
+
+.curriculum-item.active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.curriculum-item.locked {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.curriculum-num {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.curriculum-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.curriculum-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.curriculum-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-status-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.stage-status-tag.done {
+  background-color: var(--success-soft);
+  color: var(--success);
+}
+
+.stage-status-tag.three {
+  background-color: var(--info-soft);
+  color: var(--info);
+}
+
+.stage-status-tag.ready {
+  background-color: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.stage-status-tag.locked {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.curriculum-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Active Lesson Article */
+.lesson-article {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lesson-article-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.lesson-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lesson-main-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lesson-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lesson-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-block-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lesson-prose {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.khmer-callout {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border-left: 3px solid var(--accent);
+}
+
+.khmer-text {
+  font-family: var(--font-khmer);
+  line-height: 1.75;
+}
+
+.lesson-bullet-list,
+.lesson-numbered-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.lesson-bullet-list {
+  list-style: disc;
+}
+
+.lesson-numbered-list {
+  list-style: decimal;
+}
+
+/* Technical Terms Grid */
+.terms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.term-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.term-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Syntax & Expected Output Boxes */
+.syntax-box,
+.expected-output-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.expected-output-box {
+  color: var(--success);
+}
+
+/* Interactive Code Workbench */
+.exercise-prompt-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.exercise-hint {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.interactive-workbench {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.interactive-workbench.with-3d {
+  grid-template-columns: 1.15fr 0.85fr;
+}
+
+.editor-column,
+.visual3d-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Syntax-Highlighted Overlay Code Editor */
+.code-editor-wrap {
+  position: relative;
+  height: 230px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-app);
+  overflow: hidden;
+}
+
+.code-editor-highlight,
+.code-editor-textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 14px 16px;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  border: 0;
+}
+
+.code-editor-highlight {
+  pointer-events: none;
+  color: var(--text-primary);
+}
+
+.code-editor-textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent-cyan);
+  resize: none;
+  outline: none;
+}
+
+.tok-string {
+  color: #fbbf24;
+}
+
+[data-theme="light"] .tok-string {
+  color: #b45309;
+}
+
+[data-theme="light"] .tok-keyword {
+  color: #7c3aed;
+}
+
+[data-theme="light"] .tok-fn {
+  color: #2563eb;
+}
+
+[data-theme="light"] .tok-num {
+  color: #059669;
+}
+
+/* Console Output Panel */
+.console-panel {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-app);
+  overflow: hidden;
+}
+
+.console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-elevated);
+}
+
+.run-status {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.run-status.ok {
+  color: var(--success);
+}
+
+.run-status.error {
+  color: #f87171;
+}
+
+.console-body {
+  padding: 12px 14px;
+  min-height: 76px;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.console-line.log {
+  color: var(--text-primary);
+}
+
+.console-line.warn {
+  color: #f59e0b;
+}
+
+.console-line.error {
+  color: #f87171;
+}
+
+.console-line.muted {
+  color: var(--text-muted);
+}
+
+/* Three.js 3D Visual Panel */
+.three-canvas-host {
+  width: 100%;
+  height: 318px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-app);
+  overflow: hidden;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.three-canvas-host:active {
+  cursor: grabbing;
+}
+
+.three-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.three-loading {
+  padding: 16px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.three-loading.error {
+  color: #f87171;
+}
+
+.visual3d-caption {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.visual3d-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.visual3d-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Common Mistakes */
+.mistakes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mistake-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mistake-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mistake-col {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+
+.mistake-col.bad {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.mistake-col.good {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.mistake-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.mistake-col.bad .mistake-label {
+  color: #f87171;
+}
+
+.mistake-col.good .mistake-label {
+  color: var(--success);
+}
+
+.exercise-summary-block {
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.lesson-footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.lesson-footer-nav button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Responsive Breakpoints for Stage 2 Lessons */
+@media (max-width: 1120px) {
+  .lessons-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .curriculum-sidebar {
+    position: static;
+    max-height: 300px;
+  }
+
+  .interactive-workbench.with-3d {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .terms-grid,
+  .mistake-compare {
+    grid-template-columns: 1fr;
+  }
+}
