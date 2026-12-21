@@ -229,6 +229,8 @@ export async function loadLesson(lessonId, { forceRetry = false } = {}) {
     );
   }
 
+  validateLessonSchema(lesson, lessonId);
+
   return {
     lesson,
     visualSteps: visualStepsCache.get(lessonId) || [],
@@ -263,4 +265,75 @@ export function _resetRegistryCacheForTests() {
   lessonCache.clear();
   visualStepsCache.clear();
   testLoaderOverrides.clear();
+}
+
+/**
+ * Validates that a dynamically loaded lesson matches the bilingual renderer schema
+ * before rendering, surfacing actionable field names instead of generic TypeErrors.
+ */
+export function validateLessonSchema(lesson, lessonId = lesson?.id || 'unknown') {
+  const issues = [];
+  const hasBilingualString = (obj) =>
+    Boolean(obj && typeof obj === 'object' && typeof obj.en === 'string' && typeof obj.km === 'string');
+  const hasBilingualArray = (obj) =>
+    Boolean(obj && typeof obj === 'object' && Array.isArray(obj.en) && Array.isArray(obj.km));
+
+  if (!lesson || typeof lesson !== 'object') {
+    throw new LessonLoadError('INVALID_SCHEMA', `Lesson "${lessonId}" data is not an object.`);
+  }
+  if (typeof lesson.stageNumber !== 'string') issues.push('stageNumber');
+  if (!hasBilingualString(lesson.duration)) issues.push('duration.{en,km}');
+  if (!hasBilingualString(lesson.title)) issues.push('title.{en,km}');
+  if (!hasBilingualArray(lesson.objectives)) issues.push('objectives.{en,km}');
+  if (!hasBilingualString(lesson.concept)) issues.push('concept.{en,km}');
+  if (typeof lesson.khmerExplanation !== 'string') issues.push('khmerExplanation');
+  if (!Array.isArray(lesson.terms) || lesson.terms.some((item) => !item || typeof item.term !== 'string' || typeof item.en !== 'string')) {
+    issues.push('terms[].{term,en,km}');
+  }
+  if (typeof lesson.syntax !== 'string') issues.push('syntax');
+  if (typeof lesson.starterCode !== 'string') issues.push('starterCode');
+  if (typeof lesson.expectedOutput !== 'string') issues.push('expectedOutput');
+  if (!hasBilingualArray(lesson.steps)) issues.push('steps.{en,km}');
+  if (!Array.isArray(lesson.mistakes) || lesson.mistakes.some((m) => !m || !hasBilingualString(m.explanation))) {
+    issues.push('mistakes[].explanation.{en,km}');
+  }
+  if (
+    !lesson.exercise ||
+    !hasBilingualString(lesson.exercise.prompt) ||
+    !hasBilingualString(lesson.exercise.hint) ||
+    typeof lesson.exercise.starterCode !== 'string'
+  ) {
+    issues.push('exercise.{prompt,hint,starterCode}');
+  } else if (
+    lesson.exercise.modelSolution &&
+    (typeof lesson.exercise.modelSolution !== 'object' || typeof lesson.exercise.modelSolution.code !== 'string')
+  ) {
+    issues.push('exercise.modelSolution.code');
+  }
+  if (lesson.visual3d && (!hasBilingualString(lesson.visual3d.title) || !hasBilingualString(lesson.visual3d.caption))) {
+    issues.push('visual3d.{title,caption}.{en,km}');
+  }
+  if (Array.isArray(lesson.topicGuide)) {
+    lesson.topicGuide.forEach((topic, idx) => {
+      if (
+        !topic ||
+        !hasBilingualString(topic.title) ||
+        !hasBilingualString(topic.explanation) ||
+        !hasBilingualString(topic.exercise) ||
+        !topic.mistake ||
+        typeof topic.mistake.bad !== 'string' ||
+        typeof topic.mistake.good !== 'string'
+      ) {
+        issues.push(`topicGuide[${idx}]`);
+      }
+    });
+  }
+
+  if (issues.length > 0) {
+    throw new LessonLoadError(
+      'INVALID_SCHEMA',
+      `Lesson "${lessonId}" has invalid or missing schema fields: ${issues.join(', ')}.`
+    );
+  }
+  return true;
 }

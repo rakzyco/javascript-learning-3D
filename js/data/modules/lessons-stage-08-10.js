@@ -9,24 +9,66 @@
 export const LESSONS = {
   'stage-08': {
     id: 'stage-08',
-    number: '08',
-    duration: '26 min',
+    stageNumber: '08',
+    category: 'data',
+    dataVisualizer: 'string',
+    duration: { en: '26 min', km: '២៦ នាទី' },
     title: {
-      en: 'Strings',
-      km: 'ខ្សែអក្សរ (Strings)'
+      en: 'Stage 08: Strings',
+      km: 'ដំណាក់កាលទី ០៨៖ ខ្សែអក្សរ (Strings)'
     },
-    summary: {
-      en: 'Create, inspect, search, slice, format, and split text with immutable JavaScript Strings and live 3D character blocks.',
-      km: 'បង្កើត ពិនិត្យ ស្វែងរក កាត់ រៀបចំ និងបំបែកអក្សរដោយប្រើ JavaScript Strings ដែលមិនអាចកែផ្ទាល់ និងដុំតួអក្សរ 3D ផ្ទាល់។'
+    objectives: {
+      en: [
+        'Create Strings using single quotes, double quotes, and backtick Template Literals with ${expression} interpolation.',
+        'Inspect .length and read characters safely with bracket indexing, at(), and charAt().',
+        'Search, slice, clean, replace, and split text with includes(), startsWith(), endsWith(), indexOf(), slice(), trim(), replaceAll(), and split().',
+        'Understand String immutability and synchronize live Strings with the Interactive String Visualizer and Three.js 3D character blocks.'
+      ],
+      km: [
+        'បង្កើត String ដោយប្រើសញ្ញាដកស្រង់ទោល ទ្វេ និង Template Literals (`...`) ជាមួយ ${expression}។',
+        'ពិនិត្យប្រវែង .length និងអានតួអក្សរដោយសុវត្ថិភាពតាមរយៈ Index, at() និង charAt()។',
+        'ស្វែងរក កាត់ សម្អាត ជំនួស និងបំបែកអក្សរដោយប្រើ includes(), startsWith(), endsWith(), indexOf(), slice(), trim(), replaceAll() និង split()។',
+        'យល់ដឹងពីលក្ខណៈ Immutable របស់ String និងភ្ជាប់ផ្ទាល់ទៅកាន់ Interactive String Visualizer និងដុំតួអក្សរ 3D ក្នុង Three.js។'
+      ]
     },
-    overview: {
-      en: 'A String is a sequence of characters wrapped in single quotes (\'...\'), double quotes ("..."), or backticks (`...`). Every character has a 0-based index, spaces count toward .length, and Strings are immutable — every method like trim(), toUpperCase(), or replace() returns a brand-new string instead of editing the original.',
-      km: 'String គឺជាលំដាប់តួអក្សរដែលស្ថិតក្នុងសញ្ញាដកស្រង់ទោល (\'...\'), ទ្វេ ("...") ឬ Backticks (`...`)។ តួអក្សរនីមួយៗមានលេខរៀងចាប់ពី 0, ដកឃ្លាក៏រាប់បញ្ចូលក្នុង .length ដែរ ហើយ String មានលក្ខណៈ Immutable (មិនអាចកែផ្ទាល់) — ដូច្នេះ Method ដូចជា trim(), toUpperCase() ឬ replace() តែងតែបង្កើត និងត្រឡប់ String ថ្មីមួយ។'
+    concept: {
+      en: 'A String is a sequence of characters wrapped in single quotes (\'...\'), double quotes ("..."), or backticks (`...`). Every character has a 0-based index, spaces count toward .length, and Strings are immutable — every method like trim(), toUpperCase(), or replace() returns a brand-new string instead of editing the original. Nearly every real web feature relies on strings: cleaning usernames, validating search queries, formatting product labels, building HTML cards, and labeling 3D scenes in Three.js.',
+      km: 'String គឺជាលំដាប់តួអក្សរដែលស្ថិតក្នុងសញ្ញាដកស្រង់ទោល (\'...\'), ទ្វេ ("...") ឬ Backticks (`...`)។ តួអក្សរនីមួយៗមានលេខរៀងចាប់ពី 0, ដកឃ្លាក៏រាប់បញ្ចូលក្នុង .length ដែរ ហើយ String មានលក្ខណៈ Immutable (មិនអាចកែផ្ទាល់) — ដូច្នេះ Method ដូចជា trim(), toUpperCase() ឬ replace() តែងតែបង្កើត និងត្រឡប់ String ថ្មីមួយ។ ស្ទើរតែគ្រប់មុខងារលើគេហទំព័រសុទ្ធតែប្រើអក្សរ៖ សម្អាត Username ផ្ទៀងផ្ទាត់ពាក្យស្វែងរក រៀបចំឈ្មោះផលិតផល និងដាក់ស្លាកវត្ថុ 3D ក្នុង Three.js។'
     },
-    whyItMatters: {
-      en: 'Nearly every real web feature works with text: cleaning usernames and emails, validating search queries, formatting product prices, building HTML cards with Template Literals, and generating labels for 3D scenes in Three.js.',
-      km: 'ស្ទើរតែគ្រប់មុខងារលើគេហទំព័រសុទ្ធតែប្រើអក្សរ៖ សម្អាត Username និងអ៊ីមែល ផ្ទៀងផ្ទាត់ពាក្យស្វែងរក រៀបចំឈ្មោះទំនិញ បង្កើត HTML ដោយប្រើ Template Literals និងបង្កើតស្លាកឈ្មោះសម្រាប់វត្ថុ 3D ក្នុង Three.js។'
-    },
+    khmerExplanation:
+      'សូមគិតថា String ដូចជាជួរដុំអក្សរដែលមានលេខរៀង [0], [1], [2]... ជាប់ៗគ្នា រួមទាំងដកឃ្លា (␣) ផងដែរ។ ភាពខុសគ្នាសំខាន់ពី Array គឺ String ជាទិន្នន័យ Immutable — អ្នកមិនអាចប្តូរតួអក្សរមួយក្នុង String ដើមផ្ទាល់បានទេ តែរាល់ Method ដូចជា trim(), replace() ឬ toUpperCase() នឹងបង្កើត String ថ្មីមួយឱ្យអ្នករក្សាទុក។ សាកល្បងចុចលើ String Visualizer ខាងក្រោម ហើយមើលដុំតួអក្សរ 3D ផ្លាស់ប្តូរតាមភ្លាមៗ!',
+    terms: [
+      {
+        term: 'String & .length',
+        en: 'An ordered sequence of characters (letters, digits, spaces, symbols) where .length counts every character including spaces.',
+        km: 'លំដាប់តួអក្សរ (អក្សរ លេខ ដកឃ្លា និមិត្តសញ្ញា) ដែល .length រាប់គ្រប់តួអក្សរទាំងអស់ រួមទាំងដកឃ្លា។'
+      },
+      {
+        term: 'Immutability',
+        en: 'Strings cannot be changed in place — methods like trim() and replace() always return a new string.',
+        km: 'String មិនអាចកែផ្ទាល់បានទេ — Method ដូចជា trim() និង replace() តែងតែបង្កើត និងត្រឡប់ String ថ្មី។'
+      },
+      {
+        term: 'Template Literal (`...`)',
+        en: 'Backtick strings that support multi-line text and embedded JavaScript expressions via ${expression}.',
+        km: 'ខ្សែអក្សរប្រើ Backticks ដែលអាចសរសេរច្រើនបន្ទាត់ និងបញ្ចូលអថេរ ឬការគណនាក្នុង ${expression}។'
+      },
+      {
+        term: 'at() & slice()',
+        en: 'Modern indexing and extraction methods that support negative indices counting from the end of the string.',
+        km: 'Method អាន និងកាត់អក្សរទំនើប ដែលគាំទ្រលេខរៀងអវិជ្ជមានរាប់ពីខាងចុង String។'
+      },
+      {
+        term: 'includes() & indexOf()',
+        en: 'Case-sensitive search methods: includes() returns true/false, while indexOf() returns the matching index or -1.',
+        km: 'Method ស្វែងរកប្រកាន់អក្សរធំ-តូច៖ includes() ត្រឡប់ true/false ចំណែក indexOf() ត្រឡប់លេខរៀង ឬ -1។'
+      },
+      {
+        term: 'split() & replaceAll()',
+        en: 'split() breaks a string into an Array by a separator; replaceAll() substitutes every matching substring.',
+        km: 'split() បំបែក String ទៅជា Array តាមសញ្ញាបំបែក ចំណែក replaceAll() ជំនួសរាល់ពាក្យដែលត្រូវគ្នាទាំងអស់។'
+      }
+    ],
     syntax: `// 1. Create & clean text (immutable -> store the returned string!)
 const raw = "  JS3D Studio  ";
 const clean = raw.trim();                    // "JS3D Studio"
@@ -136,16 +178,21 @@ console.log("Length:", finalLabel.length);
 
 // TODO 3: sync to the 3D character blocks
 sceneAPI.syncString(finalLabel);`,
-      modelSolution: `const raw = "  pro 3d cube  ";
+      modelSolution: {
+        code: `const raw = "  pro 3d cube  ";
 
 const finalLabel = raw.trim().replace("cube", "sphere").toUpperCase();
 
 console.log("Label:", finalLabel);
 console.log("Length:", finalLabel.length);
 
-sceneAPI.syncString(finalLabel, [0, 1, 2]);`
+sceneAPI.syncString(finalLabel, [0, 1, 2]);`,
+        explanation: {
+          en: 'Because Strings are immutable, each method returns a new string that feeds directly into the next: trim() removes outer spaces, replace("cube", "sphere") updates the shape name, and toUpperCase() formats the final 13-character label "PRO 3D SPHERE".',
+          km: 'ដោយសារ String ជា Immutable រាល់ Method ត្រឡប់ String ថ្មីបន្តគ្នា៖ trim() លុបដកឃ្លាខាងក្រៅ, replace("cube", "sphere") ប្តូរឈ្មោះរូបរាង និង toUpperCase() បម្លែងជា "PRO 3D SPHERE" ប្រវែង 13 តួអក្សរ។'
+        }
+      }
     },
-    dataVisualizer: 'string',
     visual3d: {
       mode: 'string-blocks',
       title: {
@@ -160,7 +207,7 @@ sceneAPI.syncString(finalLabel, [0, 1, 2]);`
     topicGuide: [
       {
         num: '01',
-        title: { en: 'What is a String?', km: 'តើ String ជាអ្វី?' },
+        title: { en: 'What is a String?', km: '០១. តើ String ជាអ្វី?' },
         terms: ['String', 'primitive', 'characters'],
         explanation: {
           en: 'A String is a primitive data type used to store text — letters, numbers as text, spaces, punctuation, and emoji — in an ordered sequence.',
@@ -184,7 +231,7 @@ console.log(typeof greeting);`,
       },
       {
         num: '02',
-        title: { en: 'Creating Strings', km: 'ការបង្កើត Strings' },
+        title: { en: 'Creating Strings', km: '០២. ការបង្កើត Strings' },
         terms: ['literal', 'String()'],
         explanation: {
           en: 'Create strings using string literals (quotes) or convert other values to text with String(value). Prefer literals over new String().',
@@ -209,7 +256,7 @@ console.log(name, scoreText);`,
       },
       {
         num: '03',
-        title: { en: 'Single Quotes, Double Quotes & Template Literals', km: 'សញ្ញាដកស្រង់ទោល ទ្វេ និង Template Literals' },
+        title: { en: 'Single Quotes, Double Quotes & Template Literals', km: '០៣. សញ្ញាដកស្រង់ទោល ទ្វេ និង Template Literals' },
         terms: ["'...'", '"..."', '`...`'],
         explanation: {
           en: 'Single and double quotes work identically for single-line text. Backticks (`...`) create Template Literals that support multi-line text and ${expression} interpolation.',
@@ -235,7 +282,7 @@ console.log(b, "|", c);`,
       },
       {
         num: '04',
-        title: { en: 'String Length', km: 'ប្រវែង String (.length)' },
+        title: { en: 'String Length', km: '០៤. ប្រវែង String (.length)' },
         terms: ['.length', 'whitespace'],
         explanation: {
           en: 'The .length property returns the total number of characters in a string, including spaces and punctuation. Note: .length is a property, not a function.',
@@ -259,7 +306,7 @@ console.log(word.length);`,
       },
       {
         num: '05',
-        title: { en: 'Accessing Characters with Index', km: 'ចូលអានតួអក្សរតាមលេខរៀង (Index)' },
+        title: { en: 'Accessing Characters with Index', km: '០៥. ចូលអានតួអក្សរតាមលេខរៀង (Index)' },
         terms: ['str[0]', '0-based'],
         explanation: {
           en: 'Strings are 0-indexed: str[0] is the first character and str[str.length - 1] is the last character. Reading past the end returns undefined.',
@@ -283,7 +330,7 @@ console.log(lang[0], lang[lang.length - 1]);`,
       },
       {
         num: '06',
-        title: { en: 'at()', km: 'Method at()' },
+        title: { en: 'at()', km: '០៦. Method at()' },
         terms: ['.at()', 'negative index'],
         explanation: {
           en: 'at(index) reads a character at a positive or negative index. at(-1) cleanly returns the last character without writing str[str.length - 1].',
@@ -307,7 +354,7 @@ console.log(code.at(0), code.at(-1), code.at(-2));`,
       },
       {
         num: '07',
-        title: { en: 'charAt()', km: 'Method charAt()' },
+        title: { en: 'charAt()', km: '០៧. Method charAt()' },
         terms: ['.charAt()'],
         explanation: {
           en: 'charAt(index) returns the character at a non-negative index, or an empty string "" (instead of undefined) if the index is out of range.',
@@ -331,7 +378,7 @@ console.log(s.charAt(1), JSON.stringify(s.charAt(99)));`,
       },
       {
         num: '08',
-        title: { en: 'includes()', km: 'Method includes()' },
+        title: { en: 'includes()', km: '០៨. Method includes()' },
         terms: ['.includes()', 'boolean'],
         explanation: {
           en: 'includes(search) returns true if a string contains the given substring, otherwise false. It is case-sensitive.',
@@ -355,7 +402,7 @@ console.log(bio.includes("3D"), bio.includes("python"));`,
       },
       {
         num: '09',
-        title: { en: 'startsWith() & endsWith()', km: 'Method startsWith() និង endsWith()' },
+        title: { en: 'startsWith() & endsWith()', km: '០៩. Method startsWith() និង endsWith()' },
         terms: ['.startsWith()', '.endsWith()'],
         explanation: {
           en: 'startsWith(prefix) checks the beginning of a string, while endsWith(suffix) checks the end. Both return a boolean (true or false).',
@@ -379,7 +426,7 @@ console.log(file.startsWith("model_"), file.endsWith(".glb"));`,
       },
       {
         num: '10',
-        title: { en: 'indexOf() & lastIndexOf()', km: 'Method indexOf() និង lastIndexOf()' },
+        title: { en: 'indexOf() & lastIndexOf()', km: '១០. Method indexOf() និង lastIndexOf()' },
         terms: ['.indexOf()', '.lastIndexOf()', '-1'],
         explanation: {
           en: 'indexOf(search) finds the first index of a substring; lastIndexOf(search) finds the last index. Both return -1 when not found.',
@@ -403,7 +450,7 @@ console.log(path.indexOf("js"), path.lastIndexOf("js"), path.indexOf("css"));`,
       },
       {
         num: '11',
-        title: { en: 'slice() & substring()', km: 'Method slice() និង substring()' },
+        title: { en: 'slice() & substring()', km: '១១. Method slice() និង substring()' },
         terms: ['.slice()', '.substring()'],
         explanation: {
           en: 'Both extract text from start up to (but NOT including) end. Prefer slice() because it supports negative indices like slice(-4).',
@@ -427,7 +474,7 @@ console.log(text.slice(0, 4), text.slice(-6), text.substring(4, 10));`,
       },
       {
         num: '12',
-        title: { en: 'toUpperCase() & toLowerCase()', km: 'Method toUpperCase() និង toLowerCase()' },
+        title: { en: 'toUpperCase() & toLowerCase()', km: '១២. Method toUpperCase() និង toLowerCase()' },
         terms: ['.toUpperCase()', '.toLowerCase()'],
         explanation: {
           en: 'toUpperCase() returns a new ALL-CAPS string; toLowerCase() returns a new all-lowercase string. Original text is never changed.',
@@ -451,7 +498,7 @@ console.log(user.toLowerCase(), user.toUpperCase());`,
       },
       {
         num: '13',
-        title: { en: 'trim(), trimStart() & trimEnd()', km: 'Method trim(), trimStart() និង trimEnd()' },
+        title: { en: 'trim(), trimStart() & trimEnd()', km: '១៣. Method trim(), trimStart() និង trimEnd()' },
         terms: ['.trim()', '.trimStart()', '.trimEnd()'],
         explanation: {
           en: 'trim() removes whitespace from both ends of a string. trimStart() cleans only the left side, and trimEnd() cleans only the right side.',
@@ -477,7 +524,7 @@ console.log(JSON.stringify(input.trimStart()));`,
       },
       {
         num: '14',
-        title: { en: 'replace() & replaceAll()', km: 'Method replace() និង replaceAll()' },
+        title: { en: 'replace() & replaceAll()', km: '១៤. Method replace() និង replaceAll()' },
         terms: ['.replace()', '.replaceAll()'],
         explanation: {
           en: 'replace(find, next) replaces only the FIRST match. replaceAll(find, next) replaces EVERY match in the string.',
@@ -503,7 +550,7 @@ JS-3d-JS`,
       },
       {
         num: '15',
-        title: { en: 'split()', km: 'Method split()' },
+        title: { en: 'split()', km: '១៥. Method split()' },
         terms: ['.split()', 'Array'],
         explanation: {
           en: 'split(separator) cuts a string wherever the separator appears and returns a new Array of parts. Passing "" splits every character.',
@@ -528,7 +575,7 @@ console.log(shapes.length, shapes[1]);`,
       },
       {
         num: '16',
-        title: { en: 'repeat()', km: 'Method repeat()' },
+        title: { en: 'repeat()', km: '១៦. Method repeat()' },
         terms: ['.repeat()'],
         explanation: {
           en: 'repeat(count) returns a new string with the original text repeated count times (count must be 0 or a positive integer).',
@@ -553,7 +600,7 @@ console.log(stars, line);`,
       },
       {
         num: '17',
-        title: { en: 'String Concatenation', km: 'ការភ្ជាប់ String (+)' },
+        title: { en: 'String Concatenation', km: '១៧. ការភ្ជាប់ String (+)' },
         terms: ['+', 'concatenation'],
         explanation: {
           en: 'The + operator joins two or more strings together. Watch out: if either side is a string, + converts numbers into strings instead of adding them.',
@@ -578,7 +625,7 @@ console.log(first + " " + second);`,
       },
       {
         num: '18',
-        title: { en: 'Template Literals & Expressions', km: 'Template Literals និង Expressions' },
+        title: { en: 'Template Literals & Expressions', km: '១៨. Template Literals និង Expressions' },
         terms: ['`...`', '${expr}'],
         explanation: {
           en: 'Template Literals (wrapped in backticks) let you embed variables, math calculations, function calls, and multi-line text cleanly inside ${...}.',
@@ -604,7 +651,7 @@ console.log(\`\${item}: $\${price * qty} (\${qty} pcs)\`);`,
       },
       {
         num: '19',
-        title: { en: 'String Immutability', km: 'លក្ខណៈមិនអាចកែផ្ទាល់ (String Immutability)' },
+        title: { en: 'String Immutability', km: '១៩. លក្ខណៈមិនអាចកែផ្ទាល់ (String Immutability)' },
         terms: ['immutable', 'new string'],
         explanation: {
           en: 'Once a String is created, its characters can never be modified in place. Every String method returns a brand-new string, leaving the original untouched.',
@@ -629,7 +676,7 @@ console.log(original, "->", loud);`,
       },
       {
         num: '20',
-        title: { en: 'Practical String Manipulation with HTML & DOM', km: 'ការប្រើ String ជាមួយ HTML និង DOM' },
+        title: { en: 'Practical String Manipulation with HTML & DOM', km: '២០. ការប្រើ String ជាមួយ HTML និង DOM' },
         terms: ['textContent', 'Template Literal', 'HTML'],
         explanation: {
           en: 'In real apps, you clean data with trim()/replace(), format it with Template Literals, and render it safely into DOM elements (using textContent for untrusted text).',
@@ -655,7 +702,7 @@ console.log(cardHTML);`,
       },
       {
         num: '21',
-        title: { en: 'Common String Mistakes', km: 'កំហុសញឹកញាប់ជាមួយ Strings' },
+        title: { en: 'Common String Mistakes', km: '២១. កំហុសញឹកញាប់ជាមួយ Strings' },
         terms: ['immutability', 'case-sensitive', 'off-by-one'],
         explanation: {
           en: 'Watch out for the top 4 traps: (1) forgetting to save method return values, (2) case-sensitive comparisons, (3) treating .length as a function, and (4) forgetting slice(start, end) excludes end.',
