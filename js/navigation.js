@@ -1,5 +1,6 @@
 /**
  * Navigation Module — Handles view switching, active states,
+ * URL hash synchronization for direct navigation & page refresh,
  * desktop sidebar collapse/expand, and responsive mobile drawer.
  */
 
@@ -48,6 +49,38 @@ export function getActiveSection() {
   return activeSection;
 }
 
+/**
+ * Parses URL hash routes such as:
+ *   #dashboard
+ *   #lessons
+ *   #lessons/stage-03
+ *   #playground
+ */
+export function parseLocationHash(rawHash = typeof window !== 'undefined' ? window.location.hash : '') {
+  const cleaned = String(rawHash || '').replace(/^#\/?/, '').trim();
+  if (!cleaned) {
+    return { section: null, lessonId: null };
+  }
+  const [sectionPart, subPart] = cleaned.split('/');
+  const section = SECTION_META[sectionPart] ? sectionPart : null;
+  const lessonId = section === 'lessons' && subPart ? decodeURIComponent(subPart) : null;
+  return { section, lessonId };
+}
+
+export function syncLocationHash(section, lessonId = null) {
+  if (typeof window === 'undefined' || !SECTION_META[section]) return;
+  const targetHash = section === 'lessons' && lessonId
+    ? `#lessons/${encodeURIComponent(lessonId)}`
+    : `#${section}`;
+
+  if (window.location.hash === targetHash) return;
+  try {
+    window.history.replaceState(null, '', targetHash);
+  } catch {
+    window.location.hash = targetHash;
+  }
+}
+
 export function updateTopbarMeta(section = activeSection) {
   const meta = SECTION_META[section] || SECTION_META.dashboard;
   const titleEl = document.getElementById('page-title');
@@ -63,7 +96,7 @@ export function updateTopbarMeta(section = activeSection) {
   }
 }
 
-export function navigateTo(section) {
+export function navigateTo(section, { updateHash = true, lessonId = null, scrollTop = true } = {}) {
   if (!SECTION_META[section]) return;
   activeSection = section;
 
@@ -87,10 +120,18 @@ export function navigateTo(section) {
 
   updateTopbarMeta(section);
   closeMobileNav();
-  if (typeof onNavigateCallback === 'function') {
-    onNavigateCallback(section);
+
+  if (updateHash) {
+    syncLocationHash(section, lessonId);
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (typeof onNavigateCallback === 'function') {
+    onNavigateCallback(section, { lessonId });
+  }
+
+  if (scrollTop && typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 export function setSidebarCollapsed(collapsed) {
@@ -126,6 +167,7 @@ export function closeMobileNav() {
 
 export function initNavigation(onNavigate) {
   onNavigateCallback = typeof onNavigate === 'function' ? onNavigate : null;
+
   // Restore collapsed sidebar preference
   const savedCollapsed = readStorage(SIDEBAR_STORAGE_KEY) === 'true';
   setSidebarCollapsed(savedCollapsed);
@@ -202,16 +244,36 @@ export function initNavigation(onNavigate) {
     }
   });
 
-  // Close mobile nav on Escape (only if preview modal is not open)
+  // Escape key closes mobile drawer
   document.addEventListener('keydown', (e) => {
-    const modal = document.getElementById('preview-modal');
-    if (e.key === 'Escape' && (!modal || modal.hidden)) {
+    if (e.key === 'Escape') {
       closeMobileNav();
     }
   });
 
-  // Initial route
-  navigateTo('dashboard');
+  // Support direct hash navigation & browser back/forward
+  window.addEventListener('hashchange', () => {
+    const parsed = parseLocationHash();
+    if (parsed.section) {
+      navigateTo(parsed.section, {
+        updateHash: false,
+        lessonId: parsed.lessonId,
+        scrollTop: false
+      });
+    }
+  });
+
+  // Restore direct route on initial load / page refresh (e.g., #lessons/stage-03)
+  const initialRoute = parseLocationHash();
+  if (initialRoute.section) {
+    navigateTo(initialRoute.section, {
+      updateHash: false,
+      lessonId: initialRoute.lessonId,
+      scrollTop: false
+    });
+  } else {
+    updateTopbarMeta('dashboard');
+  }
 }
 
 export function resetSidebar() {

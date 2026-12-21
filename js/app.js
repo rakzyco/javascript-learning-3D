@@ -1,6 +1,6 @@
 /**
  * Application Entry Point — Bootstraps Theme, Language, Navigation,
- * Dashboard, Stage 2 Interactive Lessons, Standalone Three.js Playground, and Practice Runner.
+ * Dashboard, Modular Lesson System, Standalone Three.js Playground, and Practice Runner.
  */
 
 import { initTheme, resetTheme } from './theme.js';
@@ -15,6 +15,7 @@ import {
 } from './dashboard.js';
 import {
   initLessons,
+  ensureActiveLessonLoaded,
   refreshLessonsLanguage,
   refreshLessonsTheme
 } from './lessons.js';
@@ -51,8 +52,10 @@ function bootstrapApp() {
   initPractice();
   initDashboardInteractions();
 
-  initNavigation((section) => {
-    if (section === 'playground') {
+  initNavigation((section, routeInfo = {}) => {
+    if (section === 'lessons') {
+      ensureActiveLessonLoaded(routeInfo.lessonId || null);
+    } else if (section === 'playground') {
       ensurePlaygroundMounted();
     }
   });

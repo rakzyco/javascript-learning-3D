@@ -1,0 +1,252 @@
+/**
+ * Modular Lesson Registry & Dynamic Loader (Phase 3A)
+ *
+ * Separates lightweight curriculum metadata (curriculum.js) from heavy lesson content modules.
+ * Loads lesson chunks lazily on demand via ES module dynamic import(), deduplicates concurrent
+ * requests, caches resolved modules, and supports clean retry on failure.
+ */
+
+import { CURRICULUM_STAGES } from './curriculum.js';
+
+const STAGE_META_MAP = new Map(CURRICULUM_STAGES.map((stage) => [stage.id, stage]));
+
+/**
+ * Planned & active lesson module descriptors.
+ * Active modules provide dynamic import() loaders relative to this file so they work
+ * cleanly on root hosting, subpath hosting (e.g., GitHub Pages), and static CDNs.
+ */
+export const LESSON_MODULE_MANIFEST = {
+  'stage-01-04': {
+    stages: ['stage-01', 'stage-02', 'stage-03', 'stage-04'],
+    implemented: true,
+    load: async ({ forceRetry = false } = {}) => {
+      // Append cache-buster on explicit retry so browsers bypass the negative ES module map cache
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const [lessonsMod, stepsMod] = await Promise.all([
+        import(`./lessons-stage-01-04.js${suffix}`),
+        import(`./visual-steps.js${suffix}`)
+      ]);
+      return {
+        lessons: lessonsMod.LESSONS_STAGE_01_04 || lessonsMod.LESSONS || {},
+        visualSteps: stepsMod.VISUAL_STEPS_STAGE_01_04 || stepsMod.VISUAL_STEPS || {}
+      };
+    }
+  },
+  'stage-05-07': {
+    stages: ['stage-05', 'stage-06', 'stage-07'],
+    implemented: false,
+    plannedPath: './modules/lessons-stage-05-07.js',
+    load: null
+  },
+  'stage-08-10': {
+    stages: ['stage-08', 'stage-09', 'stage-10'],
+    implemented: false,
+    plannedPath: './modules/lessons-stage-08-10.js',
+    load: null
+  },
+  'stage-11-15': {
+    stages: ['stage-11', 'stage-12', 'stage-13', 'stage-14', 'stage-15'],
+    implemented: false,
+    plannedPath: './modules/lessons-stage-11-15.js',
+    load: null
+  },
+  'stage-16-20': {
+    stages: ['stage-16', 'stage-17', 'stage-18', 'stage-19', 'stage-20'],
+    implemented: false,
+    plannedPath: './modules/lessons-stage-16-20.js',
+    load: null
+  }
+};
+
+const loadedModuleKeys = new Set();
+const inFlightModuleLoads = new Map();
+const lessonCache = new Map();
+const visualStepsCache = new Map();
+const testLoaderOverrides = new Map();
+
+export class LessonLoadError extends Error {
+  constructor(code, message, cause = null) {
+    super(message);
+    this.name = 'LessonLoadError';
+    this.code = code;
+    this.cause = cause;
+  }
+}
+
+/* ---------- Synchronous Metadata API (Zero Content Bundle Cost) ---------- */
+
+export function getCurriculumStages() {
+  return CURRICULUM_STAGES;
+}
+
+export function getLessonMeta(lessonId) {
+  return STAGE_META_MAP.get(lessonId) || null;
+}
+
+export function getAvailableLessonIds() {
+  return CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
+}
+
+export function isLessonAvailable(lessonId) {
+  const meta = getLessonMeta(lessonId);
+  return Boolean(meta && meta.available);
+}
+
+export function getAdjacentLessonIds(lessonId) {
+  const available = getAvailableLessonIds();
+  const idx = available.indexOf(lessonId);
+  return {
+    prevId: idx > 0 ? available[idx - 1] : null,
+    nextId: idx >= 0 && idx < available.length - 1 ? available[idx + 1] : null
+  };
+}
+
+/* ---------- Cache Inspection ---------- */
+
+export function isLessonCached(lessonId) {
+  return lessonCache.has(lessonId);
+}
+
+export function getCachedLesson(lessonId) {
+  return lessonCache.get(lessonId) || null;
+}
+
+export function getCachedVisualSteps(lessonId) {
+  return visualStepsCache.get(lessonId) || [];
+}
+
+export function getRegistryStats() {
+  return {
+    loadedModules: [...loadedModuleKeys],
+    inFlightModules: [...inFlightModuleLoads.keys()],
+    cachedLessons: [...lessonCache.keys()]
+  };
+}
+
+/* ---------- Deduplicated Dynamic Module Loader ---------- */
+
+function resolveModuleLoader(moduleKey) {
+  if (testLoaderOverrides.has(moduleKey)) {
+    return testLoaderOverrides.get(moduleKey);
+  }
+  const entry = LESSON_MODULE_MANIFEST[moduleKey];
+  return entry && typeof entry.load === 'function' ? entry.load : null;
+}
+
+function loadModuleChunk(moduleKey, { forceRetry = false } = {}) {
+  if (!forceRetry && loadedModuleKeys.has(moduleKey)) {
+    return Promise.resolve({ fromCache: true });
+  }
+
+  if (!forceRetry && inFlightModuleLoads.has(moduleKey)) {
+    return inFlightModuleLoads.get(moduleKey);
+  }
+
+  const loader = resolveModuleLoader(moduleKey);
+  if (!loader) {
+    return Promise.reject(
+      new LessonLoadError('UNAVAILABLE', `Lesson module "${moduleKey}" is not implemented yet.`)
+    );
+  }
+
+  const promise = Promise.resolve()
+    .then(() => loader({ forceRetry }))
+    .then((bundle) => {
+      const lessons = bundle?.lessons || {};
+      const visualSteps = bundle?.visualSteps || {};
+
+      Object.entries(lessons).forEach(([id, data]) => {
+        lessonCache.set(id, data);
+      });
+      Object.entries(visualSteps).forEach(([id, steps]) => {
+        visualStepsCache.set(id, Array.isArray(steps) ? steps : []);
+      });
+
+      loadedModuleKeys.add(moduleKey);
+      inFlightModuleLoads.delete(moduleKey);
+      return { fromCache: false };
+    })
+    .catch((err) => {
+      // Evict failed promise so subsequent Retry attempts run cleanly
+      inFlightModuleLoads.delete(moduleKey);
+      loadedModuleKeys.delete(moduleKey);
+      if (err instanceof LessonLoadError) {
+        throw err;
+      }
+      throw new LessonLoadError(
+        'LOAD_FAILED',
+        err?.message || `Failed to dynamically import lesson module "${moduleKey}".`,
+        err
+      );
+    });
+
+  inFlightModuleLoads.set(moduleKey, promise);
+  return promise;
+}
+
+/**
+ * Dynamically loads a single lesson and its visual execution steps.
+ * Deduplicates concurrent calls for the same module chunk and caches results.
+ */
+export async function loadLesson(lessonId, { forceRetry = false } = {}) {
+  const meta = getLessonMeta(lessonId);
+  if (!meta) {
+    throw new LessonLoadError('NOT_FOUND', `Unknown lesson ID: "${lessonId}".`);
+  }
+  if (!meta.available) {
+    throw new LessonLoadError('UNAVAILABLE', `Lesson "${lessonId}" is not available yet.`);
+  }
+
+  if (!forceRetry && lessonCache.has(lessonId)) {
+    return {
+      lesson: lessonCache.get(lessonId),
+      visualSteps: visualStepsCache.get(lessonId) || [],
+      meta,
+      fromCache: true
+    };
+  }
+
+  const { fromCache } = await loadModuleChunk(meta.moduleKey, { forceRetry });
+  const lesson = lessonCache.get(lessonId);
+  if (!lesson) {
+    throw new LessonLoadError(
+      'MISSING_CONTENT',
+      `Lesson "${lessonId}" was not exported by module "${meta.moduleKey}".`
+    );
+  }
+
+  return {
+    lesson,
+    visualSteps: visualStepsCache.get(lessonId) || [],
+    meta,
+    fromCache
+  };
+}
+
+/**
+ * Optional fire-and-forget warm-up for adjacent lessons.
+ */
+export function preloadLesson(lessonId) {
+  if (!isLessonAvailable(lessonId) || isLessonCached(lessonId)) return;
+  loadLesson(lessonId).catch(() => {
+    // Preload errors are silent; explicit user selection shows the retry UI
+  });
+}
+
+/* ---------- Test Helpers (No Production Side Effects) ---------- */
+
+export function _setModuleLoaderForTests(moduleKey, loaderFn) {
+  if (typeof loaderFn === 'function') {
+    testLoaderOverrides.set(moduleKey, loaderFn);
+  } else {
+    testLoaderOverrides.delete(moduleKey);
+  }
+}
+
+export function _resetRegistryCacheForTests() {
+  loadedModuleKeys.clear();
+  inFlightModuleLoads.clear();
+  lessonCache.clear();
+  visualStepsCache.clear();
+  testLoaderOverrides.clear();
+}

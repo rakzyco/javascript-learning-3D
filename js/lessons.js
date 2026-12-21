@@ -7,10 +7,17 @@
  * Three.js 3D visual demos, personal notes, bookmarks, and completion tracking.
  */
 
-import { CURRICULUM_STAGES } from './data/curriculum.js';
-import { LESSONS_STAGE_01_04 } from './data/lessons-stage-01-04.js';
-import { VISUAL_STEPS_STAGE_01_04 } from './data/visual-steps.js';
+import {
+  getCurriculumStages,
+  getLessonMeta,
+  getAdjacentLessonIds,
+  isLessonAvailable,
+  loadLesson,
+  getCachedLesson,
+  getCachedVisualSteps
+} from './data/lessons-registry.js';
 import { getCurrentLanguage, t } from './language.js';
+import { getActiveSection, syncLocationHash } from './navigation.js';
 import { highlightJavaScript } from './highlighter.js';
 import { runCodeInSandbox } from './sandbox.js';
 import { LessonThreeStage } from './three-preview.js';
@@ -44,6 +51,9 @@ let activeStepIndex = 0;
 let stepPlayTimer = null;
 let threeStage = null;
 let noteSaveTimer = null;
+let lessonLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+let lastLoadError = null;
+let loadRequestSeq = 0;
 
 function readStorage(key) {
   try {
@@ -106,9 +116,9 @@ function closeCurriculumDrawer() {
 
 function updateMobileCurrentStageLabel() {
   const el = document.getElementById('curriculum-mobile-current');
-  const lesson = LESSONS_STAGE_01_04[activeLessonId];
-  if (el && lesson) {
-    el.textContent = `${t('lessonsUI.stageLabel')} ${lesson.stageNumber}`;
+  const meta = getLessonMeta(activeLessonId);
+  if (el && meta) {
+    el.textContent = `${t('lessonsUI.stageLabel')} ${meta.number}`;
   }
 }
 
@@ -137,7 +147,7 @@ function renderCurriculumList() {
   const query = searchQuery.trim().toLowerCase();
   const bookmarks = getBookmarkedLessons();
 
-  const filtered = CURRICULUM_STAGES.filter((stage) => {
+  const filtered = getCurriculumStages().filter((stage) => {
     if (activeCategory === 'bookmarked') {
       if (!bookmarks.has(stage.id)) return false;
     } else if (activeCategory !== 'all' && stage.category !== activeCategory) {
@@ -320,7 +330,7 @@ function stopStepPlayback() {
 }
 
 function renderVisualStepperBody(lessonId) {
-  const steps = VISUAL_STEPS_STAGE_01_04[lessonId] || [];
+  const steps = getCachedVisualSteps(lessonId);
   if (steps.length === 0) return;
 
   if (activeStepIndex >= steps.length) activeStepIndex = 0;
@@ -426,21 +436,81 @@ function bindWorkbenchResizer() {
   resizer.addEventListener('pointercancel', endDrag);
 }
 
+/* ---------- Loading & Error States (Dynamic Lesson Modules) ---------- */
+function renderLessonLoadingState(lessonId = activeLessonId) {
+  const container = document.getElementById('lesson-detail-container');
+  if (!container) return;
+  const lang = getCurrentLanguage();
+  const meta = getLessonMeta(lessonId);
+  const stageBadge = meta
+    ? `<span class="pill-tag accent">${escapeHtml(t('lessonsUI.stageLabel'))} ${escapeHtml(meta.number)}</span>`
+    : '';
+  const stageTitle = meta ? escapeHtml(meta.title[lang] || meta.title.en) : '';
+
+  updateMobileCurrentStageLabel();
+  container.innerHTML = `
+    <article class="card lesson-state-card" role="status" aria-live="polite">
+      <div class="lesson-loading-spinner" aria-hidden="true"></div>
+      ${stageBadge}
+      <h2 class="lesson-state-title">${escapeHtml(t('lessonsUI.loadingTitle'))}</h2>
+      ${stageTitle ? `<p class="lesson-state-desc"><strong>${stageTitle}</strong></p>` : ''}
+      <p class="lesson-state-desc">${escapeHtml(t('lessonsUI.loadingDesc'))}</p>
+    </article>
+  `;
+}
+
+function renderLessonErrorState(lessonId = activeLessonId, error = lastLoadError) {
+  const container = document.getElementById('lesson-detail-container');
+  if (!container) return;
+  const isUnavailable = error?.code === 'UNAVAILABLE' || error?.code === 'NOT_FOUND';
+  const detailText = isUnavailable
+    ? t('lessonsUI.unavailableError')
+    : (error?.message || '');
+
+  updateMobileCurrentStageLabel();
+  container.innerHTML = `
+    <article class="card lesson-state-card lesson-error-card" role="alert">
+      <h2 class="lesson-state-title">${escapeHtml(t('lessonsUI.loadErrorTitle'))}</h2>
+      <p class="lesson-state-desc">${escapeHtml(t('lessonsUI.loadErrorDesc'))}</p>
+      ${detailText ? `<p class="lesson-error-detail">${escapeHtml(detailText)}</p>` : ''}
+      <button type="button" class="btn btn-primary btn-sm" id="lesson-retry-btn">
+        ${escapeHtml(t('lessonsUI.retryLoadBtn'))}
+      </button>
+    </article>
+  `;
+
+  const retryBtn = document.getElementById('lesson-retry-btn');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      selectLesson(lessonId, { forceRetry: true, scrollTop: false });
+    });
+  }
+}
+
 /* ---------- Render Active Lesson ---------- */
 function renderActiveLesson() {
   stopStepPlayback();
   const container = document.getElementById('lesson-detail-container');
-  const lesson = LESSONS_STAGE_01_04[activeLessonId];
-  if (!container || !lesson) return;
+  if (!container) return;
+
+  if (lessonLoadState === 'loading') {
+    renderLessonLoadingState(activeLessonId);
+    return;
+  }
+  if (lessonLoadState === 'error') {
+    renderLessonErrorState(activeLessonId, lastLoadError);
+    return;
+  }
+
+  const lesson = getCachedLesson(activeLessonId);
+  if (!lesson) return;
 
   const lang = getCurrentLanguage();
   const isDone = isLessonCompleted(lesson.id);
   const isSaved = isLessonBookmarked(lesson.id);
   const savedNote = getLessonNote(lesson.id);
-  const visualSteps = VISUAL_STEPS_STAGE_01_04[lesson.id] || [];
-  const currentIdx = AVAILABLE_STAGE_IDS.indexOf(lesson.id);
-  const prevId = currentIdx > 0 ? AVAILABLE_STAGE_IDS[currentIdx - 1] : null;
-  const nextId = currentIdx < AVAILABLE_STAGE_IDS.length - 1 ? AVAILABLE_STAGE_IDS[currentIdx + 1] : null;
+  const visualSteps = getCachedVisualSteps(lesson.id);
+  const { prevId, nextId } = getAdjacentLessonIds(lesson.id);
   const activeCode = editorMode === 'exercise' ? lesson.exercise.starterCode : lesson.starterCode;
   const effectiveLayout = lesson.visual3d ? workbenchLayout : workbenchLayout === 'editor' ? 'editor' : 'split';
 
@@ -1048,15 +1118,68 @@ function renderActiveLesson() {
   mountThreeVisual(lesson);
 }
 
-export function selectLesson(lessonId) {
-  if (!LESSONS_STAGE_01_04[lessonId]) return;
+export async function selectLesson(
+  lessonId,
+  { forceRetry = false, syncHash = true, scrollTop = true } = {}
+) {
+  if (!isLessonAvailable(lessonId)) return null;
+
+  const changedLesson = activeLessonId !== lessonId;
   activeLessonId = lessonId;
-  editorMode = 'example';
-  activeStepIndex = 0;
+  if (changedLesson) {
+    editorMode = 'example';
+    activeStepIndex = 0;
+  }
+
   setActiveLessonId(lessonId);
+  if (syncHash && getActiveSection() === 'lessons') {
+    syncLocationHash('lessons', lessonId);
+  }
   renderCurriculumList();
-  renderActiveLesson();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Fast path: already cached and not forcing retry
+  if (!forceRetry && getCachedLesson(lessonId)) {
+    lessonLoadState = 'ready';
+    lastLoadError = null;
+    renderActiveLesson();
+    if (scrollTop && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return getCachedLesson(lessonId);
+  }
+
+  const requestId = ++loadRequestSeq;
+  lessonLoadState = 'loading';
+  lastLoadError = null;
+  renderLessonLoadingState(lessonId);
+
+  try {
+    const result = await loadLesson(lessonId, { forceRetry });
+    if (requestId !== loadRequestSeq) return null; // Discard stale async resolution
+    lessonLoadState = 'ready';
+    lastLoadError = null;
+    renderActiveLesson();
+    if (scrollTop && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return result.lesson;
+  } catch (err) {
+    if (requestId !== loadRequestSeq) return null;
+    lessonLoadState = 'error';
+    lastLoadError = err;
+    renderLessonErrorState(lessonId, err);
+    return null;
+  }
+}
+
+export function ensureActiveLessonLoaded(preferredLessonId = null) {
+  const targetId = preferredLessonId && isLessonAvailable(preferredLessonId)
+    ? preferredLessonId
+    : activeLessonId;
+  return selectLesson(targetId, {
+    syncHash: true,
+    scrollTop: false
+  });
 }
 
 export function setLessonCategoryFilter(category) {
@@ -1076,7 +1199,7 @@ export function refreshLessonsLanguage() {
   }
   updateProgressBanner();
   renderCurriculumList();
-  renderActiveLesson();
+  updateMobileCurrentStageLabel();
 }
 
 export function refreshLessonsTheme() {

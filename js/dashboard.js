@@ -6,8 +6,8 @@
 
 import { getCurrentLanguage, t } from './language.js';
 import { navigateTo } from './navigation.js';
-import { setLessonCategoryFilter, selectLesson } from './lessons.js';
-import { LESSONS_STAGE_01_04 } from './data/lessons-stage-01-04.js';
+import { setLessonCategoryFilter } from './lessons.js';
+import { getLessonMeta } from './data/lessons-registry.js';
 import { getProgressSnapshot, subscribeProgress } from './progress-store.js';
 
 const MOTION_STORAGE_KEY = 'js3d_reduced_motion';
@@ -55,7 +55,7 @@ export function showToast(message) {
 /* ---------- Real Shared Progress Sync (Dashboard + Progress View) ---------- */
 export function syncDashboardProgress(snapshot = getProgressSnapshot()) {
   const lang = getCurrentLanguage();
-  const activeLesson = LESSONS_STAGE_01_04[snapshot.activeLessonId] || LESSONS_STAGE_01_04['stage-01'];
+  const activeLesson = getLessonMeta(snapshot.activeLessonId) || getLessonMeta('stage-01');
 
   // 1. Dashboard Stat Cards (100% Real Data from progress-store.js)
   const overallBadge = document.getElementById('dash-overall-badge');
@@ -99,7 +99,7 @@ export function syncDashboardProgress(snapshot = getProgressSnapshot()) {
   const continueTrack = document.getElementById('dash-continue-track');
 
   if (continueMeta && activeLesson) {
-    continueMeta.textContent = `${t('lessonsUI.stageLabel')} ${activeLesson.stageNumber} · ${activeLesson.duration[lang] || activeLesson.duration.en}`;
+    continueMeta.textContent = `${t('lessonsUI.stageLabel')} ${activeLesson.number} · ${activeLesson.duration[lang] || activeLesson.duration.en}`;
   }
   if (continueTitle && activeLesson) {
     continueTitle.textContent = activeLesson.title[lang] || activeLesson.title.en;
@@ -249,8 +249,7 @@ export function initDashboardInteractions() {
   document.querySelectorAll('[data-action="continue-lesson"]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const snap = getProgressSnapshot();
-      navigateTo('lessons');
-      selectLesson(snap.activeLessonId);
+      navigateTo('lessons', { lessonId: snap.activeLessonId });
     });
   });
 

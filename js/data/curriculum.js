@@ -1,6 +1,7 @@
 /**
- * Curriculum Metadata — Full 20-stage JavaScript First + 3D Visual Learning roadmap.
- * Stages 01–04 are fully implemented and interactive in this milestone.
+ * Curriculum Metadata — Full 20-stage JavaScript First + 3D Visual Learning catalog.
+ * Strictly separates lightweight lesson metadata (title, summary, duration, category, moduleKey)
+ * from heavy lesson content modules, which are dynamically imported via js/data/lessons-registry.js.
  */
 
 export const CURRICULUM_CATEGORIES = [
@@ -17,8 +18,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-01',
     number: '01',
     category: 'fundamentals',
+    moduleKey: 'stage-01-04',
     available: true,
     has3D: false,
+    duration: { en: '12 min', km: '១២ នាទី' },
     title: {
       en: 'JavaScript Fundamentals',
       km: 'មូលដ្ឋានគ្រឹះ JavaScript'
@@ -32,8 +35,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-02',
     number: '02',
     category: 'fundamentals',
+    moduleKey: 'stage-01-04',
     available: true,
     has3D: true,
+    duration: { en: '15 min', km: '១៥ នាទី' },
     title: {
       en: 'Variables and Data Types',
       km: 'អថេរ (Variables) និងប្រភេទទិន្នន័យ'
@@ -47,8 +52,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-03',
     number: '03',
     category: 'fundamentals',
+    moduleKey: 'stage-01-04',
     available: true,
     has3D: true,
+    duration: { en: '16 min', km: '១៦ នាទី' },
     title: {
       en: 'Operators and Conditions',
       km: 'សញ្ញាប្រមាណវិធី (Operators) និងលក្ខខណ្ឌ'
@@ -62,8 +69,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-04',
     number: '04',
     category: 'fundamentals',
+    moduleKey: 'stage-01-04',
     available: true,
     has3D: true,
+    duration: { en: '18 min', km: '១៨ នាទី' },
     title: {
       en: 'Loops',
       km: 'រង្វិលជុំ (Loops)'
@@ -77,8 +86,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-05',
     number: '05',
     category: 'fundamentals',
+    moduleKey: 'stage-05-07',
     available: false,
     has3D: true,
+    duration: { en: '18 min', km: '១៨ នាទី' },
     title: { en: 'Functions', km: 'អនុគមន៍ (Functions)' },
     summary: { en: 'Create reusable logic and 3D object actions.', km: 'បង្កើតកូដដែលអាចប្រើឡើងវិញ និងសកម្មភាពវត្ថុ 3D។' }
   },
@@ -86,8 +97,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-06',
     number: '06',
     category: 'data',
+    moduleKey: 'stage-05-07',
     available: false,
     has3D: true,
+    duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'Arrays', km: 'បញ្ជីទិន្នន័យ (Arrays)' },
     summary: { en: 'Store collections and generate multiple 3D objects.', km: 'រក្សាទុកសំណុំទិន្នន័យ និងបង្កើតវត្ថុ 3D ច្រើន។' }
   },
@@ -95,8 +108,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-07',
     number: '07',
     category: 'data',
+    moduleKey: 'stage-05-07',
     available: false,
     has3D: true,
+    duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'Objects', km: 'វត្ថុទិន្នន័យ (Objects)' },
     summary: { en: 'Group properties and control structured 3D state.', km: 'ចងក្រងលក្ខណៈសម្បត្តិ និងគ្រប់គ្រងស្ថានភាព 3D។' }
   },
@@ -104,8 +119,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-08',
     number: '08',
     category: 'dom',
+    moduleKey: 'stage-08-10',
     available: false,
     has3D: false,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: 'Array + Object with HTML (DOM)', km: 'Array + Object ជាមួយ HTML (DOM)' },
     summary: { en: 'Render structured data lists into HTML elements.', km: 'បង្ហាញបញ្ជីទិន្នន័យទៅក្នុងធាតុ HTML។' }
   },
@@ -113,8 +130,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-09',
     number: '09',
     category: 'dom',
+    moduleKey: 'stage-08-10',
     available: false,
     has3D: false,
+    duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'DOM Manipulation', km: 'ការគ្រប់គ្រង DOM' },
     summary: { en: 'Select, create, update, and style page elements.', km: 'ជ្រើសរើស បង្កើត និងកែប្រែធាតុលើគេហទំព័រ។' }
   },
@@ -122,8 +141,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-10',
     number: '10',
     category: 'dom',
+    moduleKey: 'stage-08-10',
     available: false,
     has3D: true,
+    duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'Events and Event Listeners', km: 'Events និង Event Listeners' },
     summary: { en: 'Respond to clicks, keyboard input, and pointer actions.', km: 'ឆ្លើយតបនឹងការចុចម៉ៅស៍ និងក្តារចុច។' }
   },
@@ -131,8 +152,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-11',
     number: '11',
     category: 'dom',
+    moduleKey: 'stage-11-15',
     available: false,
     has3D: false,
+    duration: { en: '18 min', km: '១៨ នាទី' },
     title: { en: 'Browser APIs (Window, Screen, Location, History)', km: 'Browser APIs (Window, Screen, Location, History)' },
     summary: { en: 'Work with viewport size, URLs, and browser state.', km: 'ប្រើប្រាស់ទំហំអេក្រង់ URL និងស្ថានភាព Browser។' }
   },
@@ -140,8 +163,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-12',
     number: '12',
     category: 'motion',
+    moduleKey: 'stage-11-15',
     available: false,
     has3D: true,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: 'Math and Coordinates (X, Y, Z)', km: 'គណិតវិទ្យា និងកូអរដោនេ (X, Y, Z)' },
     summary: { en: 'Use Math functions and 3D axes to position objects.', km: 'ប្រើអនុគមន៍ Math និងអ័ក្ស 3D ដើម្បីកំណត់ទីតាំង។' }
   },
@@ -149,8 +174,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-13',
     number: '13',
     category: 'motion',
+    moduleKey: 'stage-11-15',
     available: false,
     has3D: false,
+    duration: { en: '18 min', km: '១៨ នាទី' },
     title: { en: 'CSSOM and JavaScript Animation', km: 'CSSOM និង JavaScript Animation' },
     summary: { en: 'Drive smooth style transitions with JavaScript.', km: 'គ្រប់គ្រងចលនា CSS ដោយប្រើ JavaScript។' }
   },
@@ -158,8 +185,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-14',
     number: '14',
     category: 'motion',
+    moduleKey: 'stage-11-15',
     available: false,
     has3D: true,
+    duration: { en: '20 min', km: '២០ នាទី' },
     title: { en: 'requestAnimationFrame()', km: 'requestAnimationFrame()' },
     summary: { en: 'Build 60 FPS animation loops synchronized with the display.', km: 'បង្កើតវដ្ត Animation 60 FPS ឱ្យរលូនតាមអេក្រង់។' }
   },
@@ -167,8 +196,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-15',
     number: '15',
     category: 'motion',
+    moduleKey: 'stage-11-15',
     available: false,
     has3D: false,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: 'JavaScript Async (Promise, Async/Await, Fetch)', km: 'JavaScript Async (Promise, Async/Await, Fetch)' },
     summary: { en: 'Load external data and assets asynchronously.', km: 'ទាញយកទិន្នន័យ និងឯកសារខាងក្រៅដោយមិនរាំងស្ទះ។' }
   },
@@ -176,8 +207,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-16',
     number: '16',
     category: 'threejs',
+    moduleKey: 'stage-16-20',
     available: false,
     has3D: true,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: 'Three.js Fundamentals', km: 'មូលដ្ឋានគ្រឹះ Three.js' },
     summary: { en: 'Create your first Scene, PerspectiveCamera, and WebGLRenderer.', km: 'បង្កើត Scene, PerspectiveCamera និង WebGLRenderer ដំបូង។' }
   },
@@ -185,8 +218,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-17',
     number: '17',
     category: 'threejs',
+    moduleKey: 'stage-16-20',
     available: false,
     has3D: true,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: '3D Geometry and Materials', km: 'រូបរាង 3D (Geometry) និងវត្ថុធាតុ (Materials)' },
     summary: { en: 'Combine shapes, textures, and physically based materials.', km: 'ផ្សំរូបរាង 3D និងវត្ថុធាតុផ្សេងៗ។' }
   },
@@ -194,8 +229,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-18',
     number: '18',
     category: 'threejs',
+    moduleKey: 'stage-16-20',
     available: false,
     has3D: true,
+    duration: { en: '24 min', km: '២៤ នាទី' },
     title: { en: 'Camera, Lighting and Shadows', km: 'កាមេរ៉ា ពន្លឺ និងស្រមោល' },
     summary: { en: 'Illuminate scenes with ambient, directional, and point lights.', km: 'បំភ្លឺឈុត 3D ដោយប្រើប្រភពពន្លឺ និងស្រមោល។' }
   },
@@ -203,8 +240,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-19',
     number: '19',
     category: 'threejs',
+    moduleKey: 'stage-16-20',
     available: false,
     has3D: true,
+    duration: { en: '22 min', km: '២២ នាទី' },
     title: { en: 'Position, Rotation and Scale', km: 'ទីតាំង ការបង្វិល និងទំហំ' },
     summary: { en: 'Master 3D transform properties on meshes and groups.', km: 'ស្ទាត់ជំនាញការបម្លែងទីតាំង ការបង្វិល និងទំហំ 3D។' }
   },
@@ -212,8 +251,10 @@ export const CURRICULUM_STAGES = [
     id: 'stage-20',
     number: '20',
     category: 'threejs',
+    moduleKey: 'stage-16-20',
     available: false,
     has3D: true,
+    duration: { en: '25 min', km: '២៥ នាទី' },
     title: { en: '3D Animation and Interaction', km: '3D Animation និងអន្តរកម្ម' },
     summary: { en: 'Combine raycasting, animation loops, and interactive controls.', km: 'ផ្សំការចុចលើវត្ថុ 3D, Animation Loop និងការបញ្ជាផ្ទាល់។' }
   }
