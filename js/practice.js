@@ -78,6 +78,25 @@ function renderChallengeRunner(challengeId) {
         <p class="lesson-prose">${escapeHtml(challenge.hint[lang] || challenge.hint.en)}</p>
       </details>
 
+      ${
+        challenge.modelSolution
+          ? `<div class="practice-solution-wrap">
+              <button type="button" class="btn btn-ghost btn-xs" id="practice-toggle-solution-btn" aria-expanded="false" aria-controls="practice-model-solution-panel">
+                ${escapeHtml(t('practicePage.showSolutionBtn'))}
+              </button>
+              <div class="model-solution-panel" id="practice-model-solution-panel" hidden>
+                <div class="model-solution-header">
+                  <span class="mono-meta">${escapeHtml(t('practicePage.modelSolutionLabel'))}</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="practice-load-solution-btn">
+                    ${escapeHtml(t('practicePage.loadSolutionBtn'))}
+                  </button>
+                </div>
+                <pre class="syntax-box"><code>${highlightJavaScript(challenge.modelSolution)}</code></pre>
+              </div>
+            </div>`
+          : ''
+      }
+
       <div class="editor-toolbar">
         <span class="mono-meta">${challenge.id}.js · Ctrl+Enter</span>
         <div class="editor-actions">
@@ -161,6 +180,27 @@ function renderChallengeRunner(challengeId) {
 
   document.getElementById('practice-run-btn')?.addEventListener('click', () => executePractice(false));
   document.getElementById('practice-submit-btn')?.addEventListener('click', () => executePractice(true));
+
+  const toggleSolBtn = document.getElementById('practice-toggle-solution-btn');
+  const solPanel = document.getElementById('practice-model-solution-panel');
+  if (toggleSolBtn && solPanel) {
+    toggleSolBtn.addEventListener('click', () => {
+      const opening = solPanel.hidden;
+      solPanel.hidden = !opening;
+      toggleSolBtn.setAttribute('aria-expanded', String(opening));
+      toggleSolBtn.textContent = opening
+        ? t('practicePage.hideSolutionBtn')
+        : t('practicePage.showSolutionBtn');
+    });
+  }
+
+  document.getElementById('practice-load-solution-btn')?.addEventListener('click', () => {
+    if (textarea && challenge.modelSolution) {
+      textarea.value = challenge.modelSolution;
+      updatePracticeHighlight(challenge.modelSolution);
+      textarea.focus();
+    }
+  });
 
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

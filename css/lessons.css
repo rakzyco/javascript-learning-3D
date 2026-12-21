@@ -1726,3 +1726,128 @@
   color: var(--text-primary);
   font-weight: 600;
 }
+
+/* ---------- Stage 08: String Visualizer & Topic Guide Use Case (Phase 3C.1) ---------- */
+.topic-guide-usecase {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent-primary);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.str-viz-strip-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.str-viz-strip-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.str-viz-char-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.str-viz-char-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.str-viz-char-box:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+}
+
+.str-viz-char-box.is-space {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.str-viz-char-box.highlighted {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+.str-viz-char-val {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.str-viz-char-idx {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.str-viz-split-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.str-viz-split-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.str-viz-split-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.str-viz-split-idx {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.practice-solution-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.practice-solution-wrap .model-solution-panel {
+  width: 100%;
+}

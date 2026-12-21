@@ -118,13 +118,16 @@ export const CURRICULUM_STAGES = [
   {
     id: 'stage-08',
     number: '08',
-    category: 'dom',
+    category: 'data',
     moduleKey: 'stage-08-10',
-    available: false,
-    has3D: false,
-    duration: { en: '22 min', km: '២២ នាទី' },
-    title: { en: 'Array + Object with HTML (DOM)', km: 'Array + Object ជាមួយ HTML (DOM)' },
-    summary: { en: 'Render structured data lists into HTML elements.', km: 'បង្ហាញបញ្ជីទិន្នន័យទៅក្នុងធាតុ HTML។' }
+    available: true,
+    has3D: true,
+    duration: { en: '26 min', km: '២៦ នាទី' },
+    title: { en: 'Strings', km: 'ខ្សែអក្សរ (Strings)' },
+    summary: {
+      en: 'Master immutable Strings, character indexing, search, slice, replace, split, Template Literals, and 3D character blocks.',
+      km: 'រៀន Strings ដែលមិនអាចកែផ្ទាល់ លេខរៀងតួអក្សរ ការស្វែងរក slice, replace, split, Template Literals និងដុំតួអក្សរ 3D។'
+    }
   },
   {
     id: 'stage-09',

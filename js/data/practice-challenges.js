@@ -347,5 +347,186 @@ console.log(summarizeCatalog(catalog));`,
         km: 'ត្រឡប់ { count, totalValue, names } ដោយយកតែទំនិញមាន inStock === true (ត្រូវបាន count: 2, totalValue: 35, names: ["Cube", "Torus"])។'
       }
     }
+  },
+
+  c7: {
+    id: 'c7',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c7Meta',
+    title: {
+      en: 'Username Formatter',
+      km: 'រៀបចំទម្រង់ Username'
+    },
+    instructions: {
+      en: 'Write formatUsername(rawName) that trims leading/trailing spaces, converts the name to lowercase, replaces inner spaces with underscores ("_"), and prefixes "@" (for example, "  Dara Sok  " -> "@dara_sok"). Return "" if the trimmed input is empty.',
+      km: 'សរសេរ formatUsername(rawName) ដែលលុបដកឃ្លាខាងដើម-ចុងដោយ trim(), បម្លែងជាអក្សរតូច (toLowerCase), ជំនួសដកឃ្លាខាងក្នុងដោយ "_" រួចបន្ថែម "@" ខាងមុខ (ឧ. "  Dara Sok  " -> "@dara_sok")។ បើអក្សរទទេ ត្រឡប់ ""។'
+    },
+    hint: {
+      en: 'First const clean = String(rawName).trim().toLowerCase(); if (!clean) return ""; then return `@${clean.replaceAll(" ", "_")}`;',
+      km: 'ដំបូង const clean = String(rawName).trim().toLowerCase(); if (!clean) return ""; រួច return `@${clean.replaceAll(" ", "_")}`;'
+    },
+    explanation: {
+      en: 'Chaining trim(), toLowerCase(), and replaceAll() normalizes messy user input into clean, consistent handles.',
+      km: 'ការភ្ជាប់ trim(), toLowerCase() និង replaceAll() ជួយសម្អាតឈ្មោះដែលអ្នកប្រើវាយចូល ទៅជា Username ស្អាត និងមានស្តង់ដារ។'
+    },
+    starterCode: `function formatUsername(rawName) {
+  // TODO: trim spaces, convert to lowercase, replace spaces with "_", prefix "@"
+  return "";
+}
+
+console.log(formatUsername("  Dara Sok  "));
+console.log(formatUsername("  JS3D Admin "));`,
+    modelSolution: `function formatUsername(rawName) {
+  const clean = String(rawName).trim().toLowerCase();
+  if (!clean) return "";
+  return \`@\${clean.replaceAll(" ", "_")}\`;
+}
+
+console.log(formatUsername("  Dara Sok  "));
+console.log(formatUsername("  JS3D Admin "));`,
+    validationHarness: `
+;(() => {
+  if (typeof formatUsername !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = formatUsername('  Dara Sok  ');
+  const r2 = formatUsername('  JS3D Admin ');
+  const r3 = formatUsername('   ');
+  const ok = r1 === '@dara_sok' && r2 === '@js3d_admin' && r3 === '';
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_FORMAT');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named formatUsername(rawName).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា formatUsername(rawName)។'
+      },
+      WRONG_FORMAT: {
+        en: 'Expected formatUsername("  Dara Sok  ") === "@dara_sok", formatUsername("  JS3D Admin ") === "@js3d_admin", and formatUsername("   ") === "".',
+        km: 'ត្រូវបាន formatUsername("  Dara Sok  ") === "@dara_sok", formatUsername("  JS3D Admin ") === "@js3d_admin" និង formatUsername("   ") === ""។'
+      }
+    }
+  },
+
+  c8: {
+    id: 'c8',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c8Meta',
+    title: {
+      en: 'Text Search',
+      km: 'ស្វែងរកពាក្យក្នុងអត្ថបទ'
+    },
+    instructions: {
+      en: 'Write searchKeyword(sentence, keyword) that checks (case-insensitively) whether sentence contains the trimmed keyword. Return "Found: <keyword>" when matched, or "Not found: <keyword>" when not matched (use the trimmed keyword).',
+      km: 'សរសេរ searchKeyword(sentence, keyword) ដែលពិនិត្យ (មិនប្រកាន់អក្សរធំ-តូច) ថា sentence មានពាក្យ keyword (ក្រោយ trim) ឬទេ។ បើរកឃើញ ត្រឡប់ "Found: <keyword>" បើរកមិនឃើញ ត្រឡប់ "Not found: <keyword>"។'
+    },
+    hint: {
+      en: 'Trim keyword first, then check sentence.toLowerCase().includes(cleanKeyword.toLowerCase()) and return a Template Literal.',
+      km: 'trim() លើ keyword សិន រួចពិនិត្យ sentence.toLowerCase().includes(cleanKeyword.toLowerCase()) ហើយត្រឡប់ដោយប្រើ Template Literal។'
+    },
+    explanation: {
+      en: 'Normalizing both the sentence and search keyword with toLowerCase() before includes() ensures user searches work regardless of capitalization.',
+      km: 'ការបម្លែងទាំងប្រយោគ និងពាក្យស្វែងរកជា toLowerCase() មុនហៅ includes() ធ្វើឱ្យការស្វែងរកដំណើរការត្រឹមត្រូវ ទោះវាយអក្សរធំ ឬតូចក៏ដោយ។'
+    },
+    starterCode: `function searchKeyword(sentence, keyword) {
+  // TODO: case-insensitive check using includes()
+  return "";
+}
+
+console.log(searchKeyword("Learn Three.js in Cambodia", "  three.js "));
+console.log(searchKeyword("Learn Three.js in Cambodia", "Python"));`,
+    modelSolution: `function searchKeyword(sentence, keyword) {
+  const cleanKey = String(keyword).trim();
+  const matched =
+    cleanKey.length > 0 &&
+    String(sentence).toLowerCase().includes(cleanKey.toLowerCase());
+  return matched ? \`Found: \${cleanKey}\` : \`Not found: \${cleanKey}\`;
+}
+
+console.log(searchKeyword("Learn Three.js in Cambodia", "  three.js "));
+console.log(searchKeyword("Learn Three.js in Cambodia", "Python"));`,
+    validationHarness: `
+;(() => {
+  if (typeof searchKeyword !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = searchKeyword('Learn Three.js in Cambodia', '  three.js ');
+  const r2 = searchKeyword('Learn Three.js in Cambodia', 'Python');
+  const r3 = searchKeyword('JavaScript Strings', 'STRINGS');
+  const ok =
+    r1 === 'Found: three.js' &&
+    r2 === 'Not found: Python' &&
+    r3 === 'Found: STRINGS';
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_SEARCH');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named searchKeyword(sentence, keyword).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា searchKeyword(sentence, keyword)។'
+      },
+      WRONG_SEARCH: {
+        en: 'Expected "Found: three.js", "Not found: Python", and "Found: STRINGS" (case-insensitive match with trimmed keyword).',
+        km: 'ត្រូវបាន "Found: three.js", "Not found: Python" និង "Found: STRINGS" (ស្វែងរកមិនប្រកាន់អក្សរធំ-តូច និង trim keyword)។'
+      }
+    }
+  },
+
+  c9: {
+    id: 'c9',
+    difficulty: 'intermediate',
+    metaKey: 'practicePage.c9Meta',
+    title: {
+      en: 'Product Text Formatter',
+      km: 'រៀបចំអក្សរស្លាកផលិតផល'
+    },
+    instructions: {
+      en: 'Write formatProductLabel(rawName, oldWord, newWord, price) that trims rawName, replaces all occurrences of oldWord with newWord, converts the name to uppercase, and returns a Template Literal formatted as "<NAME> - $<price>" (price to 2 decimals with toFixed(2)).',
+      km: 'សរសេរ formatProductLabel(rawName, oldWord, newWord, price) ដែល trim() លើ rawName, ជំនួស oldWord ទាំងអស់ដោយ newWord (replaceAll), បម្លែងឈ្មោះជាអក្សរធំ រួចត្រឡប់ជា Template Literal ទម្រង់ "<NAME> - $<price>" (តម្លៃ 2 ខ្ទង់ក្រោយក្បៀសដោយ toFixed(2))។'
+    },
+    hint: {
+      en: 'const clean = rawName.trim().replaceAll(oldWord, newWord).toUpperCase(); return `${clean} - $${Number(price).toFixed(2)}`;',
+      km: 'const clean = rawName.trim().replaceAll(oldWord, newWord).toUpperCase(); return `${clean} - $${Number(price).toFixed(2)}`;'
+    },
+    explanation: {
+      en: 'Combining trim(), replaceAll(), toUpperCase(), and Template Literals turns raw catalog data into polished storefront labels.',
+      km: 'ការផ្សំ trim(), replaceAll(), toUpperCase() និង Template Literals ជួយបម្លែងឈ្មោះទំនិញឆៅទៅជាស្លាកតម្លៃស្អាតសម្រាប់បង្ហាញលើហាងអនឡាញ។'
+    },
+    starterCode: `function formatProductLabel(rawName, oldWord, newWord, price) {
+  // TODO: trim, replaceAll, toUpperCase, and format with Template Literal
+  return "";
+}
+
+console.log(formatProductLabel("  mini-cube-kit  ", "-", " ", 19.5));`,
+    modelSolution: `function formatProductLabel(rawName, oldWord, newWord, price) {
+  const cleanName = String(rawName)
+    .trim()
+    .replaceAll(oldWord, newWord)
+    .toUpperCase();
+  return \`\${cleanName} - $\${Number(price).toFixed(2)}\`;
+}
+
+console.log(formatProductLabel("  mini-cube-kit  ", "-", " ", 19.5));`,
+    validationHarness: `
+;(() => {
+  if (typeof formatProductLabel !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = formatProductLabel('  mini-cube-kit  ', '-', ' ', 19.5);
+  const r2 = formatProductLabel('pro basic mesh', 'basic', '3d', 40);
+  const ok = r1 === 'MINI CUBE KIT - $19.50' && r2 === 'PRO 3D MESH - $40.00';
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_LABEL');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named formatProductLabel(rawName, oldWord, newWord, price).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា formatProductLabel(rawName, oldWord, newWord, price)។'
+      },
+      WRONG_LABEL: {
+        en: 'Expected "MINI CUBE KIT - $19.50" and "PRO 3D MESH - $40.00" using trim(), replaceAll(), toUpperCase(), and toFixed(2).',
+        km: 'ត្រូវបាន "MINI CUBE KIT - $19.50" និង "PRO 3D MESH - $40.00" ដោយប្រើ trim(), replaceAll(), toUpperCase() និង toFixed(2)។'
+      }
+    }
   }
 };

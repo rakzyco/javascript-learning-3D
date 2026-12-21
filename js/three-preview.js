@@ -421,6 +421,57 @@ export class LessonThreeStage {
     }
   }
 
+  renderStringBlocks(text = '', { highlightIndices = [] } = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.spinSpeed = 0.004;
+
+    const chars = [...String(text ?? '')].slice(0, 16);
+    if (chars.length === 0) return;
+
+    const hlSet = new Set(highlightIndices);
+    const count = chars.length;
+    const spacing = count > 10 ? 0.66 : count > 6 ? 0.82 : 1.05;
+    const blockW = count > 10 ? 0.52 : count > 6 ? 0.64 : 0.78;
+    const startX = -((count - 1) * spacing) / 2;
+    const palette = [0x38bdf8, 0x6366f1, 0x8b5cf6, 0x06b6d4, 0x3b82f6];
+
+    for (let i = 0; i < count; i++) {
+      const ch = chars[i];
+      const isSpace = ch === ' ';
+      const isHl = hlSet.has(i);
+      const blockH = isSpace ? 0.32 : isHl ? 1.15 : 0.85;
+
+      const geo = new THREE.BoxGeometry(blockW, blockH, blockW);
+      const mat = new THREE.MeshStandardMaterial({
+        color: isHl ? 0x10b981 : isSpace ? 0x475569 : palette[i % palette.length],
+        emissive: isHl ? 0x065f46 : 0x000000,
+        roughness: 0.34,
+        metalness: 0.2,
+        transparent: isSpace && !isHl,
+        opacity: isSpace && !isHl ? 0.55 : 1
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const x = startX + i * spacing;
+      const y = blockH / 2 - 1.15;
+      mesh.position.set(x, y, 0);
+      mesh.scale.set(0.05, 0.05, 0.05);
+      mesh.userData.targetScale = 1;
+      mesh.userData.targetY = isHl ? y + 0.24 : y;
+      this.group.add(mesh);
+
+      const labelChar = isSpace ? '␣' : ch;
+      const sprite = this.createLabelSprite(i, labelChar, isHl);
+      if (sprite) {
+        const sScale = count > 10 ? 0.68 : 0.88;
+        sprite.scale.set(1.05 * sScale, 0.52 * sScale, 1);
+        sprite.position.set(x, (isHl ? y + 0.24 : y) + blockH / 2 + 0.42, 0);
+        this.group.add(sprite);
+      }
+    }
+  }
+
   applyCommands(commands) {
     if (!THREE || !this.group || !Array.isArray(commands) || commands.length === 0) return;
 
@@ -464,6 +515,8 @@ export class LessonThreeStage {
         this.renderArrayCubes(cmd.items, { highlightIndices: cmd.highlightIndices || [] });
       } else if (cmd.action === 'syncObject') {
         this.renderObjectScene(cmd.payload);
+      } else if (cmd.action === 'syncString') {
+        this.renderStringBlocks(cmd.text, { highlightIndices: cmd.highlightIndices || [] });
       }
     }
   }

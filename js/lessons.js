@@ -275,6 +275,10 @@ async function executeCurrentCode() {
     if (lastObjectCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastObjectCmd.payload);
     }
+    const lastStringCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncString');
+    if (lastStringCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastStringCmd.text, lastStringCmd.highlightIndices || []);
+    }
   }
 }
 
@@ -338,6 +342,17 @@ async function mountDataVisualizer(lesson) {
         onStateChange: ({ payload }) => {
           if (threeStage && typeof threeStage.renderObjectScene === 'function') {
             threeStage.renderObjectScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'string') {
+      const mod = await import('./visualizers/string-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountStringVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: ({ text, highlightIndices }) => {
+          if (threeStage && typeof threeStage.renderStringBlocks === 'function') {
+            threeStage.renderStringBlocks(text, { highlightIndices });
           }
         }
       });
@@ -820,6 +835,11 @@ function renderActiveLesson() {
               </summary>
               <div class="topic-guide-body">
                 <p class="lesson-prose">${escapeHtml(topic.explanation[lang] || topic.explanation.en)}</p>
+                ${
+                  topic.useCase
+                    ? `<p class="topic-guide-usecase"><strong>${escapeHtml(t('lessonsUI.topicUseCaseLabel'))}:</strong> ${escapeHtml(topic.useCase[lang] || topic.useCase.en)}</p>`
+                    : ''
+                }
                 <div class="topic-guide-grid">
                   <div>
                     <span class="mono-meta">${escapeHtml(t('lessonsUI.topicSyntaxLabel'))}</span>

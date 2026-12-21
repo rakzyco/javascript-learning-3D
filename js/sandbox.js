@@ -101,6 +101,15 @@ function buildSandboxDocument(userCode, runId) {
           // Ignore unserializable circular objects
         }
       }
+    },
+    syncString(text, highlightIndices = []) {
+      if (sceneCommands.length < 200) {
+        const safeText = String(text ?? '').slice(0, 60);
+        const safeHl = Array.isArray(highlightIndices)
+          ? highlightIndices.filter((n) => Number.isInteger(n) && n >= 0)
+          : [];
+        sceneCommands.push({ action: 'syncString', text: safeText, highlightIndices: safeHl });
+      }
     }
   };
 
