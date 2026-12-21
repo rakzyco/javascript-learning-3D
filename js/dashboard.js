@@ -1,19 +1,19 @@
 /**
  * Dashboard & Workspace Interactions Module
- * Handles category filtering, practice filtering, accessible modal previews,
- * interactive CSS 3D cube controls, toast notifications, and cross-view links to Stage 2 Lessons.
+ * Connects Dashboard & Progress views to the single shared progress store (js/progress-store.js),
+ * handles category/practice filtering, CSS preview cube toggle on Dashboard, and toast notifications.
  */
 
-import { t } from './language.js';
+import { getCurrentLanguage, t } from './language.js';
 import { navigateTo } from './navigation.js';
-import { setLessonCategoryFilter } from './lessons.js';
+import { setLessonCategoryFilter, selectLesson } from './lessons.js';
+import { LESSONS_STAGE_01_04 } from './data/lessons-stage-01-04.js';
+import { getProgressSnapshot, subscribeProgress } from './progress-store.js';
 
 const MOTION_STORAGE_KEY = 'js3d_reduced_motion';
 
 let toastTimer = null;
 let cubePaused = false;
-let cubeWireframe = false;
-let lastFocusedElement = null;
 
 function readStorage(key) {
   try {
@@ -52,41 +52,108 @@ export function showToast(message) {
   }, 2400);
 }
 
-/* ---------- Accessible Modal Preview ---------- */
-function openPreviewModal({ badgeKey, titleKey, descKey }) {
-  const modal = document.getElementById('preview-modal');
-  const badge = document.getElementById('modal-badge');
-  const title = document.getElementById('modal-title');
-  const desc = document.getElementById('modal-desc');
-  const closeBtn = document.getElementById('modal-close-btn');
+/* ---------- Real Shared Progress Sync (Dashboard + Progress View) ---------- */
+export function syncDashboardProgress(snapshot = getProgressSnapshot()) {
+  const lang = getCurrentLanguage();
+  const activeLesson = LESSONS_STAGE_01_04[snapshot.activeLessonId] || LESSONS_STAGE_01_04['stage-01'];
 
-  if (!modal || !badge || !title || !desc) return;
+  // 1. Dashboard Stat Cards (100% Real Data from progress-store.js)
+  const overallBadge = document.getElementById('dash-overall-badge');
+  const overallVal = document.getElementById('dash-overall-value');
+  const overallBar = document.getElementById('dash-overall-bar');
+  const overallTrack = document.getElementById('dash-overall-track');
 
-  lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (overallBadge) overallBadge.textContent = `${snapshot.lessonsPercent}%`;
+  if (overallVal) overallVal.textContent = `${snapshot.lessonsPercent}%`;
+  if (overallBar) overallBar.style.width = `${snapshot.lessonsPercent}%`;
+  if (overallTrack) overallTrack.setAttribute('aria-valuenow', String(snapshot.lessonsPercent));
 
-  badge.setAttribute('data-i18n', badgeKey);
-  badge.textContent = t(badgeKey);
-  title.setAttribute('data-i18n', titleKey);
-  title.textContent = t(titleKey);
-  desc.setAttribute('data-i18n', descKey);
-  desc.textContent = t(descKey);
+  const lessonsVal = document.getElementById('dash-lessons-value');
+  const lessonsBadge = document.getElementById('dash-lessons-badge');
+  if (lessonsVal) {
+    lessonsVal.innerHTML = `${snapshot.lessonsCompleted} <span class="stat-muted">/ ${snapshot.lessonsAvailable}</span>`;
+  }
+  if (lessonsBadge) {
+    lessonsBadge.textContent = `${snapshot.lessonsCompleted}/${snapshot.lessonsAvailable}`;
+  }
 
-  modal.hidden = false;
-  if (closeBtn) closeBtn.focus();
-}
+  const practiceVal = document.getElementById('dash-practice-value');
+  const practiceBadge = document.getElementById('dash-practice-badge');
+  if (practiceVal) {
+    practiceVal.innerHTML = `${snapshot.practicesSolved} <span class="stat-muted">/ ${snapshot.practicesAvailable}</span>`;
+  }
+  if (practiceBadge) {
+    practiceBadge.textContent = `${snapshot.practicesSolved}/${snapshot.practicesAvailable}`;
+  }
 
-function closePreviewModal() {
-  const modal = document.getElementById('preview-modal');
-  if (!modal || modal.hidden) return;
-  modal.hidden = true;
+  const threeVal = document.getElementById('dash-3d-value');
+  if (threeVal) {
+    threeVal.innerHTML = `${snapshot.threeDCompleted} <span class="stat-muted">/ ${snapshot.threeDAvailable}</span>`;
+  }
 
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-    lastFocusedElement.focus();
-    lastFocusedElement = null;
+  // 2. Continue Learning Card (reflects real active lesson & real completion %)
+  const continueMeta = document.getElementById('dash-continue-meta');
+  const continueTitle = document.getElementById('dash-continue-title');
+  const continuePct = document.getElementById('dash-continue-pct');
+  const continueBar = document.getElementById('dash-continue-bar');
+  const continueTrack = document.getElementById('dash-continue-track');
+
+  if (continueMeta && activeLesson) {
+    continueMeta.textContent = `${t('lessonsUI.stageLabel')} ${activeLesson.stageNumber} · ${activeLesson.duration[lang] || activeLesson.duration.en}`;
+  }
+  if (continueTitle && activeLesson) {
+    continueTitle.textContent = activeLesson.title[lang] || activeLesson.title.en;
+  }
+  if (continuePct) continuePct.textContent = `${snapshot.lessonsPercent}%`;
+  if (continueBar) continueBar.style.width = `${snapshot.lessonsPercent}%`;
+  if (continueTrack) continueTrack.setAttribute('aria-valuenow', String(snapshot.lessonsPercent));
+
+  // 3. Progress View — Live Real Progress Bars
+  const practicePct = snapshot.practicesAvailable > 0
+    ? Math.round((snapshot.practicesSolved / snapshot.practicesAvailable) * 100)
+    : 0;
+  const threePct = snapshot.threeDAvailable > 0
+    ? Math.round((snapshot.threeDCompleted / snapshot.threeDAvailable) * 100)
+    : 0;
+
+  const setBar = (valId, barId, trackId, label, pct) => {
+    const v = document.getElementById(valId);
+    const b = document.getElementById(barId);
+    const tr = document.getElementById(trackId);
+    if (v) v.textContent = label;
+    if (b) b.style.width = `${pct}%`;
+    if (tr) tr.setAttribute('aria-valuenow', String(pct));
+  };
+
+  setBar(
+    'prog-real-lessons',
+    'prog-real-lessons-bar',
+    'prog-real-lessons-track',
+    `${snapshot.lessonsCompleted} / ${snapshot.lessonsAvailable} (${snapshot.lessonsPercent}%)`,
+    snapshot.lessonsPercent
+  );
+  setBar(
+    'prog-real-practices',
+    'prog-real-practices-bar',
+    'prog-real-practices-track',
+    `${snapshot.practicesSolved} / ${snapshot.practicesAvailable} (${practicePct}%)`,
+    practicePct
+  );
+  setBar(
+    'prog-real-3d',
+    'prog-real-3d-bar',
+    'prog-real-3d-track',
+    `${snapshot.threeDCompleted} / ${snapshot.threeDAvailable} (${threePct}%)`,
+    threePct
+  );
+
+  const streakEl = document.getElementById('prog-real-streak');
+  if (streakEl) {
+    streakEl.textContent = `${snapshot.streakDays} ${t('stats.daysUnit')}`;
   }
 }
 
-/* ---------- Category & Catalog Filters ---------- */
+/* ---------- Category & Practice Filters ---------- */
 function filterDashboardCategories(group) {
   document.querySelectorAll('#dashboard-category-filters .filter-pill').forEach((btn) => {
     const isActive = btn.dataset.categoryFilter === group;
@@ -113,42 +180,21 @@ function filterPractice(difficulty) {
   });
 }
 
-/* ---------- 3D CSS Preview Cube Controls ---------- */
+/* ---------- Dashboard Preview Cube Controls ---------- */
 export function syncCubeControlsUI() {
-  const cubes = [
-    document.getElementById('dashboard-cube'),
-    document.getElementById('playground-cube')
-  ].filter(Boolean);
-
-  cubes.forEach((cube) => {
-    cube.classList.toggle('paused', cubePaused);
-    cube.classList.toggle('wireframe', cubeWireframe);
-  });
+  const dashCube = document.getElementById('dashboard-cube');
+  if (dashCube) {
+    dashCube.classList.toggle('paused', cubePaused);
+  }
 
   const spinKey = cubePaused ? 'playground.resumeMotion' : 'playground.pauseMotion';
-  const wireKey = cubeWireframe ? 'playground.solid' : 'playground.wireframe';
-
   const dashToggle = document.getElementById('dashboard-cube-toggle');
-  const pgSpinToggle = document.getElementById('pg-toggle-spin');
-  const pgWireToggle = document.getElementById('pg-toggle-wireframe');
-  const codeSpinVal = document.getElementById('code-spin-val');
-  const codeWireVal = document.getElementById('code-wireframe-val');
   const motionSwitch = document.getElementById('setting-reduced-motion');
 
   if (dashToggle) {
     dashToggle.setAttribute('data-i18n', spinKey);
     dashToggle.textContent = t(spinKey);
   }
-  if (pgSpinToggle) {
-    pgSpinToggle.setAttribute('data-i18n', spinKey);
-    pgSpinToggle.textContent = t(spinKey);
-  }
-  if (pgWireToggle) {
-    pgWireToggle.setAttribute('data-i18n', wireKey);
-    pgWireToggle.textContent = t(wireKey);
-  }
-  if (codeSpinVal) codeSpinVal.textContent = String(!cubePaused);
-  if (codeWireVal) codeWireVal.textContent = String(cubeWireframe);
   if (motionSwitch) motionSwitch.checked = cubePaused;
 }
 
@@ -161,15 +207,17 @@ export function setReducedMotion(paused) {
 export function resetMotionPreference() {
   removeStorage(MOTION_STORAGE_KEY);
   cubePaused = false;
-  cubeWireframe = false;
   syncCubeControlsUI();
 }
 
 /* ---------- Initialize All Dashboard & View Interactions ---------- */
 export function initDashboardInteractions() {
-  // Restore reduced motion preference
   cubePaused = readStorage(MOTION_STORAGE_KEY) === 'true';
   syncCubeControlsUI();
+
+  // Subscribe Dashboard & Progress View to real shared progress store
+  subscribeProgress((snap) => syncDashboardProgress(snap));
+  syncDashboardProgress();
 
   // Dashboard category filter tabs
   document.querySelectorAll('#dashboard-category-filters .filter-pill').forEach((btn) => {
@@ -197,10 +245,12 @@ export function initDashboardInteractions() {
     }
   });
 
-  // Continue / Open Interactive Lessons buttons -> jump directly into Stage 2 Lessons
+  // Continue / Open Interactive Lessons buttons -> jump directly into active Stage 2 Lesson
   document.querySelectorAll('[data-action="continue-lesson"]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const snap = getProgressSnapshot();
       navigateTo('lessons');
+      selectLesson(snap.activeLessonId);
     });
   });
 
@@ -211,68 +261,12 @@ export function initDashboardInteractions() {
     });
   });
 
-  // Practice challenge preview buttons
-  document.querySelectorAll('[data-preview-challenge]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.previewChallenge;
-      openPreviewModal({
-        badgeKey: 'modal.challengeBadge',
-        titleKey: `practicePage.${id}Title`,
-        descKey: `practicePage.${id}Desc`
-      });
-    });
-  });
-
-  // Modal close handlers
-  const modal = document.getElementById('preview-modal');
-  const closeBtn = document.getElementById('modal-close-btn');
-  const dismissBtn = document.getElementById('modal-dismiss-btn');
-  const modalLessonsBtn = document.getElementById('modal-lessons-btn');
-
-  if (closeBtn) closeBtn.addEventListener('click', closePreviewModal);
-  if (dismissBtn) dismissBtn.addEventListener('click', closePreviewModal);
-  if (modalLessonsBtn) {
-    modalLessonsBtn.addEventListener('click', () => {
-      closePreviewModal();
-      navigateTo('lessons');
-    });
-  }
-  if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closePreviewModal();
-    });
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePreviewModal();
-  });
-
-  // 3D Preview Cube controls (Dashboard + Playground)
+  // Dashboard preview cube toggle & Reduced Motion setting
   const dashToggle = document.getElementById('dashboard-cube-toggle');
-  const pgSpinToggle = document.getElementById('pg-toggle-spin');
-  const pgWireToggle = document.getElementById('pg-toggle-wireframe');
-  const pgResetBtn = document.getElementById('pg-reset-cube');
   const motionSwitch = document.getElementById('setting-reduced-motion');
 
   if (dashToggle) {
     dashToggle.addEventListener('click', () => setReducedMotion(!cubePaused));
-  }
-  if (pgSpinToggle) {
-    pgSpinToggle.addEventListener('click', () => setReducedMotion(!cubePaused));
-  }
-  if (pgWireToggle) {
-    pgWireToggle.addEventListener('click', () => {
-      cubeWireframe = !cubeWireframe;
-      syncCubeControlsUI();
-    });
-  }
-  if (pgResetBtn) {
-    pgResetBtn.addEventListener('click', () => {
-      cubePaused = false;
-      cubeWireframe = false;
-      writeStorage(MOTION_STORAGE_KEY, 'false');
-      syncCubeControlsUI();
-      showToast(t('toast.cubeReset'));
-    });
   }
   if (motionSwitch) {
     motionSwitch.addEventListener('change', (e) => {

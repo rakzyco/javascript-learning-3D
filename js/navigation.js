@@ -42,6 +42,7 @@ const SECTION_META = {
 };
 
 let activeSection = 'dashboard';
+let onNavigateCallback = null;
 
 export function getActiveSection() {
   return activeSection;
@@ -86,6 +87,9 @@ export function navigateTo(section) {
 
   updateTopbarMeta(section);
   closeMobileNav();
+  if (typeof onNavigateCallback === 'function') {
+    onNavigateCallback(section);
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -120,7 +124,8 @@ export function closeMobileNav() {
   document.body.style.overflow = '';
 }
 
-export function initNavigation() {
+export function initNavigation(onNavigate) {
+  onNavigateCallback = typeof onNavigate === 'function' ? onNavigate : null;
   // Restore collapsed sidebar preference
   const savedCollapsed = readStorage(SIDEBAR_STORAGE_KEY) === 'true';
   setSidebarCollapsed(savedCollapsed);

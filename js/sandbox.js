@@ -44,6 +44,22 @@ function buildSandboxDocument(userCode, runId) {
       const n = Number(size);
       if (Number.isFinite(n)) sceneCommands.push({ action: 'setSize', size: n });
     },
+    setScale(x, y, z) {
+      const sx = Number(x);
+      const sy = y === undefined ? sx : Number(y);
+      const sz = z === undefined ? sx : Number(z);
+      if (Number.isFinite(sx) && Number.isFinite(sy) && Number.isFinite(sz)) {
+        sceneCommands.push({ action: 'setScale', x: sx, y: sy, z: sz });
+      }
+    },
+    setRotation(x, y, z) {
+      sceneCommands.push({
+        action: 'setRotation',
+        x: Number(x) || 0,
+        y: Number(y) || 0,
+        z: Number(z) || 0
+      });
+    },
     setWireframe(enabled) {
       sceneCommands.push({ action: 'setWireframe', enabled: Boolean(enabled) });
     },

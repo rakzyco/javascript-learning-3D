@@ -1,6 +1,6 @@
 /**
  * Application Entry Point — Bootstraps Theme, Language, Navigation,
- * Dashboard interactions, and Stage 2 Interactive Lessons in a clean modular sequence.
+ * Dashboard, Stage 2 Interactive Lessons, Standalone Three.js Playground, and Practice Runner.
  */
 
 import { initTheme, resetTheme } from './theme.js';
@@ -8,6 +8,7 @@ import { initLanguage, resetLanguage, t } from './language.js';
 import { initNavigation, updateTopbarMeta, resetSidebar } from './navigation.js';
 import {
   initDashboardInteractions,
+  syncDashboardProgress,
   syncCubeControlsUI,
   resetMotionPreference,
   showToast
@@ -17,23 +18,44 @@ import {
   refreshLessonsLanguage,
   refreshLessonsTheme
 } from './lessons.js';
+import {
+  initPlayground,
+  ensurePlaygroundMounted,
+  refreshPlaygroundTheme,
+  refreshPlaygroundLanguage
+} from './playground.js';
+import {
+  initPractice,
+  refreshPracticeLanguage
+} from './practice.js';
 
 function bootstrapApp() {
   initTheme((theme) => {
     refreshLessonsTheme();
+    refreshPlaygroundTheme();
     showToast(theme === 'dark' ? t('toast.themeDark') : t('toast.themeLight'));
   });
 
   initLanguage((lang) => {
     updateTopbarMeta();
     syncCubeControlsUI();
+    syncDashboardProgress();
     refreshLessonsLanguage();
+    refreshPlaygroundLanguage();
+    refreshPracticeLanguage();
     showToast(lang === 'km' ? t('toast.langKm') : t('toast.langEn'));
   });
 
-  initNavigation();
   initLessons();
+  initPlayground();
+  initPractice();
   initDashboardInteractions();
+
+  initNavigation((section) => {
+    if (section === 'playground') {
+      ensurePlaygroundMounted();
+    }
+  });
 
   // Settings: Reset Preferences button
   const resetBtn = document.getElementById('reset-settings-btn');
@@ -44,8 +66,12 @@ function bootstrapApp() {
       resetSidebar();
       resetMotionPreference();
       updateTopbarMeta();
+      syncDashboardProgress();
       refreshLessonsTheme();
       refreshLessonsLanguage();
+      refreshPlaygroundTheme();
+      refreshPlaygroundLanguage();
+      refreshPracticeLanguage();
       showToast(t('toast.settingsReset'));
     });
   }

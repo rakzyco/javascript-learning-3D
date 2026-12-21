@@ -1,8 +1,8 @@
 /**
- * Real Three.js Interactive 3D Visual Controller for Stage 2 Lessons.
+ * Real Three.js Interactive 3D Visual Controller for Stage 2 Lessons & Standalone Playground.
  * Dynamically imports Three.js ES module so the rest of the app has zero hard dependency
  * and degrades gracefully if offline.
- * Includes XYZ AxesHelper, interactive object positioning, zoom, and touch-friendly orbit drag.
+ * Supports XYZ AxesHelper, position/rotation/scale controls, wheel zoom, and touch-friendly orbit drag.
  */
 
 const THREE_CDN_URL = 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
@@ -25,6 +25,7 @@ export class LessonThreeStage {
   constructor(container, options = {}) {
     this.container = container;
     this.onPositionChange = typeof options.onPositionChange === 'function' ? options.onPositionChange : null;
+    this.onTransformChange = typeof options.onTransformChange === 'function' ? options.onTransformChange : null;
     this.scene = null;
     this.camera = null;
     this.renderer = null;
@@ -39,7 +40,7 @@ export class LessonThreeStage {
     this.targetRotY = 0.55;
     this.targetRotX = 0.28;
     this.cameraDistance = 6.2;
-    this.autoSpin = true;
+    this.autoSpin = options.autoSpin !== undefined ? Boolean(options.autoSpin) : true;
     this.axesVisible = true;
     this.mode = 'single-box';
     this.disposed = false;
@@ -85,7 +86,7 @@ export class LessonThreeStage {
     this.axesHelper.visible = this.axesVisible;
     this.scene.add(this.axesHelper);
 
-    // Group holding lesson meshes
+    // Group holding lesson/playground meshes
     this.group = new three.Group();
     this.scene.add(this.group);
 
@@ -116,6 +117,11 @@ export class LessonThreeStage {
     }
   }
 
+  setAutoSpin(enabled) {
+    this.autoSpin = Boolean(enabled);
+    return this.autoSpin;
+  }
+
   toggleAutoSpin() {
     this.autoSpin = !this.autoSpin;
     return this.autoSpin;
@@ -128,6 +134,18 @@ export class LessonThreeStage {
     this.updateCameraPosition();
   }
 
+  emitTransform() {
+    const pos = this.getObjectPosition();
+    if (this.onPositionChange) this.onPositionChange(pos);
+    if (this.onTransformChange) {
+      this.onTransformChange({
+        position: pos,
+        rotation: this.getObjectRotation(),
+        scale: this.getObjectScale()
+      });
+    }
+  }
+
   setObjectPosition(x, y, z, notify = false) {
     const cx = Math.min(Math.max(Number(x) || 0, -3), 3);
     const cy = Math.min(Math.max(Number(y) || 0, -2), 3);
@@ -135,16 +153,12 @@ export class LessonThreeStage {
 
     if (this.mode === 'single-box') {
       this.ensurePrimaryMesh();
-      if (this.primaryMesh) {
-        this.primaryMesh.position.set(cx, cy, cz);
-      }
+      if (this.primaryMesh) this.primaryMesh.position.set(cx, cy, cz);
     } else if (this.group) {
       this.group.position.set(cx, cy, cz);
     }
 
-    if (notify && this.onPositionChange) {
-      this.onPositionChange({ x: cx, y: cy, z: cz });
-    }
+    if (notify) this.emitTransform();
   }
 
   getObjectPosition() {
@@ -159,11 +173,66 @@ export class LessonThreeStage {
     return { x: 0, y: 0, z: 0 };
   }
 
+  setObjectRotation(x, y, z, notify = false) {
+    const rx = Number(x) || 0;
+    const ry = Number(y) || 0;
+    const rz = Number(z) || 0;
+
+    if (this.mode === 'single-box') {
+      this.ensurePrimaryMesh();
+      if (this.primaryMesh) this.primaryMesh.rotation.set(rx, ry, rz);
+    } else if (this.group) {
+      this.group.rotation.set(rx, ry, rz);
+    }
+
+    if (notify) this.emitTransform();
+  }
+
+  getObjectRotation() {
+    if (this.mode === 'single-box' && this.primaryMesh) {
+      const r = this.primaryMesh.rotation;
+      return { x: r.x, y: r.y, z: r.z };
+    }
+    if (this.group) {
+      const r = this.group.rotation;
+      return { x: r.x, y: r.y, z: r.z };
+    }
+    return { x: 0, y: 0, z: 0 };
+  }
+
+  setObjectScale(x, y, z, notify = false) {
+    const sx = Math.min(Math.max(Number(x) || 1, 0.25), 2.8);
+    const sy = Math.min(Math.max(Number(y) || 1, 0.25), 2.8);
+    const sz = Math.min(Math.max(Number(z) || 1, 0.25), 2.8);
+
+    if (this.mode === 'single-box') {
+      this.ensurePrimaryMesh();
+      if (this.primaryMesh) this.primaryMesh.scale.set(sx, sy, sz);
+    } else if (this.group) {
+      this.group.scale.set(sx, sy, sz);
+    }
+
+    if (notify) this.emitTransform();
+  }
+
+  getObjectScale() {
+    if (this.mode === 'single-box' && this.primaryMesh) {
+      const s = this.primaryMesh.scale;
+      return { x: s.x, y: s.y, z: s.z };
+    }
+    if (this.group) {
+      const s = this.group.scale;
+      return { x: s.x, y: s.y, z: s.z };
+    }
+    return { x: 1, y: 1, z: 1 };
+  }
+
   resetScene(mode = this.mode) {
     if (!this.group || !THREE) return;
     this.mode = mode;
     this.clearGroup();
     this.group.position.set(0, 0, 0);
+    this.group.scale.set(1, 1, 1);
 
     if (mode === 'single-box') {
       const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -178,9 +247,7 @@ export class LessonThreeStage {
       this.primaryMesh = null;
     }
 
-    if (this.onPositionChange) {
-      this.onPositionChange({ x: 0, y: 0, z: 0 });
-    }
+    this.emitTransform();
   }
 
   clearGroup() {
@@ -221,8 +288,13 @@ export class LessonThreeStage {
         this.primaryMesh.material.color.set(this.parseColor(cmd.color));
       } else if (cmd.action === 'setSize') {
         this.ensurePrimaryMesh();
-        const s = Math.min(Math.max(cmd.size, 0.3), 2.6);
+        const s = Math.min(Math.max(cmd.size, 0.25), 2.8);
         this.primaryMesh.scale.set(s, s, s);
+        this.emitTransform();
+      } else if (cmd.action === 'setScale') {
+        this.setObjectScale(cmd.x, cmd.y, cmd.z, true);
+      } else if (cmd.action === 'setRotation') {
+        this.setObjectRotation(cmd.x, cmd.y, cmd.z, true);
       } else if (cmd.action === 'setWireframe') {
         this.ensurePrimaryMesh();
         this.primaryMesh.material.wireframe = Boolean(cmd.enabled);

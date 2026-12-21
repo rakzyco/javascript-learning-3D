@@ -22,12 +22,17 @@ import {
   saveLessonNote,
   clearLessonNote
 } from './notes-bookmarks.js';
+import {
+  AVAILABLE_LESSON_IDS,
+  getProgressSnapshot,
+  isLessonCompleted,
+  toggleLessonCompleted,
+  getActiveLessonId,
+  setActiveLessonId
+} from './progress-store.js';
 
-const COMPLETED_STORAGE_KEY = 'js3d_completed_lessons';
-const ACTIVE_LESSON_STORAGE_KEY = 'js3d_active_lesson';
 const LAYOUT_STORAGE_KEY = 'js3d_workbench_layout';
-
-const AVAILABLE_STAGE_IDS = CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
+const AVAILABLE_STAGE_IDS = AVAILABLE_LESSON_IDS;
 
 let activeLessonId = 'stage-01';
 let activeCategory = 'all';
@@ -37,9 +42,7 @@ let workbenchLayout = 'split'; // 'split' | 'editor' | 'preview'
 let splitRatio = 50; // percentage for left column in split mode
 let activeStepIndex = 0;
 let stepPlayTimer = null;
-let completedLessons = new Set();
 let threeStage = null;
-let onProgressChangedCallback = null;
 let noteSaveTimer = null;
 
 function readStorage(key) {
@@ -58,33 +61,14 @@ function writeStorage(key, value) {
   }
 }
 
-function loadCompletedLessons() {
-  const raw = readStorage(COMPLETED_STORAGE_KEY);
-  if (!raw) return new Set();
-  try {
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((id) => AVAILABLE_STAGE_IDS.includes(id)));
-    }
-  } catch {
-    // Ignore malformed JSON
-  }
-  return new Set();
-}
-
-function saveCompletedLessons() {
-  writeStorage(COMPLETED_STORAGE_KEY, JSON.stringify([...completedLessons]));
-  if (typeof onProgressChangedCallback === 'function') {
-    onProgressChangedCallback(getLessonProgressSummary());
-  }
-}
-
 export function getLessonProgressSummary() {
-  const completedCount = completedLessons.size;
-  const availableCount = AVAILABLE_STAGE_IDS.length;
-  const totalStages = CURRICULUM_STAGES.length;
-  const percent = availableCount > 0 ? Math.round((completedCount / availableCount) * 100) : 0;
-  return { completedCount, availableCount, totalStages, percent };
+  const snap = getProgressSnapshot();
+  return {
+    completedCount: snap.lessonsCompleted,
+    availableCount: snap.lessonsAvailable,
+    totalStages: snap.totalCurriculumStages,
+    percent: snap.lessonsPercent
+  };
 }
 
 function escapeHtml(str) {
@@ -173,7 +157,7 @@ function renderCurriculumList() {
   listEl.innerHTML = filtered
     .map((stage) => {
       const isCurrent = stage.id === activeLessonId;
-      const isDone = completedLessons.has(stage.id);
+      const isDone = isLessonCompleted(stage.id);
       const isSaved = bookmarks.has(stage.id);
       const statusBadge = !stage.available
         ? `<span class="stage-status-tag locked">${escapeHtml(t('lessonsUI.comingSoon'))}</span>`
@@ -450,7 +434,7 @@ function renderActiveLesson() {
   if (!container || !lesson) return;
 
   const lang = getCurrentLanguage();
-  const isDone = completedLessons.has(lesson.id);
+  const isDone = isLessonCompleted(lesson.id);
   const isSaved = isLessonBookmarked(lesson.id);
   const savedNote = getLessonNote(lesson.id);
   const visualSteps = VISUAL_STEPS_STAGE_01_04[lesson.id] || [];
@@ -688,7 +672,10 @@ function renderActiveLesson() {
           <div class="visual-stepper-card" id="visual-stepper-card">
             <div class="stepper-top-row">
               <div>
-                <p class="visual3d-title">${escapeHtml(t('lessonsUI.visualStepperTitle'))}</p>
+                <div class="lesson-meta-row">
+                  <p class="visual3d-title">${escapeHtml(t('lessonsUI.visualStepperTitle'))}</p>
+                  <span class="demo-badge">${escapeHtml(t('lessonsUI.simulationBadge'))}</span>
+                </div>
                 <p class="visual3d-desc">${escapeHtml(t('lessonsUI.visualStepperDesc'))}</p>
               </div>
               <div class="stepper-controls">
@@ -999,12 +986,7 @@ function renderActiveLesson() {
   const completeBtn = document.getElementById('lesson-complete-btn');
   if (completeBtn) {
     completeBtn.addEventListener('click', () => {
-      if (completedLessons.has(lesson.id)) {
-        completedLessons.delete(lesson.id);
-      } else {
-        completedLessons.add(lesson.id);
-      }
-      saveCompletedLessons();
+      toggleLessonCompleted(lesson.id);
       updateProgressBanner();
       renderCurriculumList();
       renderActiveLesson();
@@ -1071,7 +1053,7 @@ export function selectLesson(lessonId) {
   activeLessonId = lessonId;
   editorMode = 'example';
   activeStepIndex = 0;
-  writeStorage(ACTIVE_LESSON_STORAGE_KEY, lessonId);
+  setActiveLessonId(lessonId);
   renderCurriculumList();
   renderActiveLesson();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1103,19 +1085,13 @@ export function refreshLessonsTheme() {
   }
 }
 
-export function initLessons(onProgressChange) {
-  onProgressChangedCallback = onProgressChange;
-  completedLessons = loadCompletedLessons();
-
+export function initLessons() {
   const savedLayout = readStorage(LAYOUT_STORAGE_KEY);
   if (savedLayout === 'split' || savedLayout === 'editor' || savedLayout === 'preview') {
     workbenchLayout = savedLayout;
   }
 
-  const savedActive = readStorage(ACTIVE_LESSON_STORAGE_KEY);
-  if (savedActive && LESSONS_STAGE_01_04[savedActive]) {
-    activeLessonId = savedActive;
-  }
+  activeLessonId = getActiveLessonId();
 
   // Category & Bookmark filter buttons
   document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
@@ -1164,7 +1140,4 @@ export function initLessons(onProgressChange) {
   renderCurriculumList();
   renderActiveLesson();
 
-  if (typeof onProgressChangedCallback === 'function') {
-    onProgressChangedCallback(getLessonProgressSummary());
-  }
 }

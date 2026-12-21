@@ -1121,3 +1121,132 @@
     justify-content: center;
   }
 }
+
+
+/* ==========================================================================
+   Priority 4 & 5 — Standalone Three.js Playground & Practice Runner Styles
+   ========================================================================== */
+
+.pg-live-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pg-transform-panel {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pg-transform-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pg-transform-group {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-transform-group-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background-color: var(--success-soft);
+  color: var(--success);
+}
+
+/* Practice Challenge Inline Runner */
+.practice-runner-host {
+  margin-bottom: 20px;
+}
+
+.practice-runner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-color: var(--accent);
+}
+
+.practice-runner-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.practice-hint-details {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 0.88rem;
+}
+
+.practice-hint-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+
+.practice-hint-details[open] summary {
+  margin-bottom: 6px;
+}
+
+.practice-feedback {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.practice-feedback.pass {
+  background-color: var(--success-soft);
+  border-color: var(--success);
+  color: var(--text-primary);
+}
+
+.practice-feedback.fail {
+  background-color: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: var(--text-primary);
+}
+
+@media (max-width: 1120px) {
+  .pg-live-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .pg-transform-groups {
+    grid-template-columns: 1fr;
+  }
+}

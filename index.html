@@ -253,12 +253,12 @@
             </div>
           </div>
 
-          <!-- Learning Progress Overview (Sample Data) -->
+          <!-- Learning Progress Overview (Real Shared Progress Store) -->
           <section class="section-block" aria-labelledby="stats-heading">
             <div class="section-header wrap-header">
               <div class="section-title-group">
                 <h2 id="stats-heading" class="section-title" data-i18n="dashboard.progressOverview">Learning Progress Overview</h2>
-                <span class="demo-badge" data-i18n="common.demoData">Sample Data</span>
+                <span class="live-badge" data-i18n="common.liveProgress">Live Progress</span>
               </div>
               <button type="button" class="link-btn" data-nav-target="progress" data-i18n="common.viewDetails">View details</button>
             </div>
@@ -266,30 +266,30 @@
               <article class="card stat-card">
                 <div class="stat-top">
                   <span class="stat-label" data-i18n="stats.overallProgress">Overall Progress</span>
-                  <span class="stat-badge accent">33%</span>
+                  <span class="stat-badge accent" id="dash-overall-badge">0%</span>
                 </div>
-                <p class="stat-value">33%</p>
-                <div class="progress-track" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="stats.overallProgress">
-                  <div class="progress-fill" style="width: 33%"></div>
+                <p class="stat-value" id="dash-overall-value">0%</p>
+                <div class="progress-track" id="dash-overall-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="stats.overallProgress">
+                  <div class="progress-fill" id="dash-overall-bar" style="width: 0%"></div>
                 </div>
               </article>
 
               <article class="card stat-card">
                 <div class="stat-top">
                   <span class="stat-label" data-i18n="stats.lessonsCompleted">Lessons Completed</span>
-                  <span class="stat-badge">+2</span>
+                  <span class="stat-badge" id="dash-lessons-badge">0/4</span>
                 </div>
-                <p class="stat-value">8 <span class="stat-muted">/ 24</span></p>
-                <p class="stat-caption" data-i18n="stats.lessonsCaption">2 completed this week</p>
+                <p class="stat-value" id="dash-lessons-value">0 <span class="stat-muted">/ 4</span></p>
+                <p class="stat-caption" data-i18n="stats.lessonsCaption">Active Stage 01–04 lessons</p>
               </article>
 
               <article class="card stat-card">
                 <div class="stat-top">
-                  <span class="stat-label" data-i18n="stats.studyStreak">Active Streak</span>
-                  <span class="stat-badge success" data-i18n="stats.streakStatus">Active</span>
+                  <span class="stat-label" data-i18n="stats.practiceSolved">Practice Solved</span>
+                  <span class="stat-badge success" id="dash-practice-badge">0/3</span>
                 </div>
-                <p class="stat-value">5 <span class="stat-muted" data-i18n="stats.daysUnit">days</span></p>
-                <p class="stat-caption" data-i18n="stats.streakCaption">Daily goal: 25 min</p>
+                <p class="stat-value" id="dash-practice-value">0 <span class="stat-muted">/ 3</span></p>
+                <p class="stat-caption" data-i18n="stats.practiceCaption">Validated coding challenges</p>
               </article>
 
               <article class="card stat-card">
@@ -297,7 +297,7 @@
                   <span class="stat-label" data-i18n="stats.scenesBuilt">3D Concepts Ready</span>
                   <span class="stat-badge">3D</span>
                 </div>
-                <p class="stat-value">3 <span class="stat-muted">/ 9</span></p>
+                <p class="stat-value" id="dash-3d-value">0 <span class="stat-muted">/ 3</span></p>
                 <p class="stat-caption" data-i18n="stats.scenesCaption">Vector, Mesh &amp; Animation</p>
               </article>
             </div>
@@ -305,23 +305,23 @@
 
           <!-- Primary Split: Continue Learning + CSS 3D Playground Preview -->
           <div class="dashboard-two-col">
-            <!-- Continue Learning Card -->
+            <!-- Continue Learning Card (Real Active Stage & Completion) -->
             <article class="card continue-card">
               <div class="card-header-row">
                 <span class="pill-tag accent" data-i18n="dashboard.continueLabel">Continue Learning</span>
-                <span class="mono-meta" data-i18n="dashboard.continueMeta">Stages 01–04 Ready</span>
+                <span class="mono-meta" id="dash-continue-meta">Stage 01 · 12 min</span>
               </div>
-              <h3 class="card-title-lg" data-i18n="dashboard.continueTitle">JavaScript Fundamentals to Loops</h3>
+              <h3 class="card-title-lg" id="dash-continue-title" data-i18n="dashboard.continueTitle">JavaScript Fundamentals to Loops</h3>
               <p class="card-desc" data-i18n="dashboard.continueDesc">
                 Run editable JavaScript code in an isolated sandbox and see Variables, Conditions, and Loops control real Three.js 3D objects in real time.
               </p>
               <div class="continue-progress">
                 <div class="progress-meta">
-                  <span data-i18n="dashboard.moduleProgress">Module progress (sample)</span>
-                  <span class="mono-meta">65%</span>
+                  <span data-i18n="dashboard.moduleProgress">Stage 01–04 completion</span>
+                  <span class="mono-meta" id="dash-continue-pct">0%</span>
                 </div>
-                <div class="progress-track" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="dashboard.moduleProgress">
-                  <div class="progress-fill" style="width: 65%"></div>
+                <div class="progress-track" id="dash-continue-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="dashboard.moduleProgress">
+                  <div class="progress-fill" id="dash-continue-bar" style="width: 0%"></div>
                 </div>
               </div>
               <div class="card-footer-row">
@@ -688,57 +688,136 @@
           </div>
         </section>
 
-        <!-- ==================== 4. 3D PLAYGROUND VIEW ==================== -->
+        <!-- ==================== 4. STANDALONE THREE.JS 3D PLAYGROUND ==================== -->
         <section class="view-section" id="view-playground" data-view="playground" hidden>
           <div class="card playground-banner">
             <div>
-              <span class="pill-tag accent" data-i18n="playground.stageNoticeBadge">UI Shell Ready · Preview</span>
-              <h2 class="card-title-lg" data-i18n="playground.title">3D Playground Workspace</h2>
+              <span class="pill-tag accent" data-i18n="playground.stageNoticeBadge">Live Three.js WebGL · Sandbox</span>
+              <h2 class="card-title-lg" data-i18n="playground.title">Interactive Three.js 3D Playground</h2>
               <p class="card-desc" data-i18n="playground.desc">
-                This standalone playground shell is reserved for free-form 3D projects in later stages. For live Three.js 3D demos driven by JavaScript right now, open Stages 02–04 in JavaScript Lessons.
+                Write real JavaScript in the isolated sandbox to control the Three.js 3D scene, or adjust Position, Rotation, and Scale live with the XYZ sliders.
               </p>
             </div>
           </div>
 
-          <div class="playground-shell">
-            <!-- Code Panel Placeholder -->
-            <div class="card code-shell">
-              <div class="shell-toolbar">
-                <span class="mono-meta">scene.js</span>
-                <span class="status-pill upcoming" data-i18n="playground.editorStageBadge">Standalone Editor Soon</span>
-              </div>
-              <pre class="code-preview"><code><span class="tok-comment">// Standalone Playground Preview (Live Three.js demos are active in Lessons 02–04)</span>
-<span class="tok-keyword">function</span> <span class="tok-fn">animateCube</span>(mesh) {
-  mesh.rotation.x += <span class="tok-num">0.01</span>;
-  mesh.rotation.y += <span class="tok-num">0.015</span>;
-}
-
-<span class="tok-keyword">const</span> previewState = {
-  wireframe: <span class="tok-num" id="code-wireframe-val">false</span>,
-  spinning: <span class="tok-num" id="code-spin-val">true</span>
-};</code></pre>
-            </div>
-
-            <!-- 3D Viewport Preview (Pure CSS 3D) -->
-            <div class="card viewport-shell">
-              <div class="shell-toolbar">
-                <span class="mono-meta" data-i18n="playground.viewportLabel">Viewport Preview (CSS 3D)</span>
-                <div class="viewport-controls">
-                  <button type="button" class="btn btn-ghost btn-xs" id="pg-toggle-spin" data-i18n="playground.pauseMotion">Pause Motion</button>
-                  <button type="button" class="btn btn-ghost btn-xs" id="pg-toggle-wireframe" data-i18n="playground.wireframe">Wireframe</button>
-                  <button type="button" class="btn btn-ghost btn-xs" id="pg-reset-cube" data-i18n="playground.reset">Reset</button>
+          <div class="pg-live-workspace">
+            <!-- Left Column: Editable JavaScript + Console Output -->
+            <div class="card editor-column">
+              <div class="editor-toolbar">
+                <span class="mono-meta">playground.js · Ctrl+Enter</span>
+                <div class="editor-actions">
+                  <span class="status-pill completed" data-i18n="playground.editorStageBadge">Isolated Sandbox</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="pg-reset-btn" data-i18n="lessonsUI.resetCode">Reset</button>
+                  <button type="button" class="btn btn-primary btn-xs" id="pg-run-btn" data-i18n="lessonsUI.runCode">Run Code</button>
                 </div>
               </div>
-              <div class="cube-stage cube-stage-lg" aria-label="Interactive CSS 3D Cube Preview" data-i18n-aria="aria.cubePreview">
-                <div class="cube-scene">
-                  <div class="css-cube css-cube-lg" id="playground-cube">
-                    <div class="cube-face face-front">JS</div>
-                    <div class="cube-face face-back">3D</div>
-                    <div class="cube-face face-right">X</div>
-                    <div class="cube-face face-left">Y</div>
-                    <div class="cube-face face-top">Z</div>
-                    <div class="cube-face face-bottom">CSS</div>
+
+              <div class="code-editor-shell">
+                <pre class="code-editor-gutter" id="pg-code-gutter" aria-hidden="true">1</pre>
+                <div class="code-editor-wrap">
+                  <pre class="code-editor-highlight" id="pg-code-highlight-pre" aria-hidden="true"><code id="pg-code-highlight"></code></pre>
+                  <textarea
+                    id="pg-code-input"
+                    class="code-editor-textarea"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    aria-label="Editable JavaScript code editor"
+                    data-i18n-aria="lessonsUI.editorAria"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="console-panel">
+                <div class="console-header">
+                  <span class="mono-meta" data-i18n="lessonsUI.consoleOutput">Console Output</span>
+                  <span class="run-status" id="pg-run-status" data-i18n="lessonsUI.statusReady">Ready</span>
+                </div>
+                <div class="console-body" id="pg-console-output" role="log" aria-live="polite">
+                  <div class="console-line muted" data-i18n="lessonsUI.clickRunHint">Edit the JavaScript code above and click Run Code to see the output.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Real Three.js Viewport + Position / Rotation / Scale Controls -->
+            <div class="card visual3d-column">
+              <div class="editor-toolbar">
+                <span class="mono-meta" data-i18n="playground.viewportLabel">Live Three.js WebGL Viewport</span>
+                <div class="editor-actions">
+                  <button type="button" class="btn btn-ghost btn-xs" id="pg-three-spin-btn" data-i18n="lessonsUI.autoSpinOff">Auto Spin</button>
+                  <button type="button" class="btn btn-ghost btn-xs" id="pg-three-reset-view-btn" data-i18n="lessonsUI.resetViewBtn">Reset View</button>
+                </div>
+              </div>
+
+              <div class="three-canvas-host" id="pg-three-canvas-host"></div>
+
+              <div class="pg-transform-panel">
+                <div class="xyz-header">
+                  <span class="xyz-title" data-i18n="playground.transformTitle">3D Transform Controls (Position · Rotation · Scale)</span>
+                  <div class="xyz-toolbar">
+                    <label class="xyz-axes-toggle">
+                      <input type="checkbox" id="pg-axes-checkbox" checked>
+                      <span data-i18n="lessonsUI.xyzShowAxes">Show X/Y/Z Axes</span>
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-xs" id="pg-reset-transforms-btn" data-i18n="playground.resetTransforms">Reset Transforms</button>
                   </div>
+                </div>
+
+                <div class="pg-transform-groups">
+                  <!-- Position -->
+                  <div class="pg-transform-group">
+                    <span class="pg-transform-group-title" data-i18n="playground.positionLabel">Position (X, Y, Z)</span>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-x">X</span><span id="pg-pos-x-val">0.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-pos-x" min="-3" max="3" step="0.2" value="0">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-y">Y</span><span id="pg-pos-y-val">0.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-pos-y" min="-2" max="3" step="0.2" value="0">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-z">Z</span><span id="pg-pos-z-val">0.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-pos-z" min="-3" max="3" step="0.2" value="0">
+                    </label>
+                  </div>
+
+                  <!-- Rotation -->
+                  <div class="pg-transform-group">
+                    <span class="pg-transform-group-title" data-i18n="playground.rotationLabel">Rotation (deg)</span>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-x">X</span><span id="pg-rot-x-val">0°</span></span>
+                      <input type="range" class="xyz-range" id="pg-rot-x" min="-180" max="180" step="5" value="0">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-y">Y</span><span id="pg-rot-y-val">0°</span></span>
+                      <input type="range" class="xyz-range" id="pg-rot-y" min="-180" max="180" step="5" value="0">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-z">Z</span><span id="pg-rot-z-val">0°</span></span>
+                      <input type="range" class="xyz-range" id="pg-rot-z" min="-180" max="180" step="5" value="0">
+                    </label>
+                  </div>
+
+                  <!-- Scale -->
+                  <div class="pg-transform-group">
+                    <span class="pg-transform-group-title" data-i18n="playground.scaleLabel">Scale (X, Y, Z)</span>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-x">X</span><span id="pg-scale-x-val">1.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-scale-x" min="0.4" max="2.5" step="0.1" value="1">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-y">Y</span><span id="pg-scale-y-val">1.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-scale-y" min="0.4" max="2.5" step="0.1" value="1">
+                    </label>
+                    <label class="xyz-slider-group">
+                      <span class="xyz-label-row"><span class="axis-tag-z">Z</span><span id="pg-scale-z-val">1.0</span></span>
+                      <input type="range" class="xyz-range" id="pg-scale-z" min="0.4" max="2.5" step="0.1" value="1">
+                    </label>
+                  </div>
+                </div>
+
+                <div class="xyz-code-preview">
+                  <code id="pg-transform-readout">pos(0.0, 0.0, 0.0) · rot(0°, 0°, 0°) · scale(1.0, 1.0, 1.0)</code>
                 </div>
               </div>
             </div>
@@ -759,85 +838,104 @@
             </div>
           </div>
 
+          <!-- Inline Interactive Practice Runner -->
+          <div class="practice-runner-host" id="practice-runner-host" hidden></div>
+
           <div class="practice-grid" id="practice-grid">
-            <article class="card practice-card" data-difficulty="beginner">
+            <article class="card practice-card" data-difficulty="beginner" data-challenge-id="c1">
               <div class="card-header-row">
-                <span class="pill-tag success" data-i18n="practicePage.beginner">Beginner</span>
+                <div class="lesson-meta-row">
+                  <span class="pill-tag success" data-i18n="practicePage.beginner">Beginner</span>
+                  <span class="status-pill completed practice-solved-badge" hidden data-i18n="practicePage.solvedBadge">Solved</span>
+                </div>
                 <span class="mono-meta" data-i18n="practicePage.c1Meta">Array · 10 min</span>
               </div>
               <h3 class="card-title" data-i18n="practicePage.c1Title">Filter Active 3D Objects</h3>
               <p class="card-desc" data-i18n="practicePage.c1Desc">Use Array.filter to return only visible meshes from a scene list.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-challenge="c1" data-i18n="practicePage.viewChallenge">View Challenge</button>
+              <button type="button" class="btn btn-primary btn-sm" data-start-challenge="c1" data-i18n="practicePage.startChallenge">Start Challenge</button>
             </article>
 
-            <article class="card practice-card" data-difficulty="beginner">
+            <article class="card practice-card" data-difficulty="beginner" data-challenge-id="c2">
               <div class="card-header-row">
-                <span class="pill-tag success" data-i18n="practicePage.beginner">Beginner</span>
+                <div class="lesson-meta-row">
+                  <span class="pill-tag success" data-i18n="practicePage.beginner">Beginner</span>
+                  <span class="status-pill completed practice-solved-badge" hidden data-i18n="practicePage.solvedBadge">Solved</span>
+                </div>
                 <span class="mono-meta" data-i18n="practicePage.c2Meta">Object · 12 min</span>
               </div>
               <h3 class="card-title" data-i18n="practicePage.c2Title">Vector3 Position Updater</h3>
               <p class="card-desc" data-i18n="practicePage.c2Desc">Write a Function that updates an Object containing x, y, and z coordinates.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-challenge="c2" data-i18n="practicePage.viewChallenge">View Challenge</button>
+              <button type="button" class="btn btn-primary btn-sm" data-start-challenge="c2" data-i18n="practicePage.startChallenge">Start Challenge</button>
             </article>
 
-            <article class="card practice-card" data-difficulty="intermediate">
+            <article class="card practice-card" data-difficulty="intermediate" data-challenge-id="c3">
               <div class="card-header-row">
-                <span class="pill-tag accent" data-i18n="practicePage.intermediate">Intermediate</span>
+                <div class="lesson-meta-row">
+                  <span class="pill-tag accent" data-i18n="practicePage.intermediate">Intermediate</span>
+                  <span class="status-pill completed practice-solved-badge" hidden data-i18n="practicePage.solvedBadge">Solved</span>
+                </div>
                 <span class="mono-meta" data-i18n="practicePage.c3Meta">DOM · 15 min</span>
               </div>
               <h3 class="card-title" data-i18n="practicePage.c3Title">Keyboard Camera Controller</h3>
               <p class="card-desc" data-i18n="practicePage.c3Desc">Handle keydown events to adjust direction state without memory leaks.</p>
-              <button type="button" class="btn btn-secondary btn-sm" data-preview-challenge="c3" data-i18n="practicePage.viewChallenge">View Challenge</button>
+              <button type="button" class="btn btn-primary btn-sm" data-start-challenge="c3" data-i18n="practicePage.startChallenge">Start Challenge</button>
             </article>
           </div>
         </section>
 
         <!-- ==================== 6. PROGRESS VIEW ==================== -->
         <section class="view-section" id="view-progress" data-view="progress" hidden>
-          <div class="demo-notice" role="note">
-            <span class="demo-badge" data-i18n="common.demoData">Sample Data</span>
-            <p class="card-desc" data-i18n="progressPage.demoNotice">
-              The metrics and charts below use sample data for the dashboard layout. Your real Stage 01–04 lesson completion progress is saved automatically in JavaScript Lessons.
-            </p>
-          </div>
-
           <div class="dashboard-two-col">
             <article class="card">
-              <h2 class="section-title" data-i18n="progressPage.skillBreakdown">Skill Mastery Breakdown</h2>
+              <div class="card-header-row">
+                <h2 class="section-title" data-i18n="progressPage.liveProgressTitle">Real Learning Progress</h2>
+                <span class="live-badge" data-i18n="common.liveProgress">Live Progress</span>
+              </div>
               <div class="skill-bars">
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillCore">Variables &amp; Function</span>
-                    <span class="mono-meta">92%</span>
+                    <span data-i18n="stats.lessonsCompleted">Lessons Completed</span>
+                    <span class="mono-meta" id="prog-real-lessons">0 / 4 (0%)</span>
                   </div>
-                  <div class="progress-track" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillCore"><div class="progress-fill success" style="width: 92%"></div></div>
+                  <div class="progress-track" id="prog-real-lessons-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="stats.lessonsCompleted">
+                    <div class="progress-fill success" id="prog-real-lessons-bar" style="width: 0%"></div>
+                  </div>
                 </div>
+
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillData">Array &amp; Object</span>
-                    <span class="mono-meta">84%</span>
+                    <span data-i18n="stats.practiceSolved">Practice Solved</span>
+                    <span class="mono-meta" id="prog-real-practices">0 / 3 (0%)</span>
                   </div>
-                  <div class="progress-track" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillData"><div class="progress-fill success" style="width: 84%"></div></div>
+                  <div class="progress-track" id="prog-real-practices-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="stats.practiceSolved">
+                    <div class="progress-fill" id="prog-real-practices-bar" style="width: 0%"></div>
+                  </div>
                 </div>
+
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillDom">DOM &amp; Events</span>
-                    <span class="mono-meta">55%</span>
+                    <span data-i18n="stats.scenesBuilt">3D Concepts Ready</span>
+                    <span class="mono-meta" id="prog-real-3d">0 / 3 (0%)</span>
                   </div>
-                  <div class="progress-track" role="progressbar" aria-valuenow="55" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillDom"><div class="progress-fill" style="width: 55%"></div></div>
+                  <div class="progress-track" id="prog-real-3d-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="stats.scenesBuilt">
+                    <div class="progress-fill" id="prog-real-3d-bar" style="width: 0%"></div>
+                  </div>
                 </div>
+
                 <div class="skill-row">
                   <div class="progress-meta">
-                    <span data-i18n="progressPage.skillThree">Three.js &amp; Animation</span>
-                    <span class="mono-meta">15%</span>
+                    <span data-i18n="stats.studyStreak">Active Streak</span>
+                    <span class="mono-meta" id="prog-real-streak">0 days</span>
                   </div>
-                  <div class="progress-track" role="progressbar" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100" data-i18n-aria="progressPage.skillThree"><div class="progress-fill" style="width: 15%"></div></div>
                 </div>
               </div>
             </article>
 
             <article class="card">
-              <h2 class="section-title" data-i18n="progressPage.weeklyStudy">Weekly Study Activity</h2>
+              <div class="card-header-row">
+                <h2 class="section-title" data-i18n="progressPage.weeklyStudy">Weekly Study Activity</h2>
+                <span class="demo-badge" data-i18n="common.demoData">Sample Data</span>
+              </div>
               <p class="card-desc" data-i18n="progressPage.weeklyDesc">Minutes spent practicing JavaScript concepts over the past 7 days.</p>
               <div class="bar-chart" aria-label="Weekly study minutes chart" data-i18n-aria="aria.weeklyChart">
                 <div class="bar-col"><div class="bar-fill" style="height: 45%"></div><span class="bar-label" data-i18n="days.mon">M</span></div>
