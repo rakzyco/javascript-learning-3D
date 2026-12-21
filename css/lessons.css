@@ -1634,3 +1634,95 @@
     margin-left: 0;
   }
 }
+
+
+/* ---------- Phase 3B: Interactive Object Visualizer ---------- */
+.obj-props-grid,
+.obj-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-strong);
+}
+
+.obj-prop-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.obj-prop-card.is-highlighted {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+  transform: translateY(-2px);
+}
+
+.obj-prop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.obj-prop-key {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.obj-prop-key.is-accent,
+.obj-prop-val.is-accent {
+  color: var(--accent);
+}
+
+.obj-prop-val {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.obj-nested-details {
+  font-size: 0.8rem;
+}
+
+.obj-nested-details summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.obj-nested-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border-strong);
+}
+
+.obj-nested-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.obj-nested-key {
+  color: var(--text-muted);
+}
+
+.obj-nested-val {
+  color: var(--text-primary);
+  font-weight: 600;
+}

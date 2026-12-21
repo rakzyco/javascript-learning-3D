@@ -4,7 +4,7 @@
  * Loaded lazily on demand by js/data/lessons-registry.js via dynamic ES module import().
  * Milestone 3B.1: Stage 05 (Functions) implemented.
  * Milestone 3B.2: Stage 06 (Arrays) implemented.
- * Stage 07 (Objects) will be added in Milestone 3B.3.
+ * Milestone 3B.3: Stage 07 (Objects) implemented.
  */
 
 export const LESSONS = {
@@ -670,6 +670,340 @@ sceneAPI.syncArray(doubled);`,
         km: 'ដំណើរការដោយ Three.js — គូបនីមួយៗតំណាងឱ្យធាតុ Array មួយដែលមានស្លាក [index] និងតម្លៃ។ ចុច Array Visualizer ខាងក្រោម ឬ Run កូដខាងលើ ដើម្បីមើលចលនា 3D ផ្ទាល់។'
       }
     }
+  },
+
+  'stage-07': {
+    id: 'stage-07',
+    stageNumber: '07',
+    category: 'data',
+    dataVisualizer: 'object',
+    duration: { en: '24 min', km: '២៤ នាទី' },
+    title: {
+      en: 'Stage 07: Objects',
+      km: 'ដំណាក់កាលទី ០៧៖ វត្ថុទិន្នន័យ (Objects)'
+    },
+    objectives: {
+      en: [
+        'Model structured data with object literals and key-value pairs.',
+        'Read, add, update, and delete properties using both dot notation and bracket notation.',
+        'Work with nested objects, object methods, and the this keyword.',
+        'Inspect objects with Object.keys(), Object.values(), Object.entries() and query arrays of objects while syncing live 3D configurations.'
+      ],
+      km: [
+        'បង្កើតទិន្នន័យមានរចនាសម្ព័ន្ធដោយប្រើ Object Literal និងគូ Key-Value។',
+        'អាន បន្ថែម កែប្រែ និងលុប Property ដោយប្រើទាំង Dot Notation (.) និង Bracket Notation ([ ])។',
+        'ប្រើប្រាស់ Nested Objects, Object Methods និងពាក្យគន្លឹះ this។',
+        'ពិនិត្យ Object ដោយប្រើ Object.keys(), Object.values(), Object.entries() និងប្រើ Arrays of Objects ភ្ជាប់ផ្ទាល់ជាមួយឈុត 3D Three.js។'
+      ]
+    },
+    concept: {
+      en: 'An Object groups related data and behavior together using named key-value pairs inside curly braces { }. While arrays organize items by numeric position (0, 1, 2), objects organize properties by descriptive names such as shape, color, scale, and speed. Objects can contain nested objects, functions called methods that read their own properties via this, and can be stored inside arrays to power real-world web apps and 3D scenes.',
+      km: 'Object ចងក្រងទិន្នន័យ និងមុខងារដែលពាក់ព័ន្ធគ្នាចូលក្នុងអថេរតែមួយ ដោយប្រើគូឈ្មោះ និងតម្លៃ (Key-Value) នៅក្នុងសញ្ញាដង្កៀប { }។ ខណៈដែល Array រៀបទិន្នន័យតាមលេខរៀង (0, 1, 2) Object រៀបទិន្នន័យតាមឈ្មោះដែលមានន័យដូចជា shape, color, scale និង speed។ Object អាចផ្ទុក Nested Object ផ្សេងទៀត ផ្ទុក Method ដែលប្រើពាក្យគន្លឹះ this និងអាចដាក់ក្នុង Array សម្រាប់បង្កើតកម្មវិធីពិត និងឈុត 3D។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Object ដូចជាកាតព័ត៌មាននៃវត្ថុ 3D មួយ៖ វាមានលក្ខណៈសម្បត្តិដូចជា shape: "torus", color: "#38bdf8", scale: 1.2 និង speed: 1.0។ ពេលអ្នកប្តូរ sceneConfig.scale = 1.4 ឬប្តូរតម្លៃក្នុង Object Visualizer ខាងក្រោម ឈុត Three.js 3D នឹងផ្លាស់ប្តូររូបរាង ពណ៌ ទំហំ និងល្បឿនបង្វិលតាម Object របស់អ្នកភ្លាមៗ!',
+    terms: [
+      {
+        term: 'Object Literal { }',
+        en: 'Curly-brace syntax defining key-value pairs, e.g. { shape: "box", scale: 1.2 }.',
+        km: 'ទម្រង់ដង្កៀប { } សម្រាប់បង្កើតគូ Key-Value ឧទាហរណ៍ { shape: "box", scale: 1.2 }។'
+      },
+      {
+        term: 'Dot vs. Bracket Notation',
+        en: 'Use obj.key for fixed identifier names; use obj[keyVar] for dynamic keys or keys with spaces/hyphens.',
+        km: 'ប្រើ obj.key សម្រាប់ឈ្មោះ Key ថេរ និងប្រើ obj[keyVar] សម្រាប់ Key ក្នុងអថេរ ឬ Key ដែលមានដកឃ្លា/សញ្ញាដក។'
+      },
+      {
+        term: 'Nested Object',
+        en: 'An object stored as a property inside another object, accessed like config.material.wireframe.',
+        km: 'Object ដែលផ្ទុកនៅក្នុង Property នៃ Object មួយទៀត ឧទាហរណ៍ config.material.wireframe។'
+      },
+      {
+        term: 'Method & this',
+        en: 'A function inside an object. Inside a regular method, this refers to the object that called it.',
+        km: 'Function ដែលនៅក្នុង Object។ នៅក្នុង Method ធម្មតា ពាក្យគន្លឹះ this សំដៅលើ Object ខ្លួនឯង។'
+      },
+      {
+        term: 'Object.keys / values / entries',
+        en: 'Built-in helpers returning arrays of an object\'s keys, values, or [key, value] pairs.',
+        km: 'Helper ភ្ជាប់មកស្រាប់ដែលត្រឡប់ជា Array នៃ Key, Value ឬគូ [key, value] របស់ Object។'
+      },
+      {
+        term: 'delete operator',
+        en: 'Removes a property from an object in place, e.g. delete user.tempToken.',
+        km: 'ពាក្យគន្លឹះ delete ប្រើសម្រាប់លុប Property ចេញពី Object ឧទាហរណ៍ delete user.tempToken។'
+      }
+    ],
+    syntax: `const sceneConfig = {
+  shape: "torus",
+  color: "#38bdf8",
+  scale: 1.2,
+  speed: 1.0,
+  material: { wireframe: false },
+  describe() {
+    return \`\${this.shape} (\${this.color})\`;
+  }
+};
+sceneConfig.scale = 1.4;             // Update property
+delete sceneConfig.speed;            // Delete property
+Object.keys(sceneConfig);            // ["shape", "color", "scale", "material", "describe"]`,
+    starterCode: `// Stage 07: Objects — Structured State & 3D Config
+const sceneConfig = {
+  shape: "torus",
+  color: "#38bdf8",
+  scale: 1.2,
+  speed: 1.0,
+  material: { wireframe: false },
+  describe() {
+    return \`\${this.shape} (\${this.color}) x\${this.scale}\`;
+  }
+};
+
+sceneConfig.scale = 1.4;
+console.log("Summary:", sceneConfig.describe());
+console.log("Keys:", Object.keys(sceneConfig));
+console.log("Wireframe:", sceneConfig.material.wireframe);
+
+// Sync object config to both the 3D scene & Object Visualizer:
+sceneAPI.syncObject(sceneConfig);`,
+    steps: {
+      en: [
+        'Lines 2–11 create sceneConfig with primitive properties, a nested material object, and a describe() method.',
+        'Line 9 uses this.shape, this.color, and this.scale inside describe() to read the object\'s own values.',
+        'Line 13 updates sceneConfig.scale from 1.2 to 1.4 using dot notation.',
+        'Line 14 calls sceneConfig.describe(), which reads the updated scale (1.4).',
+        'Lines 15–16 inspect all property names with Object.keys() and read nested property sceneConfig.material.wireframe.',
+        'Line 19 calls sceneAPI.syncObject(sceneConfig) to update the Three.js 3D shape, color, scale, speed, and Object Visualizer.'
+      ],
+      km: [
+        'ជួរទី ២–១១ បង្កើត sceneConfig ដែលមាន Property ធម្មតា, Nested Object ឈ្មោះ material និង Method ឈ្មោះ describe()។',
+        'ជួរទី ៩ ប្រើ this.shape, this.color និង this.scale ក្នុង describe() ដើម្បីអានតម្លៃរបស់ Object ខ្លួនឯង។',
+        'ជួរទី ១៣ កែប្រែ sceneConfig.scale ពី 1.2 ទៅ 1.4 ដោយប្រើ Dot Notation។',
+        'ជួរទី ១៤ ហៅ sceneConfig.describe() ដែលអានតម្លៃ scale ថ្មី (1.4)។',
+        'ជួរទី ១៥–១៦ ពិនិត្យឈ្មោះ Key ទាំងអស់ដោយ Object.keys() និងអាន Nested Property sceneConfig.material.wireframe។',
+        'ជួរទី ១៩ ហៅ sceneAPI.syncObject(sceneConfig) ដើម្បីធ្វើបច្ចុប្បន្នភាពរូបរាង ពណ៌ ទំហំ ល្បឿន 3D និង Object Visualizer។'
+      ]
+    },
+    expectedOutput: `Summary: torus (#38bdf8) x1.4
+Keys: ["shape","color","scale","speed","material","describe"]
+Wireframe: false`,
+    mistakes: [
+      {
+        bad: 'const field = "color";\nconsole.log(sceneConfig.field); // undefined!',
+        good: 'const field = "color";\nconsole.log(sceneConfig[field]); // "#38bdf8"',
+        explanation: {
+          en: 'Dot notation looks for a literal property named "field". Use bracket notation obj[field] when the key name is stored in a variable.',
+          km: 'Dot Notation ស្វែងរក Property ដែលមានឈ្មោះ "field" ត្រង់ៗ។ ត្រូវប្រើ Bracket Notation obj[field] នៅពេលឈ្មោះ Key នៅក្នុងអថេរ។'
+        }
+      },
+      {
+        bad: 'const copy = sceneConfig;\ncopy.scale = 2.0; // mutates sceneConfig too!',
+        good: 'const copy = { ...sceneConfig, scale: 2.0 };',
+        explanation: {
+          en: 'Assigning an object to another variable copies its reference, not its data. Use object spread { ...obj } to make a shallow copy.',
+          km: 'ការផ្ទេរ Object ទៅអថេរថ្មីគ្រាន់តែចម្លងទីតាំងយោង (Reference) ប៉ុណ្ណោះ។ ប្រើ { ...obj } ដើម្បីបង្កើតច្បាប់ចម្លងថ្មី។'
+        }
+      },
+      {
+        bad: 'const obj = {\n  name: "Cube",\n  say: () => this.name // arrow function has no own this!\n};',
+        good: 'const obj = {\n  name: "Cube",\n  say() { return this.name; }\n};',
+        explanation: {
+          en: 'Arrow functions do not bind their own this. Use method shorthand say() { ... } when accessing object properties with this.',
+          km: 'Arrow Function មិនមាន this ផ្ទាល់ខ្លួនទេ។ ត្រូវប្រើ Method ធម្មតា say() { ... } ពេលចង់ប្រើ this ក្នុង Object។'
+        }
+      }
+    ],
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'Object Literals & Key-Value Pairs', km: '១. Object Literals និងគូ Key-Value' },
+        terms: ['Object Literal', 'Key', 'Property'],
+        explanation: {
+          en: 'Create structured data by pairing descriptive property names (keys) with values inside curly braces { }.',
+          km: 'បង្កើតទិន្នន័យមានរចនាសម្ព័ន្ធដោយផ្គូផ្គងឈ្មោះ Key ជាមួយតម្លៃក្នុងសញ្ញាដង្កៀប { }។'
+        },
+        syntax: 'const student = { name: "Dara", age: 20, active: true };\nconsole.log(student.name, student.age);',
+        output: 'Dara 20',
+        mistake: {
+          bad: 'const student = { name = "Dara" }; // SyntaxError',
+          good: 'const student = { name: "Dara" }; // use colon :'
+        },
+        exercise: {
+          en: 'Create a book object with title, author, and pages properties, then log title.',
+          km: 'បង្កើត Object ឈ្មោះ book ដែលមាន title, author និង pages រួចបង្ហាញ title។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Dot Notation vs. Bracket Notation', km: '២. Dot Notation ទល់នឹង Bracket Notation' },
+        terms: ['obj.key', 'obj["key"]', 'Dynamic Key'],
+        explanation: {
+          en: 'Use dot notation for standard keys (user.name) and bracket notation when the key is dynamic or contains spaces/hyphens (user["first-name"]).',
+          km: 'ប្រើ Dot Notation សម្រាប់ Key ធម្មតា (user.name) និង Bracket Notation ពេល Key ជាអថេរ ឬមានសញ្ញាដក/ដកឃ្លា (user["first-name"])។'
+        },
+        syntax: 'const item = { "unit-price": 12, stock: 5 };\nconst key = "stock";\nconsole.log(item["unit-price"], item[key]);',
+        output: '12 5',
+        mistake: {
+          bad: 'item.unit-price // subtracts price from item.unit!',
+          good: 'item["unit-price"] // 12'
+        },
+        exercise: {
+          en: 'Store a key name in const prop = "color" and read it from { color: "cyan" } using bracket notation.',
+          km: 'រក្សាឈ្មោះ Key ក្នុង const prop = "color" រួចអានតម្លៃពី { color: "cyan" } ដោយប្រើ Bracket Notation។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Add, Update, and Delete Properties', km: '៣. បន្ថែម កែប្រែ និងលុប Properties' },
+        terms: ['Assign', 'Update', 'delete'],
+        explanation: {
+          en: 'Assigning to a new key adds it; assigning to an existing key updates it; delete obj.key removes it completely.',
+          km: 'ការផ្តល់តម្លៃឱ្យ Key ថ្មីគឺបន្ថែម, ផ្តល់ឱ្យ Key ចាស់គឺកែប្រែ និង delete obj.key គឺលុប Property នោះចេញ។'
+        },
+        syntax: 'const cfg = { shape: "box", temp: true };\ncfg.color = "#10b981";\ncfg.shape = "sphere";\ndelete cfg.temp;\nconsole.log(cfg);',
+        output: '{"shape":"sphere","color":"#10b981"}',
+        mistake: {
+          bad: 'cfg.temp = undefined // key still exists in Object.keys()',
+          good: 'delete cfg.temp // completely removes the key'
+        },
+        exercise: {
+          en: 'Start with { a: 1, b: 2 }, add c: 3, update a to 10, delete b, and log the object.',
+          km: 'ចាប់ផ្តើមពី { a: 1, b: 2 }, បន្ថែម c: 3, កែ a ទៅ 10, លុប b រួចបង្ហាញ Object។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Nested Objects', km: '៤. Nested Objects' },
+        terms: ['Nested Property', 'Optional Chaining ?.'],
+        explanation: {
+          en: 'Objects can contain other objects for clean grouping. Chain dots (user.address.city) or use ?. to avoid crashing on missing branches.',
+          km: 'Object អាចផ្ទុក Object ផ្សេងទៀតខាងក្នុង។ ប្រើសញ្ញាចុចតគ្នា (user.address.city) ឬ ?. ដើម្បីជៀសវាងកំហុសពេលគ្មានទិន្នន័យ។'
+        },
+        syntax: 'const mesh = { name: "Hero", material: { color: "#6366f1", wireframe: true } };\nconsole.log(mesh.material.color, mesh.physics?.mass);',
+        output: '#6366f1 undefined',
+        mistake: {
+          bad: 'mesh.physics.mass // TypeError when physics is undefined',
+          good: 'mesh.physics?.mass // safely returns undefined'
+        },
+        exercise: {
+          en: 'Create a player object with a nested stats: { hp: 100, speed: 5 } object and log stats.hp.',
+          km: 'បង្កើត Object ឈ្មោះ player ដែលមាន Nested Object stats: { hp: 100, speed: 5 } រួចបង្ហាញ stats.hp។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'Object Methods and this', km: '៥. Object Methods និងពាក្យគន្លឹះ this' },
+        terms: ['Method', 'this'],
+        explanation: {
+          en: 'Methods are functions attached to an object. Inside a method, this points to the object itself so it can read or update its own properties.',
+          km: 'Method គឺជា Function នៅក្នុង Object។ នៅក្នុង Method ពាក្យគន្លឹះ this សំដៅលើ Object ខ្លួនឯងសម្រាប់អាន ឬកែ Property របស់វា។'
+        },
+        syntax: 'const counter = {\n  value: 10,\n  double() { return this.value * 2; }\n};\nconsole.log(counter.double());',
+        output: '20',
+        mistake: {
+          bad: 'double: () => this.value * 2 // arrow function breaks this',
+          good: 'double() { return this.value * 2; }'
+        },
+        exercise: {
+          en: 'Add a fullName() method to { first: "Sok", last: "Vanna" } using this and log its result.',
+          km: 'បន្ថែម Method ឈ្មោះ fullName() ទៅក្នុង { first: "Sok", last: "Vanna" } ដោយប្រើ this រួចបង្ហាញលទ្ធផល។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Object.keys(), Object.values(), Object.entries()', km: '៦. Object.keys(), Object.values(), Object.entries()' },
+        terms: ['Object.keys()', 'Object.values()', 'Object.entries()'],
+        explanation: {
+          en: 'Convert an object\'s keys, values, or [key, value] pairs into arrays so you can count, filter, or loop over them.',
+          km: 'បម្លែង Key, Value ឬគូ [key, value] របស់ Object ទៅជា Array ដើម្បីងាយរាប់ ជ្រើសរើស ឬ Loop។'
+        },
+        syntax: 'const scores = { js: 95, css: 88 };\nconsole.log(Object.keys(scores));\nconsole.log(Object.values(scores));\nconsole.log(Object.entries(scores));',
+        output: '["js","css"]\n[95,88]\n[["js",95],["css",88]]',
+        mistake: {
+          bad: 'scores.keys() // TypeError: plain objects have no .keys() method',
+          good: 'Object.keys(scores)'
+        },
+        exercise: {
+          en: 'Log Object.keys() and Object.values() for { shape: "cone", scale: 1.5 }.',
+          km: 'បង្ហាញ Object.keys() និង Object.values() សម្រាប់ { shape: "cone", scale: 1.5 }។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Arrays of Objects with map(), filter(), find()', km: '៧. Arrays of Objects ជាមួយ map(), filter(), find()' },
+        terms: ['Array of Objects', 'filter()', 'map()', 'find()'],
+        explanation: {
+          en: 'Combine Stage 06 array methods with Stage 07 object properties to query structured lists of products, users, or 3D meshes.',
+          km: 'ផ្សំ Array Methods ពី Stage 06 ជាមួយ Object Properties ពី Stage 07 ដើម្បីគ្រប់គ្រងបញ្ជីទំនិញ អ្នកប្រើប្រាស់ ឬវត្ថុ 3D។'
+        },
+        syntax: 'const objs = [\n  { name: "Box", active: true },\n  { name: "Cone", active: false }\n];\nconsole.log(objs.filter((o) => o.active).map((o) => o.name));',
+        output: '["Box"]',
+        mistake: {
+          bad: 'objs.find((o) => o === "Box") // comparing object to string',
+          good: 'objs.find((o) => o.name === "Box")'
+        },
+        exercise: {
+          en: 'From [{ name: "A", price: 5 }, { name: "B", price: 20 }], use find() to get the item with price > 10.',
+          km: 'ពី [{ name: "A", price: 5 }, { name: "B", price: 20 }] ប្រើ find() រកទំនិញដែលមាន price > 10។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Create a 3D robot config object with shape: "sphere", color: "#10b981", scale: 1.3, speed: 1.8, and nested material: { wireframe: false }. Update scale to 1.6, log Object.keys(robot), and call sceneAPI.syncObject(robot) to render your custom 3D sphere.',
+        km: 'បង្កើត Object ឈ្មោះ robot ដែលមាន shape: "sphere", color: "#10b981", scale: 1.3, speed: 1.8 និង Nested material: { wireframe: false }។ កែ scale ទៅ 1.6 បង្ហាញ Object.keys(robot) រួចហៅ sceneAPI.syncObject(robot) ដើម្បីបង្ហាញរូបរាង 3D របស់អ្នក។'
+      },
+      starterCode: `// Exercise: Build and sync your own 3D Object configuration!
+const robot = {
+  shape: "box",       // TODO: change to "sphere"
+  color: "#6366f1",   // TODO: change to "#10b981"
+  scale: 1.3,
+  speed: 1.8,
+  material: { wireframe: false }
+};
+
+// TODO: update robot.scale to 1.6
+
+console.log("Shape:", robot.shape);
+console.log("Scale:", robot.scale);
+console.log("Keys:", Object.keys(robot));
+sceneAPI.syncObject(robot);`,
+      hint: {
+        en: 'Set shape: "sphere", color: "#10b981", and add robot.scale = 1.6; before logging and calling sceneAPI.syncObject(robot).',
+        km: 'ប្តូរ shape ជា "sphere", color ជា "#10b981" ហើយបន្ថែម robot.scale = 1.6; មុននឹង console.log និងហៅ sceneAPI.syncObject(robot)។'
+      },
+      modelSolution: {
+        code: `const robot = {
+  shape: "sphere",
+  color: "#10b981",
+  scale: 1.3,
+  speed: 1.8,
+  material: { wireframe: false }
+};
+
+robot.scale = 1.6;
+
+console.log("Shape:", robot.shape);
+console.log("Scale:", robot.scale);
+console.log("Keys:", Object.keys(robot));
+sceneAPI.syncObject(robot);`,
+        explanation: {
+          en: 'Updating robot.scale to 1.6 mutates the property in place, Object.keys(robot) lists all 5 top-level keys, and sceneAPI.syncObject(robot) renders an emerald spinning 3D sphere at scale 1.6.',
+          km: 'ការកែ robot.scale = 1.6 ធ្វើបច្ចុប្បន្នភាព Property ផ្ទាល់, Object.keys(robot) បង្ហាញ Key ទាំង ៥ ហើយ sceneAPI.syncObject(robot) បង្ហាញរូបស្វ៊ែរ 3D ពណ៌បៃតងទំហំ 1.6 ដែលវិលលឿន។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'object-config',
+      title: {
+        en: '3D Visual Demo: Object Properties Drive a Live 3D Mesh',
+        km: 'ការបង្ហាញ 3D៖ លក្ខណៈសម្បត្តិ Object បញ្ជារូបរាង 3D ផ្ទាល់'
+      },
+      caption: {
+        en: 'Powered by Three.js — edit shape, color, scale, speed, or material.wireframe in the code editor or Object Visualizer below to transform the 3D scene live.',
+        km: 'ដំណើរការដោយ Three.js — កែប្រែ shape, color, scale, speed ឬ material.wireframe ក្នុងប្រអប់កូដ ឬ Object Visualizer ខាងក្រោម ដើម្បីផ្លាស់ប្តូរឈុត 3D ផ្ទាល់។'
+      }
+    }
   }
 };
 
@@ -754,6 +1088,51 @@ export const VISUAL_STEPS = {
       vars: { cubes3D: '4 labeled cubes', visualizer2D: 'Synced' },
       en: 'Sends boosted to Three.js and the 2D Array Visualizer so both display [30, 45, 35, 55].',
       km: 'បញ្ជូន boosted ទៅកាន់ Three.js និង Array Visualizer 2D ដើម្បីបង្ហាញ [30, 45, 35, 55] ព្រមគ្នា។'
+    }
+  ],
+
+  'stage-07': [
+    {
+      line: '2–11',
+      code: 'const sceneConfig = { shape: "torus", color: "#38bdf8", scale: 1.2, ... };',
+      vars: { shape: '"torus"', color: '"#38bdf8"', scale: '1.2', speed: '1.0' },
+      en: 'Creates the sceneConfig object with 4 top-level settings, a nested material object, and a describe() method.',
+      km: 'បង្កើត Object ឈ្មោះ sceneConfig ដែលមានការកំណត់ ៤, Nested Object ឈ្មោះ material និង Method describe()។'
+    },
+    {
+      line: '13',
+      code: 'sceneConfig.scale = 1.4;',
+      vars: { scale: '1.2 → 1.4', mutated: 'true' },
+      en: 'Updates the scale property directly using dot notation from 1.2 to 1.4.',
+      km: 'កែប្រែ Property ឈ្មោះ scale ផ្ទាល់ពី 1.2 ទៅ 1.4 ដោយប្រើ Dot Notation។'
+    },
+    {
+      line: '14',
+      code: 'console.log("Summary:", sceneConfig.describe());',
+      vars: { this: 'sceneConfig', returnValue: '"torus (#38bdf8) x1.4"' },
+      en: 'Calls describe(). Inside the method, this refers to sceneConfig, so it reads the updated scale 1.4.',
+      km: 'ហៅ describe()។ ក្នុង Method នេះ this សំដៅលើ sceneConfig ដូច្នេះវាអាន scale ថ្មី 1.4។'
+    },
+    {
+      line: '15',
+      code: 'console.log("Keys:", Object.keys(sceneConfig));',
+      vars: { keysCount: '6' },
+      en: 'Object.keys() returns an array of all 6 top-level property names.',
+      km: 'Object.keys() ត្រឡប់ជា Array នៃឈ្មោះ Key ទាំង ៦ របស់ Object។'
+    },
+    {
+      line: '16',
+      code: 'console.log("Wireframe:", sceneConfig.material.wireframe);',
+      vars: { 'material.wireframe': 'false' },
+      en: 'Reads the nested boolean property inside sceneConfig.material.',
+      km: 'អានតម្លៃ Boolean នៅក្នុង Nested Object sceneConfig.material.wireframe។'
+    },
+    {
+      line: '19',
+      code: 'sceneAPI.syncObject(sceneConfig);',
+      vars: { mesh3D: 'Torus (#38bdf8, x1.4)', visualizer: 'Synced' },
+      en: 'Synchronizes sceneConfig into both the Three.js 3D mesh and the 2D Object Visualizer.',
+      km: 'ភ្ជាប់ sceneConfig ទៅកាន់ទាំងរូបរាង Three.js 3D និង Object Visualizer 2D។'
     }
   ]
 };

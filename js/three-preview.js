@@ -41,6 +41,7 @@ export class LessonThreeStage {
     this.targetRotX = 0.28;
     this.cameraDistance = 6.2;
     this.autoSpin = options.autoSpin !== undefined ? Boolean(options.autoSpin) : true;
+    this.spinSpeed = 0.006;
     this.axesVisible = true;
     this.mode = 'single-box';
     this.disposed = false;
@@ -233,6 +234,7 @@ export class LessonThreeStage {
     this.clearGroup();
     this.group.position.set(0, 0, 0);
     this.group.scale.set(1, 1, 1);
+    this.spinSpeed = 0.006;
 
     if (mode === 'single-box') {
       const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -339,6 +341,86 @@ export class LessonThreeStage {
     }
   }
 
+  createGeometryForShape(shape = 'box') {
+    const s = String(shape || 'box').toLowerCase();
+    if (s === 'sphere') return new THREE.SphereGeometry(0.75, 28, 28);
+    if (s === 'cone') return new THREE.ConeGeometry(0.75, 1.4, 24);
+    if (s === 'torus') return new THREE.TorusGeometry(0.65, 0.24, 16, 40);
+    if (s === 'cylinder') return new THREE.CylinderGeometry(0.6, 0.6, 1.35, 24);
+    return new THREE.BoxGeometry(1.15, 1.15, 1.15);
+  }
+
+  renderObjectScene(payload) {
+    if (!THREE || !this.group || !payload || typeof payload !== 'object') return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+
+    if (Array.isArray(payload)) {
+      const list = payload.slice(0, 8);
+      if (list.length === 0) return;
+      const spacing = list.length > 4 ? 1.45 : 1.75;
+      const startX = -((list.length - 1) * spacing) / 2;
+      this.spinSpeed = 0.006;
+
+      list.forEach((item, i) => {
+        const cfg = item && typeof item === 'object' ? item : {};
+        const geo = this.createGeometryForShape(cfg.shape || 'box');
+        const mat = new THREE.MeshStandardMaterial({
+          color: this.parseColor(cfg.color || '#6366f1'),
+          wireframe: Boolean(cfg.wireframe || cfg.material?.wireframe),
+          roughness: 0.32,
+          metalness: 0.22
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        const targetScale = Math.min(Math.max(Number(cfg.scale) || 0.85, 0.4), 1.4) * 0.72;
+        const x = startX + i * spacing;
+        mesh.position.set(x, 0, 0);
+        mesh.scale.set(0.05, 0.05, 0.05);
+        mesh.userData.targetScale = targetScale;
+        this.group.add(mesh);
+
+        const sprite = this.createLabelSprite(i, cfg.name || cfg.shape || 'obj', Boolean(cfg.active));
+        if (sprite) {
+          sprite.position.set(x, 1.15, 0);
+          this.group.add(sprite);
+        }
+      });
+      return;
+    }
+
+    const shape = payload.shape || 'torus';
+    const color = payload.color || '#38bdf8';
+    const scale = Math.min(Math.max(Number(payload.scale) || 1.1, 0.35), 2.2);
+    const speed = Number(payload.speed);
+    const wireframe = Boolean(payload.wireframe || payload.material?.wireframe);
+
+    if (Number.isFinite(speed)) {
+      this.spinSpeed = Math.min(Math.max(speed * 0.008, 0), 0.06);
+    } else {
+      this.spinSpeed = 0.006;
+    }
+
+    const geo = this.createGeometryForShape(shape);
+    const mat = new THREE.MeshStandardMaterial({
+      color: this.parseColor(color),
+      wireframe,
+      roughness: 0.32,
+      metalness: 0.22
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, 0, 0);
+    mesh.scale.set(0.05, 0.05, 0.05);
+    mesh.userData.targetScale = scale;
+    this.primaryMesh = mesh;
+    this.group.add(mesh);
+
+    const sprite = this.createLabelSprite(shape, `x${scale.toFixed(1)}`, wireframe);
+    if (sprite) {
+      sprite.position.set(0, 1.35 * Math.min(scale, 1.35), 0);
+      this.group.add(sprite);
+    }
+  }
+
   applyCommands(commands) {
     if (!THREE || !this.group || !Array.isArray(commands) || commands.length === 0) return;
 
@@ -380,6 +462,8 @@ export class LessonThreeStage {
         this.setObjectPosition(cmd.x, cmd.y, cmd.z, true);
       } else if (cmd.action === 'syncArray') {
         this.renderArrayCubes(cmd.items, { highlightIndices: cmd.highlightIndices || [] });
+      } else if (cmd.action === 'syncObject') {
+        this.renderObjectScene(cmd.payload);
       }
     }
   }
@@ -459,7 +543,7 @@ export class LessonThreeStage {
 
     if (this.group) {
       if (this.autoSpin) {
-        this.targetRotY += 0.006;
+        this.targetRotY += this.spinSpeed;
       }
       this.group.rotation.y += (this.targetRotY - this.group.rotation.y) * 0.12;
       this.group.rotation.x += (this.targetRotX - this.group.rotation.x) * 0.12;

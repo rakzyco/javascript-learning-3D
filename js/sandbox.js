@@ -91,6 +91,16 @@ function buildSandboxDocument(userCode, runId) {
           : [];
         sceneCommands.push({ action: 'syncArray', items: safeItems, highlightIndices: safeHl });
       }
+    },
+    syncObject(payload) {
+      if (payload && typeof payload === 'object' && sceneCommands.length < 200) {
+        try {
+          const clean = JSON.parse(JSON.stringify(payload));
+          sceneCommands.push({ action: 'syncObject', payload: clean });
+        } catch {
+          // Ignore unserializable circular objects
+        }
+      }
     }
   };
 

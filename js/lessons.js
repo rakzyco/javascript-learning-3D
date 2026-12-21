@@ -271,6 +271,10 @@ async function executeCurrentCode() {
     if (lastArrayCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastArrayCmd.items);
     }
+    const lastObjectCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncObject');
+    if (lastObjectCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastObjectCmd.payload);
+    }
   }
 }
 
@@ -323,6 +327,17 @@ async function mountDataVisualizer(lesson) {
         onStateChange: ({ items, highlightIndices }) => {
           if (threeStage && typeof threeStage.renderArrayCubes === 'function') {
             threeStage.renderArrayCubes(items, { highlightIndices });
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'object') {
+      const mod = await import('./visualizers/object-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountObjectVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: ({ payload }) => {
+          if (threeStage && typeof threeStage.renderObjectScene === 'function') {
+            threeStage.renderObjectScene(payload);
           }
         }
       });
