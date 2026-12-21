@@ -87,7 +87,7 @@ export const CURRICULUM_STAGES = [
     number: '05',
     category: 'fundamentals',
     moduleKey: 'stage-05-07',
-    available: false,
+    available: true,
     has3D: true,
     duration: { en: '18 min', km: '១៨ នាទី' },
     title: { en: 'Functions', km: 'អនុគមន៍ (Functions)' },

@@ -34,9 +34,16 @@ export const LESSON_MODULE_MANIFEST = {
   },
   'stage-05-07': {
     stages: ['stage-05', 'stage-06', 'stage-07'],
-    implemented: false,
+    implemented: true,
     plannedPath: './modules/lessons-stage-05-07.js',
-    load: null
+    load: async ({ forceRetry = false } = {}) => {
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const mod = await import(`./modules/lessons-stage-05-07.js${suffix}`);
+      return {
+        lessons: mod.LESSONS_STAGE_05_07 || mod.LESSONS || {},
+        visualSteps: mod.VISUAL_STEPS_STAGE_05_07 || mod.VISUAL_STEPS || {}
+      };
+    }
   },
   'stage-08-10': {
     stages: ['stage-08', 'stage-09', 'stage-10'],

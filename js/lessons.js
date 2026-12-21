@@ -823,9 +823,36 @@ function renderActiveLesson() {
       <section class="lesson-block exercise-summary-block" id="sec-exercise">
         <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secExercise'))}</h3>
         <p class="lesson-prose">${escapeHtml(lesson.exercise.prompt[lang] || lesson.exercise.prompt.en)}</p>
-        <button type="button" class="btn btn-secondary btn-sm" id="lesson-try-exercise-btn">
-          ${escapeHtml(t('lessonsUI.loadExerciseBtn'))}
-        </button>
+        <div class="exercise-summary-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="lesson-try-exercise-btn">
+            ${escapeHtml(t('lessonsUI.loadExerciseBtn'))}
+          </button>
+          ${
+            lesson.exercise.modelSolution
+              ? `<button type="button" class="btn btn-ghost btn-sm" id="lesson-toggle-solution-btn" aria-expanded="false" aria-controls="lesson-model-solution-panel">
+                  ${escapeHtml(t('lessonsUI.showSolutionBtn'))}
+                </button>`
+              : ''
+          }
+        </div>
+        ${
+          lesson.exercise.modelSolution
+            ? `<div class="model-solution-panel" id="lesson-model-solution-panel" hidden>
+                <div class="model-solution-header">
+                  <span class="mono-meta">${escapeHtml(t('lessonsUI.modelSolutionTitle'))}</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="lesson-load-solution-btn">
+                    ${escapeHtml(t('lessonsUI.loadSolutionBtn'))}
+                  </button>
+                </div>
+                <pre class="syntax-box"><code>${highlightJavaScript(lesson.exercise.modelSolution.code)}</code></pre>
+                ${
+                  lesson.exercise.modelSolution.explanation
+                    ? `<p class="lesson-prose">${escapeHtml(lesson.exercise.modelSolution.explanation[lang] || lesson.exercise.modelSolution.explanation.en)}</p>`
+                    : ''
+                }
+              </div>`
+            : ''
+        }
       </section>
 
       <!-- Personal Learning Notes (Persisted in localStorage) -->
@@ -1049,6 +1076,36 @@ function renderActiveLesson() {
       editorMode = 'exercise';
       renderActiveLesson();
       document.getElementById('lesson-code-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  // Optional Model Solution toggle (Phase 3B+, backwards-compatible with Stage 01-04)
+  const toggleSolutionBtn = document.getElementById('lesson-toggle-solution-btn');
+  const solutionPanel = document.getElementById('lesson-model-solution-panel');
+  if (toggleSolutionBtn && solutionPanel) {
+    toggleSolutionBtn.addEventListener('click', () => {
+      const willShow = solutionPanel.hidden;
+      solutionPanel.hidden = !willShow;
+      toggleSolutionBtn.setAttribute('aria-expanded', String(willShow));
+      toggleSolutionBtn.textContent = willShow
+        ? t('lessonsUI.hideSolutionBtn')
+        : t('lessonsUI.showSolutionBtn');
+    });
+  }
+
+  const loadSolutionBtn = document.getElementById('lesson-load-solution-btn');
+  if (loadSolutionBtn && lesson.exercise.modelSolution?.code) {
+    loadSolutionBtn.addEventListener('click', () => {
+      const solutionCode = lesson.exercise.modelSolution.code;
+      editorMode = 'exercise';
+      renderActiveLesson();
+      const updatedTextarea = document.getElementById('lesson-code-input');
+      if (updatedTextarea) {
+        updatedTextarea.value = solutionCode;
+        updateCodeHighlight(solutionCode);
+        updatedTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      executeCurrentCode();
     });
   }
 

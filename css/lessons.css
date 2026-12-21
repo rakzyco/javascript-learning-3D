@@ -982,6 +982,37 @@
   border: 1px solid var(--border-color);
 }
 
+.exercise-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.model-solution-panel {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.model-solution-panel[hidden] {
+  display: none;
+}
+
+.model-solution-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Personal Learning Notes Card */
 .lesson-notes-block {
   padding: 18px 20px;

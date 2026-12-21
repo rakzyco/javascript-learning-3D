@@ -234,6 +234,10 @@ export const TRANSLATIONS = {
     'lessonsUI.avoidLabel': 'Avoid',
     'lessonsUI.correctLabel': 'Better',
     'lessonsUI.loadExerciseBtn': 'Load Exercise in Editor',
+    'lessonsUI.showSolutionBtn': 'Show Model Solution',
+    'lessonsUI.hideSolutionBtn': 'Hide Model Solution',
+    'lessonsUI.modelSolutionTitle': 'Model Solution',
+    'lessonsUI.loadSolutionBtn': 'Load Solution in Editor',
 
     /* Editor Layout & 3D Controls */
     'lessonsUI.layoutModeAria': 'Workspace layout mode',
@@ -564,6 +568,10 @@ export const TRANSLATIONS = {
     'lessonsUI.avoidLabel': 'គួរជៀសវាង',
     'lessonsUI.correctLabel': 'ត្រឹមត្រូវជាង',
     'lessonsUI.loadExerciseBtn': 'បញ្ចូលលំហាត់ទៅក្នុងកម្មវិធីកូដ',
+    'lessonsUI.showSolutionBtn': 'បង្ហាញដំណោះស្រាយគំរូ',
+    'lessonsUI.hideSolutionBtn': 'លាក់ដំណោះស្រាយគំរូ',
+    'lessonsUI.modelSolutionTitle': 'ដំណោះស្រាយគំរូ (Model Solution)',
+    'lessonsUI.loadSolutionBtn': 'បញ្ចូលដំណោះស្រាយទៅក្នុងកម្មវិធីកូដ',
 
     /* Editor Layout & 3D Controls (Khmer) */
     'lessonsUI.layoutModeAria': 'ទម្រង់ផ្ទៃការងារកូដ និង 3D',
