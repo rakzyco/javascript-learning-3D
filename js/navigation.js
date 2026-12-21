@@ -44,6 +44,11 @@ const SECTION_META = {
 
 let activeSection = 'dashboard';
 let onNavigateCallback = null;
+let lastAppliedRouteKey = 'dashboard';
+
+function buildRouteKey(section, lessonId = null) {
+  return section === 'lessons' && lessonId ? `lessons/${lessonId}` : section;
+}
 
 export function getActiveSection() {
   return activeSection;
@@ -67,17 +72,38 @@ export function parseLocationHash(rawHash = typeof window !== 'undefined' ? wind
   return { section, lessonId };
 }
 
-export function syncLocationHash(section, lessonId = null) {
+export function syncLocationHash(section, lessonId = null, { replace = false } = {}) {
   if (typeof window === 'undefined' || !SECTION_META[section]) return;
   const targetHash = section === 'lessons' && lessonId
     ? `#lessons/${encodeURIComponent(lessonId)}`
     : `#${section}`;
+  const routeKey = buildRouteKey(section, lessonId);
 
-  if (window.location.hash === targetHash) return;
+  if (window.location.hash === targetHash) {
+    lastAppliedRouteKey = routeKey;
+    return;
+  }
+
+  // Normalize bare #lessons (or #lessons/) -> #lessons/stage-XX in place to avoid an intermediate entry
+  const currentParsed = parseLocationHash();
+  const isBareLessonsHash = currentParsed.section === 'lessons' && !currentParsed.lessonId;
+  const shouldReplace = replace || (section === 'lessons' && Boolean(lessonId) && isBareLessonsHash);
+
   try {
-    window.history.replaceState(null, '', targetHash);
+    if (shouldReplace) {
+      window.history.replaceState({ section, lessonId }, '', targetHash);
+    } else {
+      window.history.pushState({ section, lessonId }, '', targetHash);
+    }
+    lastAppliedRouteKey = routeKey;
   } catch {
-    window.location.hash = targetHash;
+    const previousRouteKey = lastAppliedRouteKey;
+    lastAppliedRouteKey = routeKey;
+    try {
+      window.location.hash = targetHash;
+    } catch {
+      lastAppliedRouteKey = previousRouteKey;
+    }
   }
 }
 
@@ -96,8 +122,14 @@ export function updateTopbarMeta(section = activeSection) {
   }
 }
 
-export function navigateTo(section, { updateHash = true, lessonId = null, scrollTop = true } = {}) {
+export function navigateTo(section, { updateHash = true, replaceHash = false, lessonId = null, scrollTop = true } = {}) {
   if (!SECTION_META[section]) return;
+  const currentParsed = parseLocationHash();
+  const effectiveLessonId =
+    section === 'lessons' && !lessonId && currentParsed.section === 'lessons' && currentParsed.lessonId
+      ? currentParsed.lessonId
+      : lessonId;
+
   activeSection = section;
 
   // Toggle view visibility
@@ -122,11 +154,13 @@ export function navigateTo(section, { updateHash = true, lessonId = null, scroll
   closeMobileNav();
 
   if (updateHash) {
-    syncLocationHash(section, lessonId);
+    syncLocationHash(section, effectiveLessonId, { replace: replaceHash });
+  } else {
+    lastAppliedRouteKey = buildRouteKey(section, effectiveLessonId);
   }
 
   if (typeof onNavigateCallback === 'function') {
-    onNavigateCallback(section, { lessonId });
+    onNavigateCallback(section, { lessonId: effectiveLessonId });
   }
 
   if (scrollTop && typeof window !== 'undefined') {
@@ -251,17 +285,24 @@ export function initNavigation(onNavigate) {
     }
   });
 
-  // Support direct hash navigation & browser back/forward
-  window.addEventListener('hashchange', () => {
+  // Support browser Back/Forward (popstate) and manual hash edits (hashchange) without duplicate handling
+  const handleBrowserHistoryRoute = () => {
     const parsed = parseLocationHash();
-    if (parsed.section) {
-      navigateTo(parsed.section, {
-        updateHash: false,
-        lessonId: parsed.lessonId,
-        scrollTop: false
-      });
-    }
-  });
+    if (!parsed.section && window.location.hash) return;
+    const targetSection = parsed.section || 'dashboard';
+    const targetLessonId = targetSection === 'lessons' ? parsed.lessonId : null;
+    const routeKey = buildRouteKey(targetSection, targetLessonId);
+
+    if (routeKey === lastAppliedRouteKey) return;
+    navigateTo(targetSection, {
+      updateHash: false,
+      lessonId: targetLessonId,
+      scrollTop: false
+    });
+  };
+
+  window.addEventListener('popstate', handleBrowserHistoryRoute);
+  window.addEventListener('hashchange', handleBrowserHistoryRoute);
 
   // Restore direct route on initial load / page refresh (e.g., #lessons/stage-03)
   const initialRoute = parseLocationHash();
@@ -272,6 +313,8 @@ export function initNavigation(onNavigate) {
       scrollTop: false
     });
   } else {
+    activeSection = 'dashboard';
+    syncLocationHash('dashboard', null, { replace: true });
     updateTopbarMeta('dashboard');
   }
 }

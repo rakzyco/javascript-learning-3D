@@ -1120,7 +1120,7 @@ function renderActiveLesson() {
 
 export async function selectLesson(
   lessonId,
-  { forceRetry = false, syncHash = true, scrollTop = true } = {}
+  { forceRetry = false, syncHash = true, replaceHash = false, scrollTop = true } = {}
 ) {
   if (!isLessonAvailable(lessonId)) return null;
 
@@ -1133,7 +1133,7 @@ export async function selectLesson(
 
   setActiveLessonId(lessonId);
   if (syncHash && getActiveSection() === 'lessons') {
-    syncLocationHash('lessons', lessonId);
+    syncLocationHash('lessons', lessonId, { replace: replaceHash });
   }
   renderCurriculumList();
 
@@ -1173,11 +1173,13 @@ export async function selectLesson(
 }
 
 export function ensureActiveLessonLoaded(preferredLessonId = null) {
+  const hasInvalidPreferred = Boolean(preferredLessonId && !isLessonAvailable(preferredLessonId));
   const targetId = preferredLessonId && isLessonAvailable(preferredLessonId)
     ? preferredLessonId
     : activeLessonId;
   return selectLesson(targetId, {
     syncHash: true,
+    replaceHash: hasInvalidPreferred,
     scrollTop: false
   });
 }
