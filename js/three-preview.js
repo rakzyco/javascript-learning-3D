@@ -2,6 +2,7 @@
  * Real Three.js Interactive 3D Visual Controller for Stage 2 Lessons.
  * Dynamically imports Three.js ES module so the rest of the app has zero hard dependency
  * and degrades gracefully if offline.
+ * Includes XYZ AxesHelper, interactive object positioning, zoom, and touch-friendly orbit drag.
  */
 
 const THREE_CDN_URL = 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
@@ -21,21 +22,25 @@ async function loadThree() {
 }
 
 export class LessonThreeStage {
-  constructor(container) {
+  constructor(container, options = {}) {
     this.container = container;
+    this.onPositionChange = typeof options.onPositionChange === 'function' ? options.onPositionChange : null;
     this.scene = null;
     this.camera = null;
     this.renderer = null;
     this.group = null;
     this.primaryMesh = null;
     this.gridHelper = null;
+    this.axesHelper = null;
     this.rafId = null;
     this.resizeObserver = null;
     this.isDragging = false;
     this.prevPointer = { x: 0, y: 0 };
-    this.targetRotY = 0.5;
-    this.targetRotX = 0.25;
+    this.targetRotY = 0.55;
+    this.targetRotX = 0.28;
+    this.cameraDistance = 6.2;
     this.autoSpin = true;
+    this.axesVisible = true;
     this.mode = 'single-box';
     this.disposed = false;
   }
@@ -48,32 +53,37 @@ export class LessonThreeStage {
     this.container.innerHTML = '';
 
     const width = Math.max(this.container.clientWidth, 280);
-    const height = Math.max(this.container.clientHeight, 240);
+    const height = Math.max(this.container.clientHeight, 300);
 
     this.scene = new three.Scene();
     this.syncThemeBackground();
 
     this.camera = new three.PerspectiveCamera(45, width / height, 0.1, 100);
-    this.camera.position.set(0, 2.2, 6.2);
-    this.camera.lookAt(0, 0, 0);
+    this.updateCameraPosition();
 
     this.renderer = new three.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height);
+    this.renderer.domElement.style.touchAction = 'none';
     this.container.appendChild(this.renderer.domElement);
 
     // Lighting
-    const ambient = new three.AmbientLight(0xffffff, 0.7);
+    const ambient = new three.AmbientLight(0xffffff, 0.72);
     const dirLight = new three.DirectionalLight(0xffffff, 1.15);
     dirLight.position.set(5, 8, 6);
     const rimLight = new three.DirectionalLight(0x38bdf8, 0.45);
     rimLight.position.set(-4, 3, -5);
     this.scene.add(ambient, dirLight, rimLight);
 
-    // Subtle reference grid
+    // Reference grid
     this.gridHelper = new three.GridHelper(10, 10, 0x4f46e5, 0x334155);
     this.gridHelper.position.y = -1.25;
     this.scene.add(this.gridHelper);
+
+    // XYZ Axes Visualizer (X = Red, Y = Green, Z = Blue)
+    this.axesHelper = new three.AxesHelper(3.4);
+    this.axesHelper.visible = this.axesVisible;
+    this.scene.add(this.axesHelper);
 
     // Group holding lesson meshes
     this.group = new three.Group();
@@ -81,8 +91,15 @@ export class LessonThreeStage {
 
     this.resetScene(mode);
     this.bindPointerDrag();
+    this.bindWheelZoom();
     this.bindResize();
     this.animate();
+  }
+
+  updateCameraPosition() {
+    if (!this.camera) return;
+    this.camera.position.set(0, this.cameraDistance * 0.36, this.cameraDistance);
+    this.camera.lookAt(0, 0, 0);
   }
 
   syncThemeBackground() {
@@ -92,10 +109,61 @@ export class LessonThreeStage {
     this.scene.background = new THREE.Color(bgHex);
   }
 
+  setAxesVisible(visible) {
+    this.axesVisible = Boolean(visible);
+    if (this.axesHelper) {
+      this.axesHelper.visible = this.axesVisible;
+    }
+  }
+
+  toggleAutoSpin() {
+    this.autoSpin = !this.autoSpin;
+    return this.autoSpin;
+  }
+
+  resetView() {
+    this.targetRotY = 0.55;
+    this.targetRotX = 0.28;
+    this.cameraDistance = 6.2;
+    this.updateCameraPosition();
+  }
+
+  setObjectPosition(x, y, z, notify = false) {
+    const cx = Math.min(Math.max(Number(x) || 0, -3), 3);
+    const cy = Math.min(Math.max(Number(y) || 0, -2), 3);
+    const cz = Math.min(Math.max(Number(z) || 0, -3), 3);
+
+    if (this.mode === 'single-box') {
+      this.ensurePrimaryMesh();
+      if (this.primaryMesh) {
+        this.primaryMesh.position.set(cx, cy, cz);
+      }
+    } else if (this.group) {
+      this.group.position.set(cx, cy, cz);
+    }
+
+    if (notify && this.onPositionChange) {
+      this.onPositionChange({ x: cx, y: cy, z: cz });
+    }
+  }
+
+  getObjectPosition() {
+    if (this.mode === 'single-box' && this.primaryMesh) {
+      const p = this.primaryMesh.position;
+      return { x: p.x, y: p.y, z: p.z };
+    }
+    if (this.group) {
+      const p = this.group.position;
+      return { x: p.x, y: p.y, z: p.z };
+    }
+    return { x: 0, y: 0, z: 0 };
+  }
+
   resetScene(mode = this.mode) {
     if (!this.group || !THREE) return;
     this.mode = mode;
     this.clearGroup();
+    this.group.position.set(0, 0, 0);
 
     if (mode === 'single-box') {
       const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -108,6 +176,10 @@ export class LessonThreeStage {
       this.group.add(this.primaryMesh);
     } else {
       this.primaryMesh = null;
+    }
+
+    if (this.onPositionChange) {
+      this.onPositionChange({ x: 0, y: 0, z: 0 });
     }
   }
 
@@ -128,6 +200,7 @@ export class LessonThreeStage {
     for (const cmd of commands) {
       if (cmd.action === 'clearBoxes') {
         this.clearGroup();
+        this.group.position.set(0, 0, 0);
       } else if (cmd.action === 'addBox') {
         const clampedSize = Math.min(Math.max(cmd.size || 0.85, 0.2), 2.5);
         const geo = new THREE.BoxGeometry(clampedSize, clampedSize, clampedSize);
@@ -154,12 +227,7 @@ export class LessonThreeStage {
         this.ensurePrimaryMesh();
         this.primaryMesh.material.wireframe = Boolean(cmd.enabled);
       } else if (cmd.action === 'setPosition') {
-        this.ensurePrimaryMesh();
-        this.primaryMesh.position.set(
-          Math.min(Math.max(cmd.x, -4), 4),
-          Math.min(Math.max(cmd.y, -2), 3),
-          Math.min(Math.max(cmd.z, -4), 4)
-        );
+        this.setObjectPosition(cmd.x, cmd.y, cmd.z, true);
       }
     }
   }
@@ -205,12 +273,27 @@ export class LessonThreeStage {
     canvas.addEventListener('pointercancel', endDrag);
   }
 
+  bindWheelZoom() {
+    const canvas = this.renderer?.domElement;
+    if (!canvas) return;
+
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.cameraDistance = Math.min(Math.max(this.cameraDistance + e.deltaY * 0.004, 3.2), 11);
+        this.updateCameraPosition();
+      },
+      { passive: false }
+    );
+  }
+
   bindResize() {
     if (typeof ResizeObserver === 'undefined' || !this.container) return;
     this.resizeObserver = new ResizeObserver(() => {
       if (!this.renderer || !this.camera || !this.container) return;
       const w = Math.max(this.container.clientWidth, 260);
-      const h = Math.max(this.container.clientHeight, 240);
+      const h = Math.max(this.container.clientHeight, 260);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
@@ -250,5 +333,6 @@ export class LessonThreeStage {
     this.camera = null;
     this.renderer = null;
     this.group = null;
+    this.axesHelper = null;
   }
 }

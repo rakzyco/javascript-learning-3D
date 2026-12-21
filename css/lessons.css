@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JS3D Studio — Stage 2 Interactive Learning System Styles
+   JS3D Studio — Stage 2 Interactive Learning System Styles (Quality Upgrade)
    Reuses core :root CSS variables for seamless Dark / Light theme consistency.
    ========================================================================== */
 
@@ -26,7 +26,7 @@
 
 .lesson-search-input {
   width: 100%;
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background-color: var(--bg-elevated);
@@ -52,12 +52,47 @@
   gap: 6px;
 }
 
+/* Mobile / Tablet Curriculum Drawer Controls */
+.curriculum-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.curriculum-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.curriculum-drawer-close-btn {
+  display: none;
+}
+
+.curriculum-drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.62);
+  z-index: 64;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.curriculum-drawer-backdrop.open {
+  display: block;
+  opacity: 1;
+}
+
 /* Split Workspace: 20-Stage Curriculum List + Active Lesson Detail */
 .lessons-workspace {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
-  gap: 20px;
+  gap: 22px;
   align-items: start;
+  margin-top: 18px;
 }
 
 .curriculum-sidebar {
@@ -67,7 +102,7 @@
   gap: 12px;
   position: sticky;
   top: calc(var(--topbar-height) + 16px);
-  max-height: calc(100vh - var(--topbar-height) - 40px);
+  max-height: calc(100vh - var(--topbar-height) - 36px);
   overflow-y: auto;
 }
 
@@ -82,7 +117,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background-color: var(--bg-elevated);
@@ -117,7 +152,7 @@
 .curriculum-copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
   flex: 1;
 }
@@ -126,13 +161,14 @@
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .curriculum-meta {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .stage-status-tag {
@@ -163,25 +199,31 @@
   color: var(--text-muted);
 }
 
+.stage-bookmark-star {
+  color: #f59e0b;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
 .curriculum-empty {
-  padding: 16px;
+  padding: 18px 12px;
   text-align: center;
   font-size: 0.86rem;
   color: var(--text-muted);
 }
 
-/* Active Lesson Article */
+/* Active Lesson Article & Improved Spacing */
 .lesson-article {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 30px;
 }
 
 .lesson-article-header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 18px;
+  gap: 14px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -193,37 +235,74 @@
 }
 
 .lesson-main-title {
-  font-size: 1.4rem;
+  font-size: 1.44rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.32;
 }
 
 .lesson-header-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.bookmark-btn.is-bookmarked {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+/* Quick Section Jump Bar */
+.lesson-jump-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.jump-pill {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.jump-pill:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background-color: var(--accent-soft);
 }
 
 .lesson-block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  scroll-margin-top: calc(var(--topbar-height) + 18px);
 }
 
 .lesson-block-title {
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.4;
 }
 
 .lesson-prose {
-  font-size: 0.92rem;
+  font-size: 0.93rem;
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.72;
 }
 
 .khmer-callout {
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius-md);
   background-color: var(--bg-elevated);
   border-left: 3px solid var(--accent);
@@ -231,17 +310,37 @@
 
 .khmer-text {
   font-family: var(--font-khmer);
-  line-height: 1.75;
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+/* Khmer-Specific Typography Polish across Lessons */
+[data-lang="km"] .lesson-main-title,
+[data-lang="km"] .lesson-block-title,
+[data-lang="km"] .curriculum-title {
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+[data-lang="km"] .lesson-prose,
+[data-lang="km"] .lesson-bullet-list,
+[data-lang="km"] .lesson-numbered-list,
+[data-lang="km"] .term-desc,
+[data-lang="km"] .stepper-explanation,
+[data-lang="km"] .visual3d-desc {
+  line-height: 1.9;
+  letter-spacing: 0;
 }
 
 .lesson-bullet-list,
 .lesson-numbered-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-left: 20px;
+  gap: 10px;
+  padding-left: 22px;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
 }
 
 .lesson-bullet-list {
@@ -260,19 +359,20 @@
 }
 
 .term-card {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: var(--radius-md);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 7px;
 }
 
 .term-desc {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-secondary);
+  line-height: 1.65;
 }
 
 /* Syntax & Expected Output Boxes */
@@ -284,7 +384,7 @@
   border: 1px solid var(--border-color);
   font-family: var(--font-mono);
   font-size: 0.84rem;
-  line-height: 1.65;
+  line-height: 1.68;
   overflow-x: auto;
 }
 
@@ -292,7 +392,14 @@
   color: var(--success);
 }
 
-/* Interactive Code Workbench */
+/* Interactive Code Workbench + Layout Controls */
+.workbench-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .exercise-prompt-box {
   padding: 14px 16px;
   border-radius: var(--radius-md);
@@ -301,7 +408,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: 0.89rem;
+  line-height: 1.65;
 }
 
 .exercise-hint {
@@ -310,13 +418,59 @@
 }
 
 .interactive-workbench {
+  --split-left: 50%;
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  align-items: start;
 }
 
-.interactive-workbench.with-3d {
-  grid-template-columns: 1.15fr 0.85fr;
+.interactive-workbench.with-3d.layout-split {
+  grid-template-columns: minmax(260px, var(--split-left)) 10px minmax(280px, 1fr);
+  gap: 12px;
+}
+
+.interactive-workbench.with-3d.layout-editor,
+.interactive-workbench.with-3d.layout-preview {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.interactive-workbench.with-3d.layout-preview .visual3d-column {
+  order: -1;
+}
+
+/* Draggable Split Resizer */
+.workbench-resizer {
+  display: none;
+  width: 10px;
+  min-height: 360px;
+  align-self: stretch;
+  cursor: col-resize;
+  border-radius: var(--radius-pill);
+  position: relative;
+  touch-action: none;
+}
+
+.interactive-workbench.with-3d.layout-split .workbench-resizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workbench-resizer::after {
+  content: '';
+  width: 3px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+  transition: background-color var(--transition-fast), height var(--transition-fast);
+}
+
+.workbench-resizer:hover::after,
+.workbench-resizer.dragging::after {
+  background-color: var(--accent);
+  height: 68px;
 }
 
 .editor-column,
@@ -338,15 +492,49 @@
 .editor-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-/* Syntax-Highlighted Overlay Code Editor */
-.code-editor-wrap {
-  position: relative;
-  height: 230px;
+/* Improved Syntax-Highlighted Code Editor with Line-Number Gutter */
+.code-editor-shell {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  height: 290px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background-color: var(--bg-app);
+  overflow: hidden;
+  transition: height var(--transition-base), border-color var(--transition-fast);
+}
+
+.code-editor-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.interactive-workbench.layout-editor .code-editor-shell {
+  height: 440px;
+}
+
+.code-editor-gutter {
+  margin: 0;
+  padding: 14px 8px 14px 6px;
+  background-color: var(--bg-elevated);
+  border-right: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+}
+
+.code-editor-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -359,12 +547,13 @@
   width: 100%;
   height: 100%;
   font-family: var(--font-mono);
-  font-size: 0.84rem;
-  line-height: 1.6;
+  font-size: 0.85rem;
+  line-height: 1.65;
   tab-size: 2;
   white-space: pre;
   overflow: auto;
   border: 0;
+  scrollbar-width: thin;
 }
 
 .code-editor-highlight {
@@ -378,6 +567,7 @@
   caret-color: var(--accent-cyan);
   resize: none;
   outline: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tok-string {
@@ -434,14 +624,15 @@
 
 .console-body {
   padding: 12px 14px;
-  min-height: 76px;
-  max-height: 160px;
+  min-height: 82px;
+  max-height: 175px;
   overflow-y: auto;
   font-family: var(--font-mono);
   font-size: 0.82rem;
+  line-height: 1.55;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .console-line.log {
@@ -460,10 +651,10 @@
   color: var(--text-muted);
 }
 
-/* Three.js 3D Visual Panel */
+/* Larger Three.js 3D Visual Panel */
 .three-canvas-host {
   width: 100%;
-  height: 318px;
+  height: 380px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background-color: var(--bg-app);
@@ -472,6 +663,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
+  transition: height var(--transition-base);
+}
+
+.interactive-workbench.layout-preview .three-canvas-host {
+  height: 490px;
 }
 
 .three-canvas-host:active {
@@ -482,6 +679,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 .three-loading {
@@ -496,32 +694,238 @@
 }
 
 .visual3d-caption {
-  padding: 10px 12px;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
 }
 
 .visual3d-title {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 600;
 }
 
 .visual3d-desc {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.55;
+}
+
+/* XYZ Coordinate Visualizer Panel */
+.xyz-visualizer {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xyz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xyz-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.xyz-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xyz-axes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.xyz-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.xyz-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.xyz-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.axis-tag-x { color: #ef4444; }
+.axis-tag-y { color: #22c55e; }
+.axis-tag-z { color: #3b82f6; }
+
+.xyz-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.xyz-code-preview {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  overflow-x: auto;
+}
+
+/* Visual Code Execution Stepper */
+.visual-stepper-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stepper-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stepper-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stepper-dot {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-app);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.stepper-dot.active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.stepper-active-code {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border-left: 3px solid var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  overflow-x: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stepper-line-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-soft);
+  color: var(--accent-hover);
+  flex-shrink: 0;
+}
+
+.stepper-explanation {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+.stepper-vars-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.stepper-vars-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.stepper-vars-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.var-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.var-chip-name {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.var-chip-val {
+  color: var(--text-primary);
 }
 
 /* Common Mistakes */
 .mistakes-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .mistake-card {
-  padding: 14px;
+  padding: 16px;
   border-radius: var(--radius-md);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
@@ -572,10 +976,59 @@
 
 .exercise-summary-block {
   align-items: flex-start;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius-md);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
+}
+
+/* Personal Learning Notes Card */
+.lesson-notes-block {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.notes-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.notes-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.notes-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notes-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .lesson-footer-nav {
@@ -583,7 +1036,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 16px;
+  padding-top: 18px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -594,23 +1047,77 @@
 
 /* Responsive Breakpoints for Stage 2 Lessons */
 @media (max-width: 1120px) {
+  .curriculum-mobile-bar {
+    display: flex;
+  }
+
+  .curriculum-drawer-close-btn {
+    display: inline-flex;
+  }
+
   .lessons-workspace {
     grid-template-columns: 1fr;
+    margin-top: 12px;
   }
 
   .curriculum-sidebar {
-    position: static;
-    max-height: 300px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    max-height: 100vh;
+    z-index: 70;
+    border-radius: 0;
+    transform: translateX(-105%);
+    transition: transform var(--transition-base);
+    box-shadow: var(--shadow-lg);
   }
 
-  .interactive-workbench.with-3d {
+  .curriculum-sidebar.drawer-open {
+    transform: translateX(0);
+  }
+
+  .interactive-workbench.with-3d.layout-split {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .interactive-workbench.with-3d.layout-split .workbench-resizer {
+    display: none;
   }
 }
 
 @media (max-width: 700px) {
   .terms-grid,
-  .mistake-compare {
+  .mistake-compare,
+  .xyz-sliders {
     grid-template-columns: 1fr;
+  }
+
+  .code-editor-shell {
+    height: 250px;
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .three-canvas-host {
+    height: 310px;
+  }
+
+  .lesson-article {
+    gap: 24px;
+  }
+
+  .lesson-main-title {
+    font-size: 1.24rem;
+  }
+
+  .lesson-footer-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lesson-footer-nav .btn {
+    justify-content: center;
   }
 }

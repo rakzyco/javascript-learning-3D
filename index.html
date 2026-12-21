@@ -635,6 +635,7 @@
                 <button type="button" class="filter-pill" data-lesson-filter="dom" aria-pressed="false" data-i18n="lessonsUI.catDom">DOM &amp; Browser</button>
                 <button type="button" class="filter-pill" data-lesson-filter="motion" aria-pressed="false" data-i18n="lessonsUI.catMotion">Math &amp; Animation</button>
                 <button type="button" class="filter-pill" data-lesson-filter="threejs" aria-pressed="false" data-i18n="lessonsUI.catThreejs">Three.js 3D</button>
+                <button type="button" class="filter-pill" data-lesson-filter="bookmarked" aria-pressed="false" data-i18n="lessonsUI.bookmarkedFilter">Bookmarked</button>
               </div>
 
               <div class="lessons-progress-bar-wrap" style="min-width: 210px;">
@@ -649,12 +650,36 @@
             </div>
           </div>
 
-          <!-- Split Learning Workspace: 20-Stage Sidebar + Active Lesson Reader & Workbench -->
-          <div class="lessons-workspace">
-            <aside class="card curriculum-sidebar" aria-label="Learning stages">
+          <!-- Mobile / Tablet Curriculum Drawer Toggle -->
+          <div class="curriculum-mobile-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="curriculum-drawer-open-btn" aria-controls="curriculum-sidebar" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span data-i18n="lessonsUI.openCurriculumBtn">Curriculum (01–20)</span>
+            </button>
+            <span class="mono-meta" id="curriculum-mobile-current">Stage 01</span>
+          </div>
+
+          <!-- Mobile / Tablet Curriculum Backdrop -->
+          <div class="curriculum-drawer-backdrop" id="curriculum-drawer-backdrop" aria-hidden="true"></div>
+
+          <!-- Split Learning Workspace: 20-Stage Sidebar (Drawer on Mobile/Tablet) + Active Lesson Reader & Workbench -->
+          <div class="lessons-workspace" id="lessons-workspace">
+            <aside class="card curriculum-sidebar" id="curriculum-sidebar" aria-label="Learning stages">
               <div class="card-header-row">
                 <h3 class="card-title" data-i18n="lessonsUI.curriculumTitle">20-Stage Curriculum</h3>
-                <span class="mono-meta">01–20</span>
+                <div class="curriculum-header-right">
+                  <span class="mono-meta">01–20</span>
+                  <button type="button" class="icon-btn curriculum-drawer-close-btn" id="curriculum-drawer-close-btn" aria-label="Close curriculum" data-i18n-aria="lessonsUI.closeCurriculumBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
               <ul class="curriculum-list" id="curriculum-stage-list" role="list"></ul>
             </aside>

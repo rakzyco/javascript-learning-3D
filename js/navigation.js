@@ -190,6 +190,13 @@ export function initNavigation() {
   }
   if (backdrop) backdrop.addEventListener('click', closeMobileNav);
 
+  // Auto-close mobile drawer when resizing up to desktop width
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) {
+      closeMobileNav();
+    }
+  });
+
   // Close mobile nav on Escape (only if preview modal is not open)
   document.addEventListener('keydown', (e) => {
     const modal = document.getElementById('preview-modal');

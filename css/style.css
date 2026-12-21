@@ -85,13 +85,31 @@
   --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
 }
 
-/* Khmer Typography Adjustments */
+/* Khmer Typography & Line-Spacing Polish */
 [data-lang="km"] {
   --font-sans: var(--font-khmer);
 }
 
 [data-lang="km"] body {
-  line-height: 1.65;
+  line-height: 1.78;
+  letter-spacing: 0;
+}
+
+[data-lang="km"] h1,
+[data-lang="km"] h2,
+[data-lang="km"] h3,
+[data-lang="km"] .page-title,
+[data-lang="km"] .section-title,
+[data-lang="km"] .card-title,
+[data-lang="km"] .card-title-lg {
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+[data-lang="km"] .card-desc,
+[data-lang="km"] .section-subtitle,
+[data-lang="km"] .setting-desc {
+  line-height: 1.82;
 }
 
 /* Reset & Base */

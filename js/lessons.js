@@ -1,19 +1,31 @@
 /**
- * Stage 2 Interactive JavaScript Learning System
- * Manages 20-stage curriculum navigation, search, category filters,
- * bilingual 11-section lesson rendering, syntax-highlighted code editor,
- * isolated sandbox execution, Three.js 3D visual demos, and completion tracking.
+ * Stage 2 Interactive JavaScript Learning System (Quality Upgrade)
+ * Manages 20-stage curriculum navigation (with mobile drawer), search, category & bookmark filters,
+ * bilingual 11-section lesson rendering, Visual Code Execution Stepper, XYZ Coordinate Visualizer,
+ * Editor Layout Controls (Split / Larger Editor / Larger 3D + draggable resizer),
+ * syntax-highlighted code editor with line numbers, isolated sandbox execution,
+ * Three.js 3D visual demos, personal notes, bookmarks, and completion tracking.
  */
 
 import { CURRICULUM_STAGES } from './data/curriculum.js';
 import { LESSONS_STAGE_01_04 } from './data/lessons-stage-01-04.js';
+import { VISUAL_STEPS_STAGE_01_04 } from './data/visual-steps.js';
 import { getCurrentLanguage, t } from './language.js';
 import { highlightJavaScript } from './highlighter.js';
 import { runCodeInSandbox } from './sandbox.js';
 import { LessonThreeStage } from './three-preview.js';
+import {
+  getBookmarkedLessons,
+  isLessonBookmarked,
+  toggleLessonBookmark,
+  getLessonNote,
+  saveLessonNote,
+  clearLessonNote
+} from './notes-bookmarks.js';
 
 const COMPLETED_STORAGE_KEY = 'js3d_completed_lessons';
 const ACTIVE_LESSON_STORAGE_KEY = 'js3d_active_lesson';
+const LAYOUT_STORAGE_KEY = 'js3d_workbench_layout';
 
 const AVAILABLE_STAGE_IDS = CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
 
@@ -21,9 +33,14 @@ let activeLessonId = 'stage-01';
 let activeCategory = 'all';
 let searchQuery = '';
 let editorMode = 'example'; // 'example' | 'exercise'
+let workbenchLayout = 'split'; // 'split' | 'editor' | 'preview'
+let splitRatio = 50; // percentage for left column in split mode
+let activeStepIndex = 0;
+let stepPlayTimer = null;
 let completedLessons = new Set();
 let threeStage = null;
 let onProgressChangedCallback = null;
+let noteSaveTimer = null;
 
 function readStorage(key) {
   try {
@@ -77,6 +94,40 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+/* ---------- Mobile Curriculum Drawer ---------- */
+function openCurriculumDrawer() {
+  const sidebar = document.getElementById('curriculum-sidebar');
+  const backdrop = document.getElementById('curriculum-drawer-backdrop');
+  const openBtn = document.getElementById('curriculum-drawer-open-btn');
+  const closeBtn = document.getElementById('curriculum-drawer-close-btn');
+
+  if (sidebar) sidebar.classList.add('drawer-open');
+  if (backdrop) backdrop.classList.add('open');
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeCurriculumDrawer() {
+  const sidebar = document.getElementById('curriculum-sidebar');
+  const backdrop = document.getElementById('curriculum-drawer-backdrop');
+  const openBtn = document.getElementById('curriculum-drawer-open-btn');
+
+  if (!sidebar || !sidebar.classList.contains('drawer-open')) return;
+  sidebar.classList.remove('drawer-open');
+  if (backdrop) backdrop.classList.remove('open');
+  if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+function updateMobileCurrentStageLabel() {
+  const el = document.getElementById('curriculum-mobile-current');
+  const lesson = LESSONS_STAGE_01_04[activeLessonId];
+  if (el && lesson) {
+    el.textContent = `${t('lessonsUI.stageLabel')} ${lesson.stageNumber}`;
+  }
+}
+
 function updateProgressBanner() {
   const { completedCount, availableCount, percent } = getLessonProgressSummary();
   const countEl = document.getElementById('lessons-progress-count');
@@ -100,12 +151,16 @@ function renderCurriculumList() {
 
   const lang = getCurrentLanguage();
   const query = searchQuery.trim().toLowerCase();
+  const bookmarks = getBookmarkedLessons();
 
   const filtered = CURRICULUM_STAGES.filter((stage) => {
-    const categoryMatch = activeCategory === 'all' || stage.category === activeCategory;
-    if (!categoryMatch) return false;
-    if (!query) return true;
+    if (activeCategory === 'bookmarked') {
+      if (!bookmarks.has(stage.id)) return false;
+    } else if (activeCategory !== 'all' && stage.category !== activeCategory) {
+      return false;
+    }
 
+    if (!query) return true;
     const hay = `${stage.number} ${stage.title.en} ${stage.title.km} ${stage.summary.en} ${stage.summary.km}`.toLowerCase();
     return hay.includes(query);
   });
@@ -119,6 +174,7 @@ function renderCurriculumList() {
     .map((stage) => {
       const isCurrent = stage.id === activeLessonId;
       const isDone = completedLessons.has(stage.id);
+      const isSaved = bookmarks.has(stage.id);
       const statusBadge = !stage.available
         ? `<span class="stage-status-tag locked">${escapeHtml(t('lessonsUI.comingSoon'))}</span>`
         : isDone
@@ -126,6 +182,8 @@ function renderCurriculumList() {
           : stage.has3D
             ? `<span class="stage-status-tag three">3D</span>`
             : `<span class="stage-status-tag ready">JS</span>`;
+
+      const bookmarkIcon = isSaved ? `<span class="stage-bookmark-star" aria-label="${escapeHtml(t('lessonsUI.bookmarkedBtn'))}">★</span>` : '';
 
       return `
         <li>
@@ -139,7 +197,7 @@ function renderCurriculumList() {
             <span class="curriculum-num">${stage.number}</span>
             <span class="curriculum-copy">
               <span class="curriculum-title">${escapeHtml(stage.title[lang] || stage.title.en)}</span>
-              <span class="curriculum-meta">${statusBadge}</span>
+              <span class="curriculum-meta">${statusBadge}${bookmarkIcon}</span>
             </span>
           </button>
         </li>
@@ -150,17 +208,27 @@ function renderCurriculumList() {
   listEl.querySelectorAll('.curriculum-item:not([disabled])').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectLesson(btn.dataset.stageId);
+      closeCurriculumDrawer();
     });
   });
 }
 
+/* ---------- Code Editor Highlight & Line Gutter ---------- */
 function updateCodeHighlight(code) {
   const highlightEl = document.getElementById('lesson-code-highlight');
+  const gutterEl = document.getElementById('lesson-code-gutter');
   if (highlightEl) {
-    highlightEl.innerHTML = highlightJavaScript(code);
+    // Trailing newline ensures last empty line scrolls symmetrically with textarea
+    highlightEl.innerHTML = `${highlightJavaScript(code)}\n`;
+  }
+  if (gutterEl) {
+    const lineCount = Math.max(code.split('\n').length, 1);
+    const numbers = Array.from({ length: lineCount }, (_, idx) => idx + 1).join('\n');
+    gutterEl.textContent = `${numbers}\n`;
   }
 }
 
+/* ---------- Console Output ---------- */
 function renderConsoleOutput(result) {
   const outputEl = document.getElementById('lesson-console-output');
   const statusEl = document.getElementById('lesson-run-status');
@@ -204,6 +272,30 @@ async function executeCurrentCode() {
   }
 }
 
+/* ---------- XYZ Coordinate Visualizer Sync ---------- */
+function syncXYZReadouts({ x, y, z }) {
+  const fx = Number(x || 0).toFixed(1);
+  const fy = Number(y || 0).toFixed(1);
+  const fz = Number(z || 0).toFixed(1);
+
+  const sx = document.getElementById('xyz-slider-x');
+  const sy = document.getElementById('xyz-slider-y');
+  const sz = document.getElementById('xyz-slider-z');
+  const vx = document.getElementById('xyz-val-x');
+  const vy = document.getElementById('xyz-val-y');
+  const vz = document.getElementById('xyz-val-z');
+  const codeEl = document.getElementById('xyz-live-code');
+
+  if (sx) sx.value = fx;
+  if (sy) sy.value = fy;
+  if (sz) sz.value = fz;
+  if (vx) vx.textContent = fx;
+  if (vy) vy.textContent = fy;
+  if (vz) vz.textContent = fz;
+  if (codeEl) codeEl.textContent = `sceneAPI.setPosition(${fx}, ${fy}, ${fz});`;
+}
+
+/* ---------- Three.js Mounting ---------- */
 async function mountThreeVisual(lesson) {
   if (threeStage) {
     threeStage.dispose();
@@ -214,16 +306,18 @@ async function mountThreeVisual(lesson) {
   if (!lesson.visual3d || !host) return;
 
   host.innerHTML = `<div class="three-loading">${escapeHtml(t('lessonsUI.loading3D'))}</div>`;
-  const stage = new LessonThreeStage(host);
+  const stage = new LessonThreeStage(host, {
+    onPositionChange: (pos) => syncXYZReadouts(pos)
+  });
   threeStage = stage;
 
   try {
     await stage.init(lesson.visual3d.mode);
-    // Run the starter example immediately so the 3D scene reflects the real code
     const initialRun = await runCodeInSandbox(lesson.starterCode);
     if (threeStage === stage && initialRun.ok && initialRun.sceneCommands.length > 0) {
       stage.applyCommands(initialRun.sceneCommands);
     }
+    syncXYZReadouts(stage.getObjectPosition());
   } catch {
     if (threeStage === stage && host) {
       host.innerHTML = `<div class="three-loading error">${escapeHtml(t('lessonsUI.threeLoadError'))}</div>`;
@@ -231,17 +325,142 @@ async function mountThreeVisual(lesson) {
   }
 }
 
+/* ---------- Visual Code Execution Stepper ---------- */
+function stopStepPlayback() {
+  if (stepPlayTimer) {
+    clearInterval(stepPlayTimer);
+    stepPlayTimer = null;
+  }
+  const playBtn = document.getElementById('stepper-play-btn');
+  if (playBtn) playBtn.textContent = t('lessonsUI.playSteps');
+}
+
+function renderVisualStepperBody(lessonId) {
+  const steps = VISUAL_STEPS_STAGE_01_04[lessonId] || [];
+  if (steps.length === 0) return;
+
+  if (activeStepIndex >= steps.length) activeStepIndex = 0;
+  const lang = getCurrentLanguage();
+  const step = steps[activeStepIndex];
+
+  const counterEl = document.getElementById('stepper-counter');
+  const codeLineEl = document.getElementById('stepper-line-badge');
+  const codeSnippetEl = document.getElementById('stepper-code-snippet');
+  const explainEl = document.getElementById('stepper-explanation');
+  const varsEl = document.getElementById('stepper-vars-list');
+  const prevBtn = document.getElementById('stepper-prev-btn');
+  const nextBtn = document.getElementById('stepper-next-btn');
+
+  if (counterEl) {
+    counterEl.textContent = `${t('lessonsUI.stepOf')} ${activeStepIndex + 1} / ${steps.length}`;
+  }
+  if (codeLineEl) {
+    codeLineEl.textContent = `${t('lessonsUI.lineLabel')} ${step.line}`;
+  }
+  if (codeSnippetEl) {
+    codeSnippetEl.innerHTML = highlightJavaScript(step.code);
+  }
+  if (explainEl) {
+    explainEl.textContent = step[lang] || step.en;
+  }
+  if (varsEl) {
+    const entries = Object.entries(step.vars || {});
+    if (entries.length === 0) {
+      varsEl.innerHTML = `<span class="mono-meta">${escapeHtml(t('lessonsUI.noVarsAtStep'))}</span>`;
+    } else {
+      varsEl.innerHTML = entries
+        .map(
+          ([k, v]) => `
+          <span class="var-chip">
+            <span class="var-chip-name">${escapeHtml(k)}</span>
+            <span>=</span>
+            <span class="var-chip-val">${escapeHtml(v)}</span>
+          </span>`
+        )
+        .join('');
+    }
+  }
+
+  document.querySelectorAll('.stepper-dot').forEach((dot) => {
+    const idx = Number(dot.dataset.stepIndex);
+    dot.classList.toggle('active', idx === activeStepIndex);
+    dot.setAttribute('aria-current', idx === activeStepIndex ? 'step' : 'false');
+  });
+
+  if (prevBtn) prevBtn.disabled = activeStepIndex === 0;
+  if (nextBtn) nextBtn.disabled = activeStepIndex === steps.length - 1;
+}
+
+/* ---------- Workbench Layout Controls ---------- */
+function applyWorkbenchLayout(layout) {
+  workbenchLayout = layout === 'editor' || layout === 'preview' ? layout : 'split';
+  writeStorage(LAYOUT_STORAGE_KEY, workbenchLayout);
+
+  const wb = document.getElementById('lesson-workbench');
+  if (wb) {
+    wb.classList.remove('layout-split', 'layout-editor', 'layout-preview');
+    wb.classList.add(`layout-${workbenchLayout}`);
+    if (workbenchLayout === 'split') {
+      wb.style.setProperty('--split-left', `${splitRatio}%`);
+    }
+  }
+
+  document.querySelectorAll('[data-workbench-layout]').forEach((btn) => {
+    const isActive = btn.dataset.workbenchLayout === workbenchLayout;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
+function bindWorkbenchResizer() {
+  const resizer = document.getElementById('workbench-resizer');
+  const wb = document.getElementById('lesson-workbench');
+  if (!resizer || !wb) return;
+
+  let dragging = false;
+
+  resizer.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    resizer.classList.add('dragging');
+    resizer.setPointerCapture?.(e.pointerId);
+  });
+
+  resizer.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const rect = wb.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+    splitRatio = Math.min(Math.max(Math.round(pct), 32), 68);
+    wb.style.setProperty('--split-left', `${splitRatio}%`);
+  });
+
+  const endDrag = () => {
+    dragging = false;
+    resizer.classList.remove('dragging');
+  };
+  resizer.addEventListener('pointerup', endDrag);
+  resizer.addEventListener('pointercancel', endDrag);
+}
+
+/* ---------- Render Active Lesson ---------- */
 function renderActiveLesson() {
+  stopStepPlayback();
   const container = document.getElementById('lesson-detail-container');
   const lesson = LESSONS_STAGE_01_04[activeLessonId];
   if (!container || !lesson) return;
 
   const lang = getCurrentLanguage();
   const isDone = completedLessons.has(lesson.id);
+  const isSaved = isLessonBookmarked(lesson.id);
+  const savedNote = getLessonNote(lesson.id);
+  const visualSteps = VISUAL_STEPS_STAGE_01_04[lesson.id] || [];
   const currentIdx = AVAILABLE_STAGE_IDS.indexOf(lesson.id);
   const prevId = currentIdx > 0 ? AVAILABLE_STAGE_IDS[currentIdx - 1] : null;
   const nextId = currentIdx < AVAILABLE_STAGE_IDS.length - 1 ? AVAILABLE_STAGE_IDS[currentIdx + 1] : null;
   const activeCode = editorMode === 'exercise' ? lesson.exercise.starterCode : lesson.starterCode;
+  const effectiveLayout = lesson.visual3d ? workbenchLayout : workbenchLayout === 'editor' ? 'editor' : 'split';
+
+  updateMobileCurrentStageLabel();
 
   container.innerHTML = `
     <article class="card lesson-article">
@@ -257,32 +476,50 @@ function renderActiveLesson() {
           <button type="button" class="btn ${isDone ? 'btn-secondary' : 'btn-primary'} btn-sm" id="lesson-complete-btn">
             ${escapeHtml(isDone ? t('lessonsUI.completedBtn') : t('lessonsUI.markCompleteBtn'))}
           </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm bookmark-btn ${isSaved ? 'is-bookmarked' : ''}"
+            id="lesson-bookmark-btn"
+            aria-pressed="${isSaved}"
+          >
+            ${isSaved ? '★' : '☆'} ${escapeHtml(isSaved ? t('lessonsUI.bookmarkedBtn') : t('lessonsUI.bookmarkBtn'))}
+          </button>
         </div>
+
+        <!-- Quick Section Jump Bar -->
+        <nav class="lesson-jump-bar" aria-label="Lesson sections">
+          <a href="#sec-concept" class="jump-pill">${escapeHtml(t('lessonsUI.jumpConcept'))}</a>
+          <a href="#sec-workbench" class="jump-pill">${escapeHtml(t('lessonsUI.jumpCode'))}</a>
+          <a href="#sec-visual-stepper" class="jump-pill">${escapeHtml(t('lessonsUI.jumpVisualSteps'))}</a>
+          <a href="#sec-mistakes" class="jump-pill">${escapeHtml(t('lessonsUI.jumpMistakes'))}</a>
+          <a href="#sec-exercise" class="jump-pill">${escapeHtml(t('lessonsUI.jumpExercise'))}</a>
+          <a href="#sec-notes" class="jump-pill">${escapeHtml(t('lessonsUI.jumpNotes'))}</a>
+        </nav>
       </header>
 
       <!-- 1. Learning Objectives -->
-      <section class="lesson-block">
-        <h3 class="lesson-block-title">1. ${escapeHtml(t('lessonsUI.secObjectives'))}</h3>
+      <section class="lesson-block" id="sec-objectives">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secObjectives'))}</h3>
         <ul class="lesson-bullet-list">
           ${(lesson.objectives[lang] || lesson.objectives.en).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
         </ul>
       </section>
 
       <!-- 2. What is this concept? -->
-      <section class="lesson-block">
-        <h3 class="lesson-block-title">2. ${escapeHtml(t('lessonsUI.secConcept'))}</h3>
+      <section class="lesson-block" id="sec-concept">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secConcept'))}</h3>
         <p class="lesson-prose">${escapeHtml(lesson.concept[lang] || lesson.concept.en)}</p>
       </section>
 
       <!-- 3. Khmer Explanation -->
       <section class="lesson-block khmer-callout">
-        <h3 class="lesson-block-title">3. ${escapeHtml(t('lessonsUI.secKhmer'))}</h3>
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secKhmer'))}</h3>
         <p class="lesson-prose khmer-text">${escapeHtml(lesson.khmerExplanation)}</p>
       </section>
 
       <!-- 4. English Technical Terms -->
       <section class="lesson-block">
-        <h3 class="lesson-block-title">4. ${escapeHtml(t('lessonsUI.secTerms'))}</h3>
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secTerms'))}</h3>
         <div class="terms-grid">
           ${lesson.terms
             .map(
@@ -298,21 +535,39 @@ function renderActiveLesson() {
 
       <!-- 5. Syntax -->
       <section class="lesson-block">
-        <h3 class="lesson-block-title">5. ${escapeHtml(t('lessonsUI.secSyntax'))}</h3>
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secSyntax'))}</h3>
         <pre class="syntax-box"><code>${highlightJavaScript(lesson.syntax)}</code></pre>
       </section>
 
-      <!-- 6. Interactive Code Example & 10. Practice Exercise Switcher -->
-      <section class="lesson-block">
+      <!-- 6. Interactive Code Example, Layout Controls & 11. Real Three.js 3D -->
+      <section class="lesson-block" id="sec-workbench">
         <div class="section-header wrap-header">
-          <h3 class="lesson-block-title">6. ${escapeHtml(t('lessonsUI.secInteractiveCode'))}</h3>
-          <div class="filter-pills" role="group" aria-label="${escapeHtml(t('lessonsUI.codeModeAria'))}">
-            <button type="button" class="filter-pill ${editorMode === 'example' ? 'active' : ''}" data-editor-mode="example" aria-pressed="${editorMode === 'example'}">
-              ${escapeHtml(t('lessonsUI.tabExample'))}
-            </button>
-            <button type="button" class="filter-pill ${editorMode === 'exercise' ? 'active' : ''}" data-editor-mode="exercise" aria-pressed="${editorMode === 'exercise'}">
-              ${escapeHtml(t('lessonsUI.tabExercise'))}
-            </button>
+          <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secInteractiveCode'))}</h3>
+          <div class="workbench-header-controls">
+            <div class="filter-pills" role="group" aria-label="${escapeHtml(t('lessonsUI.codeModeAria'))}">
+              <button type="button" class="filter-pill ${editorMode === 'example' ? 'active' : ''}" data-editor-mode="example" aria-pressed="${editorMode === 'example'}">
+                ${escapeHtml(t('lessonsUI.tabExample'))}
+              </button>
+              <button type="button" class="filter-pill ${editorMode === 'exercise' ? 'active' : ''}" data-editor-mode="exercise" aria-pressed="${editorMode === 'exercise'}">
+                ${escapeHtml(t('lessonsUI.tabExercise'))}
+              </button>
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="${escapeHtml(t('lessonsUI.layoutModeAria'))}">
+              <button type="button" class="filter-pill ${effectiveLayout === 'split' ? 'active' : ''}" data-workbench-layout="split" aria-pressed="${effectiveLayout === 'split'}">
+                ${escapeHtml(t('lessonsUI.layoutSplit'))}
+              </button>
+              <button type="button" class="filter-pill ${effectiveLayout === 'editor' ? 'active' : ''}" data-workbench-layout="editor" aria-pressed="${effectiveLayout === 'editor'}">
+                ${escapeHtml(t('lessonsUI.layoutEditor'))}
+              </button>
+              ${
+                lesson.visual3d
+                  ? `<button type="button" class="filter-pill ${effectiveLayout === 'preview' ? 'active' : ''}" data-workbench-layout="preview" aria-pressed="${effectiveLayout === 'preview'}">
+                      ${escapeHtml(t('lessonsUI.layoutPreview'))}
+                    </button>`
+                  : ''
+              }
+            </div>
           </div>
         </div>
 
@@ -325,27 +580,30 @@ function renderActiveLesson() {
             : ''
         }
 
-        <div class="interactive-workbench ${lesson.visual3d ? 'with-3d' : ''}">
+        <div class="interactive-workbench ${lesson.visual3d ? 'with-3d' : ''} layout-${effectiveLayout}" id="lesson-workbench" style="--split-left: ${splitRatio}%;">
           <!-- Code Editor + Console Output -->
           <div class="editor-column">
             <div class="editor-toolbar">
-              <span class="mono-meta">${editorMode === 'exercise' ? 'exercise.js' : 'example.js'}</span>
+              <span class="mono-meta">${editorMode === 'exercise' ? 'exercise.js' : 'example.js'} · Ctrl+Enter</span>
               <div class="editor-actions">
                 <button type="button" class="btn btn-ghost btn-xs" id="lesson-reset-code-btn">${escapeHtml(t('lessonsUI.resetCode'))}</button>
                 <button type="button" class="btn btn-primary btn-xs" id="lesson-run-code-btn">${escapeHtml(t('lessonsUI.runCode'))}</button>
               </div>
             </div>
 
-            <div class="code-editor-wrap">
-              <pre class="code-editor-highlight" aria-hidden="true"><code id="lesson-code-highlight"></code></pre>
-              <textarea
-                id="lesson-code-input"
-                class="code-editor-textarea"
-                spellcheck="false"
-                autocapitalize="off"
-                autocomplete="off"
-                aria-label="${escapeHtml(t('lessonsUI.editorAria'))}"
-              >${escapeHtml(activeCode)}</textarea>
+            <div class="code-editor-shell">
+              <pre class="code-editor-gutter" id="lesson-code-gutter" aria-hidden="true">1</pre>
+              <div class="code-editor-wrap">
+                <pre class="code-editor-highlight" aria-hidden="true"><code id="lesson-code-highlight"></code></pre>
+                <textarea
+                  id="lesson-code-input"
+                  class="code-editor-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  aria-label="${escapeHtml(t('lessonsUI.editorAria'))}"
+                >${escapeHtml(activeCode)}</textarea>
+              </div>
             </div>
 
             <div class="console-panel">
@@ -359,16 +617,57 @@ function renderActiveLesson() {
             </div>
           </div>
 
-          <!-- 11. Optional Three.js 3D Visual Example -->
           ${
             lesson.visual3d
               ? `
+            <div class="workbench-resizer" id="workbench-resizer" role="separator" aria-orientation="vertical" aria-label="${escapeHtml(t('lessonsUI.layoutResizeAria'))}"></div>
+
+            <!-- 11. Real Three.js 3D Visual Example + XYZ Coordinate Visualizer -->
             <div class="visual3d-column">
               <div class="editor-toolbar">
                 <span class="mono-meta">Three.js WebGL</span>
-                <span class="pill-tag accent">${escapeHtml(t('lessonsUI.live3DTag'))}</span>
+                <div class="editor-actions">
+                  <button type="button" class="btn btn-ghost btn-xs" id="three-spin-btn">${escapeHtml(t('lessonsUI.autoSpinOn'))}</button>
+                  <button type="button" class="btn btn-ghost btn-xs" id="three-reset-view-btn">${escapeHtml(t('lessonsUI.resetViewBtn'))}</button>
+                  <span class="pill-tag accent">${escapeHtml(t('lessonsUI.live3DTag'))}</span>
+                </div>
               </div>
               <div class="three-canvas-host" id="lesson-three-canvas-host"></div>
+
+              <!-- XYZ Coordinate Visualizer -->
+              <div class="xyz-visualizer" id="xyz-visualizer">
+                <div class="xyz-header">
+                  <span class="xyz-title">${escapeHtml(t('lessonsUI.xyzTitle'))}</span>
+                  <div class="xyz-toolbar">
+                    <label class="xyz-axes-toggle">
+                      <input type="checkbox" id="xyz-axes-checkbox" checked>
+                      <span>${escapeHtml(t('lessonsUI.xyzShowAxes'))}</span>
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-xs" id="xyz-center-btn">${escapeHtml(t('lessonsUI.xyzCenterBtn'))}</button>
+                  </div>
+                </div>
+
+                <div class="xyz-sliders">
+                  <label class="xyz-slider-group">
+                    <span class="xyz-label-row"><span class="axis-tag-x">X</span><span id="xyz-val-x">0.0</span></span>
+                    <input type="range" class="xyz-range" id="xyz-slider-x" min="-3" max="3" step="0.2" value="0">
+                  </label>
+                  <label class="xyz-slider-group">
+                    <span class="xyz-label-row"><span class="axis-tag-y">Y</span><span id="xyz-val-y">0.0</span></span>
+                    <input type="range" class="xyz-range" id="xyz-slider-y" min="-2" max="3" step="0.2" value="0">
+                  </label>
+                  <label class="xyz-slider-group">
+                    <span class="xyz-label-row"><span class="axis-tag-z">Z</span><span id="xyz-val-z">0.0</span></span>
+                    <input type="range" class="xyz-range" id="xyz-slider-z" min="-3" max="3" step="0.2" value="0">
+                  </label>
+                </div>
+
+                <div class="xyz-code-preview">
+                  <span>${escapeHtml(t('lessonsUI.xyzCodeHint'))}</span>
+                  <code id="xyz-live-code">sceneAPI.setPosition(0.0, 0.0, 0.0);</code>
+                </div>
+              </div>
+
               <div class="visual3d-caption">
                 <p class="visual3d-title">${escapeHtml(lesson.visual3d.title[lang] || lesson.visual3d.title.en)}</p>
                 <p class="visual3d-desc">${escapeHtml(lesson.visual3d.caption[lang] || lesson.visual3d.caption.en)}</p>
@@ -379,9 +678,54 @@ function renderActiveLesson() {
         </div>
       </section>
 
-      <!-- 7. Step-by-step Code Explanation -->
-      <section class="lesson-block">
-        <h3 class="lesson-block-title">7. ${escapeHtml(t('lessonsUI.secSteps'))}</h3>
+      <!-- 7. Visual Code Execution Stepper + Step-by-Step Explanation -->
+      <section class="lesson-block" id="sec-visual-stepper">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secSteps'))}</h3>
+
+        ${
+          visualSteps.length > 0
+            ? `
+          <div class="visual-stepper-card" id="visual-stepper-card">
+            <div class="stepper-top-row">
+              <div>
+                <p class="visual3d-title">${escapeHtml(t('lessonsUI.visualStepperTitle'))}</p>
+                <p class="visual3d-desc">${escapeHtml(t('lessonsUI.visualStepperDesc'))}</p>
+              </div>
+              <div class="stepper-controls">
+                <span class="mono-meta" id="stepper-counter"></span>
+                <button type="button" class="btn btn-ghost btn-xs" id="stepper-prev-btn">${escapeHtml(t('lessonsUI.prevStep'))}</button>
+                <button type="button" class="btn btn-primary btn-xs" id="stepper-next-btn">${escapeHtml(t('lessonsUI.nextStep'))}</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="stepper-play-btn">${escapeHtml(t('lessonsUI.playSteps'))}</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="stepper-reset-btn">${escapeHtml(t('lessonsUI.resetSteps'))}</button>
+              </div>
+            </div>
+
+            <div class="stepper-dots" role="tablist">
+              ${visualSteps
+                .map(
+                  (_, idx) => `
+                <button type="button" class="stepper-dot ${idx === activeStepIndex ? 'active' : ''}" data-step-index="${idx}">
+                  #${idx + 1}
+                </button>`
+                )
+                .join('')}
+            </div>
+
+            <div class="stepper-active-code">
+              <span class="stepper-line-badge" id="stepper-line-badge"></span>
+              <code id="stepper-code-snippet"></code>
+            </div>
+
+            <p class="stepper-explanation" id="stepper-explanation"></p>
+
+            <div class="stepper-vars-box">
+              <span class="stepper-vars-label">${escapeHtml(t('lessonsUI.variablesWatch'))}</span>
+              <div class="stepper-vars-list" id="stepper-vars-list"></div>
+            </div>
+          </div>`
+            : ''
+        }
+
         <ol class="lesson-numbered-list">
           ${(lesson.steps[lang] || lesson.steps.en).map((step) => `<li>${escapeHtml(step)}</li>`).join('')}
         </ol>
@@ -389,13 +733,13 @@ function renderActiveLesson() {
 
       <!-- 8. Expected Output -->
       <section class="lesson-block">
-        <h3 class="lesson-block-title">8. ${escapeHtml(t('lessonsUI.secExpectedOutput'))}</h3>
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secExpectedOutput'))}</h3>
         <pre class="expected-output-box"><code>${escapeHtml(lesson.expectedOutput)}</code></pre>
       </section>
 
       <!-- 9. Common Mistakes -->
-      <section class="lesson-block">
-        <h3 class="lesson-block-title">9. ${escapeHtml(t('lessonsUI.secMistakes'))}</h3>
+      <section class="lesson-block" id="sec-mistakes">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secMistakes'))}</h3>
         <div class="mistakes-list">
           ${lesson.mistakes
             .map(
@@ -419,12 +763,36 @@ function renderActiveLesson() {
       </section>
 
       <!-- 10. Practice Exercise Summary -->
-      <section class="lesson-block exercise-summary-block">
-        <h3 class="lesson-block-title">10. ${escapeHtml(t('lessonsUI.secExercise'))}</h3>
+      <section class="lesson-block exercise-summary-block" id="sec-exercise">
+        <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.secExercise'))}</h3>
         <p class="lesson-prose">${escapeHtml(lesson.exercise.prompt[lang] || lesson.exercise.prompt.en)}</p>
         <button type="button" class="btn btn-secondary btn-sm" id="lesson-try-exercise-btn">
           ${escapeHtml(t('lessonsUI.loadExerciseBtn'))}
         </button>
+      </section>
+
+      <!-- Personal Learning Notes (Persisted in localStorage) -->
+      <section class="lesson-block lesson-notes-block" id="sec-notes">
+        <div class="notes-header-row">
+          <div>
+            <h3 class="lesson-block-title">${escapeHtml(t('lessonsUI.notesTitle'))}</h3>
+            <p class="visual3d-desc">${escapeHtml(t('lessonsUI.notesDesc'))}</p>
+          </div>
+          <span class="mono-meta" id="lesson-note-status">
+            ${escapeHtml(savedNote.text ? t('lessonsUI.noteSaved') : t('lessonsUI.noteEmpty'))}
+          </span>
+        </div>
+        <textarea
+          id="lesson-notes-input"
+          class="notes-textarea"
+          placeholder="${escapeHtml(t('lessonsUI.notesPlaceholder'))}"
+        >${escapeHtml(savedNote.text)}</textarea>
+        <div class="notes-footer-row">
+          <div class="notes-actions">
+            <button type="button" class="btn btn-primary btn-xs" id="lesson-save-note-btn">${escapeHtml(t('lessonsUI.saveNoteBtn'))}</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="lesson-clear-note-btn">${escapeHtml(t('lessonsUI.clearNoteBtn'))}</button>
+          </div>
+        </div>
       </section>
 
       <!-- Bottom Lesson Navigation -->
@@ -439,9 +807,10 @@ function renderActiveLesson() {
     </article>
   `;
 
-  // Wire editable code overlay + scroll sync
+  // Wire editable code overlay + line gutter + scroll sync
   const textarea = document.getElementById('lesson-code-input');
   const highlightPre = container.querySelector('.code-editor-highlight');
+  const gutterPre = document.getElementById('lesson-code-gutter');
   if (textarea) {
     updateCodeHighlight(textarea.value);
     textarea.addEventListener('input', () => {
@@ -451,6 +820,9 @@ function renderActiveLesson() {
       if (highlightPre) {
         highlightPre.scrollTop = textarea.scrollTop;
         highlightPre.scrollLeft = textarea.scrollLeft;
+      }
+      if (gutterPre) {
+        gutterPre.scrollTop = textarea.scrollTop;
       }
     });
     textarea.addEventListener('keydown', (e) => {
@@ -494,6 +866,126 @@ function renderActiveLesson() {
     });
   });
 
+  // Editor Layout Controls (Split / Larger Editor / Larger 3D)
+  container.querySelectorAll('[data-workbench-layout]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyWorkbenchLayout(btn.dataset.workbenchLayout);
+    });
+  });
+  bindWorkbenchResizer();
+
+  // Three.js toolbar & XYZ Coordinate Visualizer controls
+  if (lesson.visual3d) {
+    const spinBtn = document.getElementById('three-spin-btn');
+    const resetViewBtn = document.getElementById('three-reset-view-btn');
+    const axesCheckbox = document.getElementById('xyz-axes-checkbox');
+    const centerBtn = document.getElementById('xyz-center-btn');
+    const sx = document.getElementById('xyz-slider-x');
+    const sy = document.getElementById('xyz-slider-y');
+    const sz = document.getElementById('xyz-slider-z');
+
+    if (spinBtn) {
+      spinBtn.addEventListener('click', () => {
+        if (!threeStage) return;
+        const spinning = threeStage.toggleAutoSpin();
+        spinBtn.textContent = spinning ? t('lessonsUI.autoSpinOn') : t('lessonsUI.autoSpinOff');
+      });
+    }
+    if (resetViewBtn) {
+      resetViewBtn.addEventListener('click', () => {
+        if (threeStage) threeStage.resetView();
+      });
+    }
+    if (axesCheckbox) {
+      axesCheckbox.addEventListener('change', (e) => {
+        if (threeStage) threeStage.setAxesVisible(e.target.checked);
+      });
+    }
+    const handleXYZInput = () => {
+      const pos = {
+        x: Number(sx?.value || 0),
+        y: Number(sy?.value || 0),
+        z: Number(sz?.value || 0)
+      };
+      syncXYZReadouts(pos);
+      if (threeStage) threeStage.setObjectPosition(pos.x, pos.y, pos.z, false);
+    };
+    [sx, sy, sz].forEach((slider) => {
+      if (slider) slider.addEventListener('input', handleXYZInput);
+    });
+    if (centerBtn) {
+      centerBtn.addEventListener('click', () => {
+        syncXYZReadouts({ x: 0, y: 0, z: 0 });
+        if (threeStage) threeStage.setObjectPosition(0, 0, 0, false);
+      });
+    }
+  }
+
+  // Visual Code Execution Stepper wiring
+  if (visualSteps.length > 0) {
+    renderVisualStepperBody(lesson.id);
+
+    const stepPrevBtn = document.getElementById('stepper-prev-btn');
+    const stepNextBtn = document.getElementById('stepper-next-btn');
+    const stepPlayBtn = document.getElementById('stepper-play-btn');
+    const stepResetBtn = document.getElementById('stepper-reset-btn');
+
+    if (stepPrevBtn) {
+      stepPrevBtn.addEventListener('click', () => {
+        stopStepPlayback();
+        if (activeStepIndex > 0) {
+          activeStepIndex -= 1;
+          renderVisualStepperBody(lesson.id);
+        }
+      });
+    }
+    if (stepNextBtn) {
+      stepNextBtn.addEventListener('click', () => {
+        stopStepPlayback();
+        if (activeStepIndex < visualSteps.length - 1) {
+          activeStepIndex += 1;
+          renderVisualStepperBody(lesson.id);
+        }
+      });
+    }
+    if (stepResetBtn) {
+      stepResetBtn.addEventListener('click', () => {
+        stopStepPlayback();
+        activeStepIndex = 0;
+        renderVisualStepperBody(lesson.id);
+      });
+    }
+    if (stepPlayBtn) {
+      stepPlayBtn.addEventListener('click', () => {
+        if (stepPlayTimer) {
+          stopStepPlayback();
+          return;
+        }
+        if (activeStepIndex >= visualSteps.length - 1) {
+          activeStepIndex = 0;
+          renderVisualStepperBody(lesson.id);
+        }
+        stepPlayBtn.textContent = t('lessonsUI.pauseSteps');
+        stepPlayTimer = setInterval(() => {
+          if (activeStepIndex < visualSteps.length - 1) {
+            activeStepIndex += 1;
+            renderVisualStepperBody(lesson.id);
+          } else {
+            stopStepPlayback();
+          }
+        }, 1600);
+      });
+    }
+    container.querySelectorAll('.stepper-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        stopStepPlayback();
+        activeStepIndex = Number(dot.dataset.stepIndex);
+        renderVisualStepperBody(lesson.id);
+      });
+    });
+  }
+
+  // Try Exercise shortcut
   const tryExerciseBtn = document.getElementById('lesson-try-exercise-btn');
   if (tryExerciseBtn) {
     tryExerciseBtn.addEventListener('click', () => {
@@ -519,6 +1011,51 @@ function renderActiveLesson() {
     });
   }
 
+  // Bookmark toggle
+  const bookmarkBtn = document.getElementById('lesson-bookmark-btn');
+  if (bookmarkBtn) {
+    bookmarkBtn.addEventListener('click', () => {
+      toggleLessonBookmark(lesson.id);
+      renderCurriculumList();
+      renderActiveLesson();
+    });
+  }
+
+  // Personal Learning Notes (auto-save + manual save/clear)
+  const noteInput = document.getElementById('lesson-notes-input');
+  const noteStatus = document.getElementById('lesson-note-status');
+  const saveNoteBtn = document.getElementById('lesson-save-note-btn');
+  const clearNoteBtn = document.getElementById('lesson-clear-note-btn');
+
+  const persistNote = () => {
+    if (!noteInput) return;
+    const saved = saveLessonNote(lesson.id, noteInput.value);
+    if (noteStatus) {
+      noteStatus.textContent = saved.text ? t('lessonsUI.noteSaved') : t('lessonsUI.noteEmpty');
+    }
+  };
+
+  if (noteInput) {
+    noteInput.addEventListener('input', () => {
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(persistNote, 500);
+    });
+  }
+  if (saveNoteBtn) {
+    saveNoteBtn.addEventListener('click', () => {
+      clearTimeout(noteSaveTimer);
+      persistNote();
+    });
+  }
+  if (clearNoteBtn) {
+    clearNoteBtn.addEventListener('click', () => {
+      clearTimeout(noteSaveTimer);
+      clearLessonNote(lesson.id);
+      if (noteInput) noteInput.value = '';
+      if (noteStatus) noteStatus.textContent = t('lessonsUI.noteEmpty');
+    });
+  }
+
   // Previous / Next navigation
   const prevBtn = document.getElementById('lesson-prev-btn');
   const nextBtn = document.getElementById('lesson-next-btn');
@@ -533,9 +1070,11 @@ export function selectLesson(lessonId) {
   if (!LESSONS_STAGE_01_04[lessonId]) return;
   activeLessonId = lessonId;
   editorMode = 'example';
+  activeStepIndex = 0;
   writeStorage(ACTIVE_LESSON_STORAGE_KEY, lessonId);
   renderCurriculumList();
   renderActiveLesson();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 export function setLessonCategoryFilter(category) {
@@ -568,12 +1107,17 @@ export function initLessons(onProgressChange) {
   onProgressChangedCallback = onProgressChange;
   completedLessons = loadCompletedLessons();
 
+  const savedLayout = readStorage(LAYOUT_STORAGE_KEY);
+  if (savedLayout === 'split' || savedLayout === 'editor' || savedLayout === 'preview') {
+    workbenchLayout = savedLayout;
+  }
+
   const savedActive = readStorage(ACTIVE_LESSON_STORAGE_KEY);
   if (savedActive && LESSONS_STAGE_01_04[savedActive]) {
     activeLessonId = savedActive;
   }
 
-  // Category filter buttons
+  // Category & Bookmark filter buttons
   document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       setLessonCategoryFilter(btn.dataset.lessonFilter);
@@ -589,6 +1133,32 @@ export function initLessons(onProgressChange) {
       renderCurriculumList();
     });
   }
+
+  // Mobile / Tablet Curriculum Drawer wiring
+  const drawerOpenBtn = document.getElementById('curriculum-drawer-open-btn');
+  const drawerCloseBtn = document.getElementById('curriculum-drawer-close-btn');
+  const drawerBackdrop = document.getElementById('curriculum-drawer-backdrop');
+
+  if (drawerOpenBtn) drawerOpenBtn.addEventListener('click', openCurriculumDrawer);
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener('click', () => {
+      closeCurriculumDrawer();
+      if (drawerOpenBtn) drawerOpenBtn.focus();
+    });
+  }
+  if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeCurriculumDrawer);
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1120) {
+      closeCurriculumDrawer();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCurriculumDrawer();
+    }
+  });
 
   updateProgressBanner();
   renderCurriculumList();

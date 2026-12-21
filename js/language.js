@@ -174,8 +174,11 @@ export const TRANSLATIONS = {
     'lessonsUI.catDom': 'DOM & Browser',
     'lessonsUI.catMotion': 'Math & Animation',
     'lessonsUI.catThreejs': 'Three.js 3D',
+    'lessonsUI.bookmarkedFilter': 'Bookmarked',
 
     'lessonsUI.curriculumTitle': '20-Stage Curriculum',
+    'lessonsUI.openCurriculumBtn': 'Curriculum (01–20)',
+    'lessonsUI.closeCurriculumBtn': 'Close curriculum',
     'lessonsUI.progressLabel': 'Stage 01–04 Progress',
     'lessonsUI.searchPlaceholder': 'Search lessons (EN / ខ្មែរ)...',
     'lessonsUI.searchAria': 'Search lessons',
@@ -185,8 +188,17 @@ export const TRANSLATIONS = {
 
     'lessonsUI.markCompleteBtn': 'Mark as Completed',
     'lessonsUI.completedBtn': 'Completed',
+    'lessonsUI.bookmarkBtn': 'Bookmark',
+    'lessonsUI.bookmarkedBtn': 'Bookmarked',
     'lessonsUI.prevLesson': 'Previous Lesson',
     'lessonsUI.nextLesson': 'Next Lesson',
+
+    'lessonsUI.jumpConcept': 'Concept',
+    'lessonsUI.jumpCode': 'Code & 3D',
+    'lessonsUI.jumpVisualSteps': 'Step Trace',
+    'lessonsUI.jumpMistakes': 'Mistakes',
+    'lessonsUI.jumpExercise': 'Exercise',
+    'lessonsUI.jumpNotes': 'My Notes',
 
     'lessonsUI.secObjectives': '1. Learning Objectives',
     'lessonsUI.secConcept': '2. What is this concept?',
@@ -219,6 +231,44 @@ export const TRANSLATIONS = {
     'lessonsUI.avoidLabel': 'Avoid',
     'lessonsUI.correctLabel': 'Better',
     'lessonsUI.loadExerciseBtn': 'Load Exercise in Editor',
+
+    /* Editor Layout & 3D Controls */
+    'lessonsUI.layoutModeAria': 'Workspace layout mode',
+    'lessonsUI.layoutSplit': 'Split',
+    'lessonsUI.layoutEditor': 'Larger Editor',
+    'lessonsUI.layoutPreview': 'Larger 3D',
+    'lessonsUI.layoutResizeAria': 'Drag to resize editor and 3D preview panels',
+    'lessonsUI.resetViewBtn': 'Reset View',
+    'lessonsUI.autoSpinOn': 'Pause Spin',
+    'lessonsUI.autoSpinOff': 'Auto Spin',
+
+    /* Visual Code Explanation Stepper */
+    'lessonsUI.visualStepperTitle': 'Visual Code Execution Stepper',
+    'lessonsUI.visualStepperDesc': 'Walk through the starter code one step at a time and inspect active variable values.',
+    'lessonsUI.stepOf': 'Step',
+    'lessonsUI.prevStep': 'Prev',
+    'lessonsUI.nextStep': 'Next',
+    'lessonsUI.playSteps': 'Play',
+    'lessonsUI.pauseSteps': 'Pause',
+    'lessonsUI.resetSteps': 'Reset',
+    'lessonsUI.variablesWatch': 'Variables & State',
+    'lessonsUI.noVarsAtStep': 'No variables modified on this line.',
+    'lessonsUI.lineLabel': 'Line',
+
+    /* XYZ Coordinate Visualizer */
+    'lessonsUI.xyzTitle': 'XYZ Coordinate Visualizer',
+    'lessonsUI.xyzShowAxes': 'Show X/Y/Z Axes',
+    'lessonsUI.xyzCenterBtn': 'Center (0, 0, 0)',
+    'lessonsUI.xyzCodeHint': 'Live Three.js position:',
+
+    /* Personal Learning Notes */
+    'lessonsUI.notesTitle': 'Personal Learning Notes',
+    'lessonsUI.notesDesc': 'Write reminders, questions, or snippets for this lesson. Saved automatically in your browser.',
+    'lessonsUI.notesPlaceholder': 'Write your notes for this stage here...',
+    'lessonsUI.saveNoteBtn': 'Save Note',
+    'lessonsUI.clearNoteBtn': 'Clear',
+    'lessonsUI.noteSaved': 'Saved',
+    'lessonsUI.noteEmpty': 'Not saved yet',
 
     'playground.stageNoticeBadge': 'UI Shell Ready · Preview',
     'playground.title': '3D Playground Workspace',
@@ -432,8 +482,11 @@ export const TRANSLATIONS = {
     'lessonsUI.catDom': 'DOM និង Browser',
     'lessonsUI.catMotion': 'គណិតវិទ្យា និង Animation',
     'lessonsUI.catThreejs': 'Three.js 3D',
+    'lessonsUI.bookmarkedFilter': 'បានរក្សាទុក',
 
     'lessonsUI.curriculumTitle': 'កម្មវិធីសិក្សា ២០ ដំណាក់កាល',
+    'lessonsUI.openCurriculumBtn': 'កម្មវិធីសិក្សា (០១–២០)',
+    'lessonsUI.closeCurriculumBtn': 'បិទបញ្ជីមេរៀន',
     'lessonsUI.progressLabel': 'វឌ្ឍនភាពដំណាក់កាល ០១–០៤',
     'lessonsUI.searchPlaceholder': 'ស្វែងរកមេរៀន (ខ្មែរ / EN)...',
     'lessonsUI.searchAria': 'ស្វែងរកមេរៀន',
@@ -443,8 +496,17 @@ export const TRANSLATIONS = {
 
     'lessonsUI.markCompleteBtn': 'សម្គាល់ថាបានបញ្ចប់',
     'lessonsUI.completedBtn': 'បានបញ្ចប់',
+    'lessonsUI.bookmarkBtn': 'រក្សាទុកមេរៀន',
+    'lessonsUI.bookmarkedBtn': 'បានរក្សាទុក',
     'lessonsUI.prevLesson': 'មេរៀនមុន',
     'lessonsUI.nextLesson': 'មេរៀនបន្ទាប់',
+
+    'lessonsUI.jumpConcept': 'គោលគំនិត',
+    'lessonsUI.jumpCode': 'កូដ និង 3D',
+    'lessonsUI.jumpVisualSteps': 'តាមដានជំហាន',
+    'lessonsUI.jumpMistakes': 'កំហុសញឹកញាប់',
+    'lessonsUI.jumpExercise': 'លំហាត់',
+    'lessonsUI.jumpNotes': 'កំណត់ចំណាំ',
 
     'lessonsUI.secObjectives': '១. គោលបំណងសិក្សា (Learning Objectives)',
     'lessonsUI.secConcept': '២. តើគោលគំនិតនេះជាអ្វី?',
@@ -477,6 +539,44 @@ export const TRANSLATIONS = {
     'lessonsUI.avoidLabel': 'គួរជៀសវាង',
     'lessonsUI.correctLabel': 'ត្រឹមត្រូវជាង',
     'lessonsUI.loadExerciseBtn': 'បញ្ចូលលំហាត់ទៅក្នុងកម្មវិធីកូដ',
+
+    /* Editor Layout & 3D Controls (Khmer) */
+    'lessonsUI.layoutModeAria': 'ទម្រង់ផ្ទៃការងារកូដ និង 3D',
+    'lessonsUI.layoutSplit': 'ចែកស្មើ',
+    'lessonsUI.layoutEditor': 'ពង្រីកកូដ',
+    'lessonsUI.layoutPreview': 'ពង្រីក 3D',
+    'lessonsUI.layoutResizeAria': 'អូសដើម្បីប្តូរទំហំប្រអប់កូដ និងផ្ទៃ 3D',
+    'lessonsUI.resetViewBtn': 'កំណត់មុំដើម',
+    'lessonsUI.autoSpinOn': 'ផ្អាកបង្វិល',
+    'lessonsUI.autoSpinOff': 'បង្វិលស្វ័យប្រវត្តិ',
+
+    /* Visual Code Explanation Stepper (Khmer) */
+    'lessonsUI.visualStepperTitle': 'ការតាមដានដំណើរការកូដជាជំហានៗ',
+    'lessonsUI.visualStepperDesc': 'មើលដំណើរការកូដម្តងមួយជំហាន និងពិនិត្យតម្លៃអថេរដែលកំពុងផ្លាស់ប្តូរ។',
+    'lessonsUI.stepOf': 'ជំហាន',
+    'lessonsUI.prevStep': 'មុន',
+    'lessonsUI.nextStep': 'បន្ទាប់',
+    'lessonsUI.playSteps': 'ចាក់ស្វ័យប្រវត្តិ',
+    'lessonsUI.pauseSteps': 'ផ្អាក',
+    'lessonsUI.resetSteps': 'ចាប់ផ្តើមវិញ',
+    'lessonsUI.variablesWatch': 'អថេរ និងស្ថានភាព',
+    'lessonsUI.noVarsAtStep': 'គ្មានអថេរផ្លាស់ប្តូរនៅជួរនេះទេ។',
+    'lessonsUI.lineLabel': 'ជួរ',
+
+    /* XYZ Coordinate Visualizer (Khmer) */
+    'lessonsUI.xyzTitle': 'ឧបករណ៍មើលកូអរដោនេ X, Y, Z',
+    'lessonsUI.xyzShowAxes': 'បង្ហាញអ័ក្ស X/Y/Z',
+    'lessonsUI.xyzCenterBtn': 'កណ្តាល (0, 0, 0)',
+    'lessonsUI.xyzCodeHint': 'ទីតាំង Three.js ផ្ទាល់៖',
+
+    /* Personal Learning Notes (Khmer) */
+    'lessonsUI.notesTitle': 'កំណត់ចំណាំសិក្សាផ្ទាល់ខ្លួន',
+    'lessonsUI.notesDesc': 'សរសេរចំណាំ សំណួរ ឬកូដសំខាន់ៗសម្រាប់មេរៀននេះ។ រក្សាទុកដោយស្វ័យប្រវត្តិក្នុង Browser។',
+    'lessonsUI.notesPlaceholder': 'សរសេរកំណត់ចំណាំរបស់អ្នកសម្រាប់ដំណាក់កាលនេះ...',
+    'lessonsUI.saveNoteBtn': 'រក្សាទុកចំណាំ',
+    'lessonsUI.clearNoteBtn': 'សម្អាត',
+    'lessonsUI.noteSaved': 'បានរក្សាទុក',
+    'lessonsUI.noteEmpty': 'មិនទាន់មានចំណាំ',
 
     'playground.stageNoticeBadge': 'ផ្ទៃ UI រួចរាល់ · ទិដ្ឋភាពសាកល្បង',
     'playground.title': 'ផ្ទៃការងារ 3D Playground',
