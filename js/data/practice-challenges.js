@@ -1,5 +1,5 @@
 /**
- * Priority 5 — Bilingual Practice Challenges Data (c1, c2, c3)
+ * Bilingual Practice Challenges Data (c1–c6)
  * Each challenge includes starter code, hints, bilingual explanations,
  * and an isolated validation test script run inside the safe sandbox.
  */
@@ -169,6 +169,182 @@ console.log(handleKeyDirection("ArrowRight", cam));`,
       WRONG_KEYS: {
         en: 'Check all 4 arrow keys: ArrowRight (+1 x), ArrowLeft (-1 x), ArrowUp (+1 y), ArrowDown (-1 y).',
         km: 'សូមពិនិត្យគ្រាប់ចុចទាំង ៤៖ ArrowRight (+1 x), ArrowLeft (-1 x), ArrowUp (+1 y), ArrowDown (-1 y)។'
+      }
+    }
+  },
+
+  c4: {
+    id: 'c4',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c4Meta',
+    title: {
+      en: 'Order Total Calculator',
+      km: 'គណនាតម្លៃសរុបការបញ្ជាទិញ'
+    },
+    instructions: {
+      en: 'Write a function calculateOrderTotal(subtotal, discountPercent = 10, deliveryFee = 2) that returns the final total: subtotal minus the discount plus deliveryFee.',
+      km: 'សរសេរ Function ឈ្មោះ calculateOrderTotal(subtotal, discountPercent = 10, deliveryFee = 2) ដែលត្រឡប់តម្លៃចុងក្រោយ៖ subtotal ដកប្រាក់បញ្ចុះតម្លៃ រួចបូក deliveryFee។'
+    },
+    hint: {
+      en: 'Compute const discount = subtotal * (discountPercent / 100); then return subtotal - discount + deliveryFee;',
+      km: 'គណនា const discount = subtotal * (discountPercent / 100); រួច return subtotal - discount + deliveryFee;'
+    },
+    explanation: {
+      en: 'Using default parameters (discountPercent = 10, deliveryFee = 2) makes your function flexible for callers who omit optional arguments, while returning a pure number makes it easy to reuse.',
+      km: 'ការប្រើ Default Parameters (discountPercent = 10, deliveryFee = 2) ធ្វើឱ្យ Function បត់បែនបានងាយស្រួល ទោះបីអ្នកហៅប្រើមិនបញ្ជូន Arguments ខ្លះក៏ដោយ។'
+    },
+    starterCode: `function calculateOrderTotal(subtotal, discountPercent = 10, deliveryFee = 2) {
+  // TODO: Subtract discountPercent of subtotal, then add deliveryFee
+  return subtotal;
+}
+
+console.log("Default:", calculateOrderTotal(100));
+console.log("25% off:", calculateOrderTotal(200, 25));`,
+    validationHarness: `
+;(() => {
+  if (typeof calculateOrderTotal !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const a = calculateOrderTotal(100);
+  const b = calculateOrderTotal(200, 25);
+  const c = calculateOrderTotal(50, 0, 5);
+  const ok = a === 92 && b === 152 && c === 55;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_RESULT');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named calculateOrderTotal(subtotal, discountPercent = 10, deliveryFee = 2).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា calculateOrderTotal(subtotal, discountPercent = 10, deliveryFee = 2)។'
+      },
+      WRONG_RESULT: {
+        en: 'Check your formula and defaults: calculateOrderTotal(100) should return 92, and calculateOrderTotal(200, 25) should return 152.',
+        km: 'សូមពិនិត្យរូបមន្ត និងតម្លៃលំនាំដើម៖ calculateOrderTotal(100) ត្រូវបាន 92 និង calculateOrderTotal(200, 25) ត្រូវបាន 152។'
+      }
+    }
+  },
+
+  c5: {
+    id: 'c5',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c5Meta',
+    title: {
+      en: 'Passing Score Pipeline',
+      km: 'គណនាពិន្ទុជាប់ដោយ Array Pipeline'
+    },
+    instructions: {
+      en: 'Write getBoostedTotal(scores) using filter(), map(), and reduce(): keep scores >= 60, add +5 to each passing score, and return their total sum without mutating the original array.',
+      km: 'សរសេរ getBoostedTotal(scores) ដោយប្រើ filter(), map() និង reduce()៖ ជ្រើសយកពិន្ទុ >= 60, បូក +5 លើពិន្ទុជាប់នីមួយៗ រួចត្រឡប់ផលបូកសរុប ដោយមិនកែ Array ដើម។'
+    },
+    hint: {
+      en: 'Chain scores.filter((s) => s >= 60).map((s) => s + 5).reduce((sum, s) => sum + s, 0);',
+      km: 'ភ្ជាប់ Method តគ្នា៖ scores.filter((s) => s >= 60).map((s) => s + 5).reduce((sum, s) => sum + s, 0);'
+    },
+    explanation: {
+      en: 'Chaining filter(), map(), and reduce() builds a clean, non-mutating data pipeline that handles empty arrays safely when reduce() starts from 0.',
+      km: 'ការភ្ជាប់ filter(), map() និង reduce() បង្កើតជាដំណើរការទិន្នន័យស្អាត មិនកែ Array ដើម និងមានសុវត្ថិភាពសូម្បីពេល Array ទទេ។'
+    },
+    starterCode: `function getBoostedTotal(scores) {
+  // TODO: filter >= 60, map +5, reduce sum starting from 0
+  return 0;
+}
+
+const sample = [45, 60, 80, 50, 95];
+console.log("Boosted total:", getBoostedTotal(sample));`,
+    validationHarness: `
+;(() => {
+  if (typeof getBoostedTotal !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const input = [45, 60, 80, 50, 95];
+  const snapshot = JSON.stringify(input);
+  const res1 = getBoostedTotal(input);
+  const res2 = getBoostedTotal([]);
+  const untouched = JSON.stringify(input) === snapshot;
+  const ok = res1 === 250 && res2 === 0 && untouched;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_PIPELINE');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named getBoostedTotal(scores).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា getBoostedTotal(scores)។'
+      },
+      WRONG_PIPELINE: {
+        en: 'For [45, 60, 80, 50, 95], passing scores (+5) are [65, 85, 100] -> total 250, and [] -> 0 without mutating scores.',
+        km: 'សម្រាប់ [45, 60, 80, 50, 95] ពិន្ទុជាប់បូក 5 គឺ [65, 85, 100] -> សរុប 250 និង [] -> 0 ដោយមិនកែ scores ដើម។'
+      }
+    }
+  },
+
+  c6: {
+    id: 'c6',
+    difficulty: 'intermediate',
+    metaKey: 'practicePage.c6Meta',
+    title: {
+      en: '3D Scene Catalog Summary',
+      km: 'សង្ខេបបញ្ជីវត្ថុ 3D Catalog'
+    },
+    instructions: {
+      en: 'Write summarizeCatalog(items) that filters items where inStock === true and returns an object { count, totalValue, names } with the count, sum of price, and array of name strings.',
+      km: 'សរសេរ summarizeCatalog(items) ដែលជ្រើសយកតែទំនិញមាន inStock === true ហើយត្រឡប់ Object { count, totalValue, names } ដែលមានចំនួន ផលបូកតម្លៃ និង Array ឈ្មោះ។'
+    },
+    hint: {
+      en: 'First const available = items.filter((i) => i.inStock === true); then return { count: available.length, totalValue: available.reduce((s, i) => s + i.price, 0), names: available.map((i) => i.name) };',
+      km: 'ដំបូង const available = items.filter((i) => i.inStock === true); រួច return { count: available.length, totalValue: available.reduce((s, i) => s + i.price, 0), names: available.map((i) => i.name) };'
+    },
+    explanation: {
+      en: 'Combining Arrays of Objects with filter(), map(), and reduce() lets you transform raw records into structured summary objects ready for UI cards or dashboards.',
+      km: 'ការផ្សំ Arrays of Objects ជាមួយ filter(), map() និង reduce() ជួយបម្លែងទិន្នន័យឆៅទៅជា Object សង្ខេបសម្រាប់បង្ហាញលើ Dashboard ឬ UI។'
+    },
+    starterCode: `function summarizeCatalog(items) {
+  // TODO: Filter inStock === true, then return { count, totalValue, names }
+  return { count: 0, totalValue: 0, names: [] };
+}
+
+const catalog = [
+  { name: "Cube", price: 15, inStock: true },
+  { name: "Pyramid", price: 40, inStock: false },
+  { name: "Torus", price: 20, inStock: true }
+];
+
+console.log(summarizeCatalog(catalog));`,
+    validationHarness: `
+;(() => {
+  if (typeof summarizeCatalog !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const sample = [
+    { name: 'Cube', price: 15, inStock: true },
+    { name: 'Pyramid', price: 40, inStock: false },
+    { name: 'Torus', price: 20, inStock: true }
+  ];
+  const res = summarizeCatalog(sample);
+  const emptyRes = summarizeCatalog([{ name: 'X', price: 10, inStock: false }]);
+  const ok =
+    res &&
+    res.count === 2 &&
+    res.totalValue === 35 &&
+    Array.isArray(res.names) &&
+    res.names.length === 2 &&
+    res.names[0] === 'Cube' &&
+    res.names[1] === 'Torus' &&
+    emptyRes &&
+    emptyRes.count === 0 &&
+    emptyRes.totalValue === 0 &&
+    Array.isArray(emptyRes.names) &&
+    emptyRes.names.length === 0;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_SUMMARY');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named summarizeCatalog(items).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា summarizeCatalog(items)។'
+      },
+      WRONG_SUMMARY: {
+        en: 'Return { count, totalValue, names } using only items where inStock === true (expected count: 2, totalValue: 35, names: ["Cube", "Torus"]).',
+        km: 'ត្រឡប់ { count, totalValue, names } ដោយយកតែទំនិញមាន inStock === true (ត្រូវបាន count: 2, totalValue: 35, names: ["Cube", "Torus"])។'
       }
     }
   }
