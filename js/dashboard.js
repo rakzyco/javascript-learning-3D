@@ -1,6 +1,6 @@
 /**
  * Dashboard & Workspace Interactions Module
- * Handles category filtering, lesson/practice filtering, modal previews,
+ * Handles category filtering, lesson/practice filtering, accessible modal previews,
  * interactive CSS 3D cube controls, and toast notifications.
  */
 
@@ -12,6 +12,31 @@ const MOTION_STORAGE_KEY = 'js3d_reduced_motion';
 let toastTimer = null;
 let cubePaused = false;
 let cubeWireframe = false;
+let lastFocusedElement = null;
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Gracefully ignore storage errors in restricted browsing contexts
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Gracefully ignore storage errors
+  }
+}
 
 export function showToast(message) {
   const toast = document.getElementById('toast');
@@ -26,14 +51,17 @@ export function showToast(message) {
   }, 2400);
 }
 
-/* ---------- Modal Preview ---------- */
+/* ---------- Accessible Modal Preview ---------- */
 function openPreviewModal({ badgeKey, titleKey, descKey }) {
   const modal = document.getElementById('preview-modal');
   const badge = document.getElementById('modal-badge');
   const title = document.getElementById('modal-title');
   const desc = document.getElementById('modal-desc');
+  const closeBtn = document.getElementById('modal-close-btn');
 
   if (!modal || !badge || !title || !desc) return;
+
+  lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   badge.setAttribute('data-i18n', badgeKey);
   badge.textContent = t(badgeKey);
@@ -43,17 +71,26 @@ function openPreviewModal({ badgeKey, titleKey, descKey }) {
   desc.textContent = t(descKey);
 
   modal.hidden = false;
+  if (closeBtn) closeBtn.focus();
 }
 
 function closePreviewModal() {
   const modal = document.getElementById('preview-modal');
-  if (modal) modal.hidden = true;
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+    lastFocusedElement = null;
+  }
 }
 
 /* ---------- Category & Catalog Filters ---------- */
 function filterDashboardCategories(group) {
   document.querySelectorAll('#dashboard-category-filters .filter-pill').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.categoryFilter === group);
+    const isActive = btn.dataset.categoryFilter === group;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
 
   document.querySelectorAll('#dashboard-category-grid .category-card').forEach((card) => {
@@ -64,7 +101,9 @@ function filterDashboardCategories(group) {
 
 export function filterLessons(category) {
   document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lessonFilter === category);
+    const isActive = btn.dataset.lessonFilter === category;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
 
   document.querySelectorAll('#lessons-grid .lesson-card').forEach((card) => {
@@ -75,7 +114,9 @@ export function filterLessons(category) {
 
 function filterPractice(difficulty) {
   document.querySelectorAll('#practice-filter-bar .filter-pill').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.practiceFilter === difficulty);
+    const isActive = btn.dataset.practiceFilter === difficulty;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
 
   document.querySelectorAll('#practice-grid .practice-card').forEach((card) => {
@@ -125,12 +166,12 @@ export function syncCubeControlsUI() {
 
 export function setReducedMotion(paused) {
   cubePaused = Boolean(paused);
-  localStorage.setItem(MOTION_STORAGE_KEY, String(cubePaused));
+  writeStorage(MOTION_STORAGE_KEY, String(cubePaused));
   syncCubeControlsUI();
 }
 
 export function resetMotionPreference() {
-  localStorage.removeItem(MOTION_STORAGE_KEY);
+  removeStorage(MOTION_STORAGE_KEY);
   cubePaused = false;
   cubeWireframe = false;
   syncCubeControlsUI();
@@ -139,7 +180,7 @@ export function resetMotionPreference() {
 /* ---------- Initialize All Dashboard & View Interactions ---------- */
 export function initDashboardInteractions() {
   // Restore reduced motion preference
-  cubePaused = localStorage.getItem(MOTION_STORAGE_KEY) === 'true';
+  cubePaused = readStorage(MOTION_STORAGE_KEY) === 'true';
   syncCubeControlsUI();
 
   // Dashboard category filter tabs
@@ -168,11 +209,9 @@ export function initDashboardInteractions() {
     }
   });
 
-  // Continue / Resume Lesson buttons -> jump to active lesson preview
+  // Preview Current Lesson buttons -> open active lesson preview directly
   document.querySelectorAll('[data-action="continue-lesson"]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      navigateTo('lessons');
-      filterLessons('dom');
       openPreviewModal({
         badgeKey: 'modal.lessonBadge',
         titleKey: 'lessons.l5Title',
@@ -265,7 +304,7 @@ export function initDashboardInteractions() {
     pgResetBtn.addEventListener('click', () => {
       cubePaused = false;
       cubeWireframe = false;
-      localStorage.setItem(MOTION_STORAGE_KEY, 'false');
+      writeStorage(MOTION_STORAGE_KEY, 'false');
       syncCubeControlsUI();
       showToast(t('toast.cubeReset'));
     });

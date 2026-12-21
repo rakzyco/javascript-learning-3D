@@ -1,16 +1,50 @@
 /**
- * Language Module — Centralized EN / KH (Khmer) translations & localStorage persistence.
+ * Language Module — Centralized EN / KH (Khmer) translations & safe localStorage persistence.
  * Technical terms (JavaScript, Three.js, DOM, Array, Object, Function, Animation) are kept in English where appropriate.
  */
 
 const LANG_STORAGE_KEY = 'js3d_lang';
 const DEFAULT_LANG = 'en';
 
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Gracefully ignore storage errors in restricted browsing contexts
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Gracefully ignore storage errors
+  }
+}
+
 export const TRANSLATIONS = {
   en: {
     'brand.tag': '3D Dev Platform',
     'sidebar.toggle': 'Collapse or expand sidebar',
     'sidebar.stageBadge': 'Stage 1 · UI Foundation',
+
+    'aria.primaryNav': 'Primary Navigation',
+    'aria.openNav': 'Open navigation menu',
+    'aria.closeNav': 'Close navigation menu',
+    'aria.langSwitcher': 'Language switcher',
+    'aria.cubePreview': 'Interactive CSS 3D Cube Preview',
+    'aria.filterCategories': 'Filter categories',
+    'aria.filterLessons': 'Filter lessons',
+    'aria.filterPractice': 'Filter practice challenges',
+    'aria.weeklyChart': 'Weekly study minutes chart',
 
     'nav.dashboard': 'Dashboard',
     'nav.learningPath': 'Learning Path',
@@ -33,6 +67,7 @@ export const TRANSLATIONS = {
     'common.viewAll': 'View all',
     'common.continue': 'Continue',
     'common.close': 'Close',
+    'common.demoData': 'Sample Data',
 
     'status.completed': 'Completed',
     'status.inProgress': 'In Progress',
@@ -45,8 +80,8 @@ export const TRANSLATIONS = {
 
     'dashboard.welcomeBadge': 'Interactive JavaScript 3D Track',
     'dashboard.welcomeTitle': 'Welcome back, Developer',
-    'dashboard.welcomeDesc': 'Master core JavaScript concepts and build interactive Three.js 3D scenes step by step. Pick up where you left off or explore a learning category.',
-    'dashboard.resumeBtn': 'Resume Lesson',
+    'dashboard.welcomeDesc': 'Master core JavaScript concepts and build interactive Three.js 3D scenes step by step. Explore the Stage 1 UI foundation and preview upcoming tracks.',
+    'dashboard.resumeBtn': 'Preview Current Lesson',
     'dashboard.openPlaygroundBtn': 'Preview 3D Playground',
     'dashboard.currentTrackLabel': 'Current Track',
     'dashboard.currentTrackValue': 'DOM & Interactive Logic',
@@ -54,10 +89,13 @@ export const TRANSLATIONS = {
     'dashboard.nextMilestoneValue': 'Three.js Scene Basics',
     'dashboard.progressOverview': 'Learning Progress Overview',
     'dashboard.continueLabel': 'Continue Learning',
+    'dashboard.continueMeta': 'Module 02 · 15 min',
     'dashboard.continueTitle': 'DOM Events & Interactive State',
     'dashboard.continueDesc': 'Learn how JavaScript Function handlers connect user input to real-time visual updates—the same pattern used to control Three.js cameras and objects.',
-    'dashboard.moduleProgress': 'Module progress',
+    'dashboard.moduleProgress': 'Module progress (sample)',
     'dashboard.playgroundLabel': '3D Playground Preview',
+    'dashboard.cssPreviewBadge': 'CSS 3D Visual Preview',
+    'dashboard.cubeHudLabel': 'CSS 3D Transform · Stage 1',
     'dashboard.launchWorkspace': 'Open Workspace',
     'dashboard.learningPaths': 'Learning Paths',
     'dashboard.categoriesTitle': 'JavaScript Learning Categories',
@@ -79,6 +117,19 @@ export const TRANSLATIONS = {
     'paths.domDesc': 'DOM manipulation, event loops, state updates, and modular ES6+ architecture.',
     'paths.threejsTitle': 'Three.js & 3D Animation',
     'paths.threejsDesc': '3D coordinates, lighting, meshes, materials, and smooth Animation loops.',
+
+    'modules.m01': '01. Variables & Types',
+    'modules.m02': '02. Function & Scope',
+    'modules.m03': '03. Array Methods',
+    'modules.m04': '04. Object & Prototypes',
+    'modules.m05': '05. DOM Selection',
+    'modules.m06': '06. Event Listeners',
+    'modules.m07': '07. State Patterns',
+    'modules.m08': '08. ES6 Modules',
+    'modules.m09': '09. 3D Coordinates',
+    'modules.m10': '10. Scene & Camera',
+    'modules.m11': '11. Materials & Lights',
+    'modules.m12': '12. Animation Loops',
 
     'categories.variablesTitle': 'Variables & Types',
     'categories.variablesDesc': 'Primitives, references, and clean state declarations.',
@@ -104,6 +155,7 @@ export const TRANSLATIONS = {
     'activity.item3Meta': '3D Playground · 2 days ago',
     'activity.item4Title': 'Completed: Function Closures & Callbacks',
     'activity.item4Meta': 'JavaScript Lessons · 4 days ago',
+    'activity.previewTag': 'Preview',
 
     'learningPathPage.title': 'Structured JavaScript to 3D Roadmap',
     'learningPathPage.desc': 'Follow a progressive curriculum designed to build strong JavaScript engineering habits before moving into interactive Three.js 3D graphics.',
@@ -117,22 +169,28 @@ export const TRANSLATIONS = {
     'lessonsPage.subtitle': 'Select a category to filter lessons. Interactive editor unlocks in Stage 2.',
     'lessonsPage.previewLessonBtn': 'Preview Lesson',
 
+    'lessons.l1Meta': 'Core · 12 min',
     'lessons.l1Title': 'Variables, Scope & Immutability',
     'lessons.l1Desc': 'Understand block scope with let and const to write predictable JavaScript.',
+    'lessons.l2Meta': 'Function · 15 min',
     'lessons.l2Title': 'Function Composition & Closures',
     'lessons.l2Desc': 'Write modular functions and closures to encapsulate reusable behavior.',
+    'lessons.l3Meta': 'Array · 18 min',
     'lessons.l3Title': 'Array Methods for Data Transformation',
     'lessons.l3Desc': 'Use map, filter, and reduce to process lists and coordinate data cleanly.',
+    'lessons.l4Meta': 'Object · 16 min',
     'lessons.l4Title': 'Object Modeling & Destructuring',
     'lessons.l4Desc': 'Model 3D positions, rotations, and configuration objects cleanly.',
+    'lessons.l5Meta': 'DOM · 15 min',
     'lessons.l5Title': 'DOM Events & Interactive State',
     'lessons.l5Desc': 'Connect user controls and event listeners to live UI state changes.',
+    'lessons.l6Meta': 'Three.js · 20 min',
     'lessons.l6Title': 'Three.js Scene, Camera & Animation',
     'lessons.l6Desc': 'Prepare for Stage 2 by learning how scenes, meshes, and Animation frames work.',
 
     'playground.stageNoticeBadge': 'UI Shell Ready · Stage 1',
     'playground.title': '3D Playground Workspace',
-    'playground.desc': 'This layout reserves the split-pane workspace for the live JavaScript code editor and Three.js WebGL viewport in upcoming stages. Test the interactive CSS 3D preview controls below.',
+    'playground.desc': 'This layout reserves the split-pane workspace for the live JavaScript code editor and Three.js WebGL viewport in upcoming stages. The cube below is a pure CSS 3D visual preview (no Three.js engine loaded yet).',
     'playground.editorStageBadge': 'Editor in Stage 2',
     'playground.viewportLabel': 'Viewport Preview (CSS 3D)',
     'playground.pauseMotion': 'Pause Motion',
@@ -146,13 +204,17 @@ export const TRANSLATIONS = {
     'practicePage.beginner': 'Beginner',
     'practicePage.intermediate': 'Intermediate',
     'practicePage.viewChallenge': 'View Challenge',
+    'practicePage.c1Meta': 'Array · 10 min',
     'practicePage.c1Title': 'Filter Active 3D Objects',
     'practicePage.c1Desc': 'Use Array.filter to return only visible meshes from a scene list.',
+    'practicePage.c2Meta': 'Object · 12 min',
     'practicePage.c2Title': 'Vector3 Position Updater',
     'practicePage.c2Desc': 'Write a Function that updates an Object containing x, y, and z coordinates.',
+    'practicePage.c3Meta': 'DOM · 15 min',
     'practicePage.c3Title': 'Keyboard Camera Controller',
     'practicePage.c3Desc': 'Handle keydown events to adjust direction state without memory leaks.',
 
+    'progressPage.demoNotice': 'The metrics and charts below use sample data for the Stage 1 UI foundation. Real learning progress tracking will be connected in later stages.',
     'progressPage.skillBreakdown': 'Skill Mastery Breakdown',
     'progressPage.skillCore': 'Variables & Function',
     'progressPage.skillData': 'Array & Object',
@@ -160,6 +222,14 @@ export const TRANSLATIONS = {
     'progressPage.skillThree': 'Three.js & Animation',
     'progressPage.weeklyStudy': 'Weekly Study Activity',
     'progressPage.weeklyDesc': 'Minutes spent practicing JavaScript concepts over the past 7 days.',
+
+    'days.mon': 'M',
+    'days.tue': 'T',
+    'days.wed': 'W',
+    'days.thu': 'T',
+    'days.fri': 'F',
+    'days.sat': 'S',
+    'days.sun': 'S',
 
     'settingsPage.appearanceTitle': 'Appearance',
     'settingsPage.appearanceDesc': 'Choose your preferred color theme. Changes are saved automatically.',
@@ -193,6 +263,16 @@ export const TRANSLATIONS = {
     'sidebar.toggle': 'បង្រួម ឬ ពង្រីករបារចំហៀង',
     'sidebar.stageBadge': 'ដំណាក់កាលទី ១ · មូលដ្ឋាន UI',
 
+    'aria.primaryNav': 'ម៉ឺនុយរុករកចម្បង',
+    'aria.openNav': 'បើកម៉ឺនុយរុករក',
+    'aria.closeNav': 'បិទម៉ឺនុយរុករក',
+    'aria.langSwitcher': 'ប៊ូតុងប្តូរភាសា',
+    'aria.cubePreview': 'ទិដ្ឋភាពគូប CSS 3D អន្តរកម្ម',
+    'aria.filterCategories': 'ចម្រោះប្រភេទមេរៀន',
+    'aria.filterLessons': 'ចម្រោះមេរៀន',
+    'aria.filterPractice': 'ចម្រោះលំហាត់អនុវត្តន៍',
+    'aria.weeklyChart': 'គំនូសតាងនាទីសិក្សាប្រចាំសប្តាហ៍',
+
     'nav.dashboard': 'ផ្ទាំងគ្រប់គ្រង',
     'nav.learningPath': 'ផ្លូវសិក្សា',
     'nav.lessons': 'មេរៀន JavaScript',
@@ -214,6 +294,7 @@ export const TRANSLATIONS = {
     'common.viewAll': 'មើលទាំងអស់',
     'common.continue': 'បន្តសិក្សា',
     'common.close': 'បិទ',
+    'common.demoData': 'ទិន្នន័យសាកល្បង',
 
     'status.completed': 'បានបញ្ចប់',
     'status.inProgress': 'កំពុងសិក្សា',
@@ -226,8 +307,8 @@ export const TRANSLATIONS = {
 
     'dashboard.welcomeBadge': 'កម្មវិធីសិក្សា JavaScript 3D អន្តរកម្ម',
     'dashboard.welcomeTitle': 'សូមស្វាគមន៍ការត្រឡប់មកវិញ, អ្នកអភិវឌ្ឍន៍',
-    'dashboard.welcomeDesc': 'ស្ទាត់ជំនាញគោលគំនិតស្នូលនៃ JavaScript និងបង្កើតឈុត 3D អន្តរកម្មជាមួយ Three.js ជាជំហានៗ។ បន្តមេរៀនដែលអ្នកបានផ្អាក ឬជ្រើសរើសប្រភេទមេរៀនខាងក្រោម។',
-    'dashboard.resumeBtn': 'បន្តមេរៀន',
+    'dashboard.welcomeDesc': 'ស្ទាត់ជំនាញគោលគំនិតស្នូលនៃ JavaScript និងបង្កើតឈុត 3D អន្តរកម្មជាមួយ Three.js ជាជំហានៗ។ ស្វែងយល់ពីមូលដ្ឋាន UI ដំណាក់កាលទី ១ និងមើលផ្លូវសិក្សាខាងក្រោម។',
+    'dashboard.resumeBtn': 'មើលមេរៀនបច្ចុប្បន្ន',
     'dashboard.openPlaygroundBtn': 'មើលកន្លែងសាកល្បង 3D',
     'dashboard.currentTrackLabel': 'ផ្លូវសិក្សាបច្ចុប្បន្ន',
     'dashboard.currentTrackValue': 'DOM និងតក្កវិជ្ជាអន្តរកម្ម',
@@ -235,10 +316,13 @@ export const TRANSLATIONS = {
     'dashboard.nextMilestoneValue': 'មូលដ្ឋានឈុត Three.js',
     'dashboard.progressOverview': 'ទិដ្ឋភាពទូទៅនៃវឌ្ឍនភាពសិក្សា',
     'dashboard.continueLabel': 'បន្តការសិក្សា',
+    'dashboard.continueMeta': 'ម៉ូឌុល ០២ · ១៥ នាទី',
     'dashboard.continueTitle': 'DOM Events និងស្ថានភាពអន្តរកម្ម',
     'dashboard.continueDesc': 'រៀនពីរបៀបដែល Function ក្នុង JavaScript ភ្ជាប់សកម្មភាពអ្នកប្រើប្រាស់ទៅនឹងការផ្លាស់ប្តូរលើអេក្រង់—ដែលជាគំរូដូចគ្នាសម្រាប់គ្រប់គ្រងកាមេរ៉ា និងវត្ថុក្នុង Three.js។',
-    'dashboard.moduleProgress': 'វឌ្ឍនភាពនៃម៉ូឌុល',
+    'dashboard.moduleProgress': 'វឌ្ឍនភាពម៉ូឌុល (សាកល្បង)',
     'dashboard.playgroundLabel': 'ទិដ្ឋភាពសាកល្បង 3D Playground',
+    'dashboard.cssPreviewBadge': 'ទិដ្ឋភាព CSS 3D',
+    'dashboard.cubeHudLabel': 'បម្លែង CSS 3D · ដំណាក់កាលទី ១',
     'dashboard.launchWorkspace': 'បើកផ្ទៃការងារ',
     'dashboard.learningPaths': 'ផ្លូវសិក្សា',
     'dashboard.categoriesTitle': 'ប្រភេទមេរៀន JavaScript',
@@ -260,6 +344,19 @@ export const TRANSLATIONS = {
     'paths.domDesc': 'ការគ្រប់គ្រង DOM, ព្រឹត្តិការណ៍, ការធ្វើបច្ចុប្បន្នភាពស្ថានភាព និងរចនាសម្ព័ន្ធម៉ូឌុល ES6+។',
     'paths.threejsTitle': 'Three.js និង 3D Animation',
     'paths.threejsDesc': 'កូអរដោនេ 3D, ពន្លឺ, រូបរាង, វត្ថុធាតុ និងវដ្ត Animation រលូន។',
+
+    'modules.m01': '០១. អថេរ និងប្រភេទទិន្នន័យ',
+    'modules.m02': '០២. Function និង Scope',
+    'modules.m03': '០៣. មេតូដ Array',
+    'modules.m04': '០៤. Object និង Prototypes',
+    'modules.m05': '០៥. ការជ្រើសរើស DOM',
+    'modules.m06': '០៦. Event Listeners',
+    'modules.m07': '០៧. គំរូគ្រប់គ្រងស្ថានភាព',
+    'modules.m08': '០៨. ម៉ូឌុល ES6',
+    'modules.m09': '០៩. កូអរដោនេ 3D',
+    'modules.m10': '១០. ឈុត និងកាមេរ៉ា',
+    'modules.m11': '១១. វត្ថុធាតុ និងពន្លឺ',
+    'modules.m12': '១២. វដ្ត Animation',
 
     'categories.variablesTitle': 'អថេរ និងប្រភេទទិន្នន័យ',
     'categories.variablesDesc': 'ប្រភេទទិន្នន័យមូលដ្ឋាន និងការប្រកាសអថេរយ៉ាងស្អាត។',
@@ -285,6 +382,7 @@ export const TRANSLATIONS = {
     'activity.item3Meta': 'កន្លែងសាកល្បង 3D · ២ ថ្ងៃមុន',
     'activity.item4Title': 'បានបញ្ចប់៖ Function Closures និង Callbacks',
     'activity.item4Meta': 'មេរៀន JavaScript · ៤ ថ្ងៃមុន',
+    'activity.previewTag': 'មើលជាមុន',
 
     'learningPathPage.title': 'ផែនទីសិក្សាពី JavaScript ទៅកាន់ 3D',
     'learningPathPage.desc': 'អនុវត្តតាមកម្មវិធីសិក្សាជាជំហានៗ ដើម្បីកសាងគ្រឹះសរសេរកូដ JavaScript ឱ្យរឹងមាំ មុននឹងឈានទៅកាន់ក្រាហ្វិក 3D ជាមួយ Three.js។',
@@ -298,22 +396,28 @@ export const TRANSLATIONS = {
     'lessonsPage.subtitle': 'ជ្រើសរើសប្រភេទដើម្បីចម្រោះមេរៀន។ កម្មវិធីសរសេរកូដផ្ទាល់នឹងបើកនៅដំណាក់កាលទី ២។',
     'lessonsPage.previewLessonBtn': 'មើលមេរៀនជាមុន',
 
+    'lessons.l1Meta': 'មូលដ្ឋាន · ១២ នាទី',
     'lessons.l1Title': 'អថេរ, Scope និងភាពមិនផ្លាស់ប្តូរ',
     'lessons.l1Desc': 'ស្វែងយល់ពីដែនកំណត់ជាមួយ let និង const ដើម្បីសរសេរ JavaScript ឱ្យច្បាស់លាស់។',
+    'lessons.l2Meta': 'Function · ១៥ នាទី',
     'lessons.l2Title': 'ការផ្សំ Function និង Closures',
     'lessons.l2Desc': 'សរសេរ Function ជាម៉ូឌុល និង Closure ដើម្បីរៀបចំមុខងារប្រើឡើងវិញបាន។',
+    'lessons.l3Meta': 'Array · ១៨ នាទី',
     'lessons.l3Title': 'មេតូដ Array សម្រាប់បំប្លែងទិន្នន័យ',
     'lessons.l3Desc': 'ប្រើ map, filter និង reduce ដើម្បីដំណើរការបញ្ជី និងទិន្នន័យកូអរដោនេ។',
+    'lessons.l4Meta': 'Object · ១៦ នាទី',
     'lessons.l4Title': 'ការរៀបចំ Object និង Destructuring',
     'lessons.l4Desc': 'កំណត់រចនាសម្ព័ន្ធទីតាំង 3D ការបង្វិល និងការកំណត់ Object ឱ្យមានរបៀប។',
+    'lessons.l5Meta': 'DOM · ១៥ នាទី',
     'lessons.l5Title': 'DOM Events និងស្ថានភាពអន្តរកម្ម',
     'lessons.l5Desc': 'ភ្ជាប់ប៊ូតុងបញ្ជា និង Event Listener ទៅនឹងការផ្លាស់ប្តូរស្ថានភាព UI ផ្ទាល់។',
+    'lessons.l6Meta': 'Three.js · ២០ នាទី',
     'lessons.l6Title': 'ឈុត Three.js កាមេរ៉ា និង Animation',
     'lessons.l6Desc': 'ត្រៀមសម្រាប់ដំណាក់កាលទី ២ ដោយសិក្សាពីឈុត វត្ថុ និងហ្វ្រេម Animation។',
 
     'playground.stageNoticeBadge': 'ផ្ទៃ UI រួចរាល់ · ដំណាក់កាលទី ១',
     'playground.title': 'ផ្ទៃការងារ 3D Playground',
-    'playground.desc': 'ទម្រង់នេះត្រូវបានរៀបចំទុកសម្រាប់កម្មវិធីសរសេរកូដ JavaScript ផ្ទាល់ និងផ្ទៃបង្ហាញ Three.js WebGL ក្នុងដំណាក់កាលបន្ទាប់។ អ្នកអាចសាកល្បងប៊ូតុងបញ្ជា CSS 3D ខាងក្រោមបាន។',
+    'playground.desc': 'ទម្រង់នេះត្រូវបានរៀបចំទុកសម្រាប់កម្មវិធីសរសេរកូដ JavaScript ផ្ទាល់ និងផ្ទៃបង្ហាញ Three.js WebGL ក្នុងដំណាក់កាលបន្ទាប់។ គូបខាងក្រោមគ្រាន់តែជាទិដ្ឋភាព CSS 3D ប៉ុណ្ណោះ (មិនទាន់ផ្ទុកម៉ាស៊ីន Three.js ទេ)។',
     'playground.editorStageBadge': 'កម្មវិធីកូដនៅដំណាក់កាលទី ២',
     'playground.viewportLabel': 'ផ្ទៃបង្ហាញសាកល្បង (CSS 3D)',
     'playground.pauseMotion': 'ផ្អាកចលនា',
@@ -327,13 +431,17 @@ export const TRANSLATIONS = {
     'practicePage.beginner': 'កម្រិតដំបូង',
     'practicePage.intermediate': 'កម្រិតមធ្យម',
     'practicePage.viewChallenge': 'មើលលំហាត់',
+    'practicePage.c1Meta': 'Array · ១០ នាទី',
     'practicePage.c1Title': 'ចម្រោះវត្ថុ 3D ដែលកំពុងបង្ហាញ',
     'practicePage.c1Desc': 'ប្រើ Array.filter ដើម្បីជ្រើសរើសតែវត្ថុដែលមើលឃើញពីបញ្ជីឈុត។',
+    'practicePage.c2Meta': 'Object · ១២ នាទី',
     'practicePage.c2Title': 'ធ្វើបច្ចុប្បន្នភាពទីតាំង Vector3',
     'practicePage.c2Desc': 'សរសេរ Function ដែលធ្វើបច្ចុប្បន្នភាព Object ដែលមានកូអរដោនេ x, y និង z។',
+    'practicePage.c3Meta': 'DOM · ១៥ នាទី',
     'practicePage.c3Title': 'បញ្ជាកាមេរ៉ាតាមក្តារចុច',
     'practicePage.c3Desc': 'គ្រប់គ្រងព្រឹត្តិការណ៍ keydown ដើម្បីប្តូរទិសដៅដោយមិនបង្កបញ្ហាអង្គចងចាំ។',
 
+    'progressPage.demoNotice': 'តួលេខ និងគំនូសតាងខាងក្រោមជាទិន្នន័យសាកល្បងសម្រាប់មូលដ្ឋាន UI ដំណាក់កាលទី ១។ ការតាមដានវឌ្ឍនភាពសិក្សាពិតប្រាកដនឹងត្រូវភ្ជាប់នៅដំណាក់កាលបន្ទាប់។',
     'progressPage.skillBreakdown': 'ការវិភាគកម្រិតជំនាញ',
     'progressPage.skillCore': 'អថេរ និង Function',
     'progressPage.skillData': 'Array និង Object',
@@ -341,6 +449,14 @@ export const TRANSLATIONS = {
     'progressPage.skillThree': 'Three.js និង Animation',
     'progressPage.weeklyStudy': 'សកម្មភាពសិក្សាប្រចាំសប្តាហ៍',
     'progressPage.weeklyDesc': 'ចំនួននាទីដែលបានអនុវត្តន៍គោលគំនិត JavaScript ក្នុងរយៈពេល ៧ ថ្ងៃចុងក្រោយ។',
+
+    'days.mon': 'ច',
+    'days.tue': 'អ',
+    'days.wed': 'ព',
+    'days.thu': 'ព្រ',
+    'days.fri': 'សុ',
+    'days.sat': 'ស',
+    'days.sun': 'អា',
 
     'settingsPage.appearanceTitle': 'រូបរាងផ្ទៃកម្មវិធី',
     'settingsPage.appearanceDesc': 'ជ្រើសរើសផ្ទៃពណ៌ដែលអ្នកចូលចិត្ត។ ការផ្លាស់ប្តូរត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ។',
@@ -371,7 +487,7 @@ export const TRANSLATIONS = {
 };
 
 export function getSavedLanguage() {
-  const saved = localStorage.getItem(LANG_STORAGE_KEY);
+  const saved = readStorage(LANG_STORAGE_KEY);
   return saved === 'km' || saved === 'en' ? saved : DEFAULT_LANG;
 }
 
@@ -388,7 +504,7 @@ export function applyLanguage(lang) {
   const validLang = lang === 'km' ? 'km' : 'en';
   document.documentElement.setAttribute('data-lang', validLang);
   document.documentElement.setAttribute('lang', validLang);
-  localStorage.setItem(LANG_STORAGE_KEY, validLang);
+  writeStorage(LANG_STORAGE_KEY, validLang);
 
   // Translate text nodes
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -402,6 +518,13 @@ export function applyLanguage(lang) {
     const key = el.getAttribute('data-i18n-title');
     const translated = t(key, validLang);
     if (translated) el.setAttribute('title', translated);
+  });
+
+  // Translate aria-label attributes for assistive technology
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-aria');
+    const translated = t(key, validLang);
+    if (translated) el.setAttribute('aria-label', translated);
   });
 
   // Sync language buttons (header + settings)
@@ -426,6 +549,6 @@ export function initLanguage(onLanguageChange) {
 }
 
 export function resetLanguage() {
-  localStorage.removeItem(LANG_STORAGE_KEY);
+  removeStorage(LANG_STORAGE_KEY);
   return applyLanguage(DEFAULT_LANG);
 }

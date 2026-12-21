@@ -1,19 +1,43 @@
 /**
- * Theme Module — Manages Dark/Light theme state and localStorage persistence.
+ * Theme Module — Manages Dark/Light theme state and safe localStorage persistence.
  */
 
 const THEME_STORAGE_KEY = 'js3d_theme';
 const DEFAULT_THEME = 'dark';
 
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Gracefully ignore storage errors in restricted browsing contexts
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Gracefully ignore storage errors
+  }
+}
+
 export function getSavedTheme() {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  const saved = readStorage(THEME_STORAGE_KEY);
   return saved === 'light' || saved === 'dark' ? saved : DEFAULT_THEME;
 }
 
 export function applyTheme(theme) {
   const validTheme = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', validTheme);
-  localStorage.setItem(THEME_STORAGE_KEY, validTheme);
+  writeStorage(THEME_STORAGE_KEY, validTheme);
 
   // Sync Settings theme option cards
   document.querySelectorAll('[data-theme-option]').forEach((btn) => {
@@ -56,6 +80,6 @@ export function initTheme(onThemeChange) {
 }
 
 export function resetTheme() {
-  localStorage.removeItem(THEME_STORAGE_KEY);
+  removeStorage(THEME_STORAGE_KEY);
   return applyTheme(DEFAULT_THEME);
 }

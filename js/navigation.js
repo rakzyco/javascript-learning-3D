@@ -7,6 +7,30 @@ import { t } from './language.js';
 
 const SIDEBAR_STORAGE_KEY = 'js3d_sidebar_collapsed';
 
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Gracefully ignore storage errors in restricted browsing contexts
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Gracefully ignore storage errors
+  }
+}
+
 const SECTION_META = {
   dashboard: { titleKey: 'nav.dashboard', subtitleKey: 'topbar.dashboardSubtitle' },
   'learning-path': { titleKey: 'nav.learningPath', subtitleKey: 'topbar.learningPathSubtitle' },
@@ -74,28 +98,31 @@ export function setSidebarCollapsed(collapsed) {
   if (collapseBtn) collapseBtn.setAttribute('aria-expanded', String(!collapsed));
   if (settingsToggle) settingsToggle.checked = collapsed;
 
-  localStorage.setItem(SIDEBAR_STORAGE_KEY, String(collapsed));
+  writeStorage(SIDEBAR_STORAGE_KEY, String(collapsed));
 }
 
 export function openMobileNav() {
   const appShell = document.getElementById('app-shell');
   const mobileBtn = document.getElementById('mobile-menu-btn');
+  const closeBtn = document.getElementById('sidebar-close-btn');
   if (appShell) appShell.classList.add('mobile-nav-open');
   if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'true');
   document.body.style.overflow = 'hidden';
+  if (closeBtn) closeBtn.focus();
 }
 
 export function closeMobileNav() {
   const appShell = document.getElementById('app-shell');
+  if (!appShell || !appShell.classList.contains('mobile-nav-open')) return;
   const mobileBtn = document.getElementById('mobile-menu-btn');
-  if (appShell) appShell.classList.remove('mobile-nav-open');
+  appShell.classList.remove('mobile-nav-open');
   if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
   document.body.style.overflow = '';
 }
 
 export function initNavigation() {
   // Restore collapsed sidebar preference
-  const savedCollapsed = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  const savedCollapsed = readStorage(SIDEBAR_STORAGE_KEY) === 'true';
   setSidebarCollapsed(savedCollapsed);
 
   // Primary sidebar nav buttons
@@ -155,12 +182,20 @@ export function initNavigation() {
   const backdrop = document.getElementById('sidebar-backdrop');
 
   if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileNav);
-  if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeMobileNav);
+  if (mobileCloseBtn) {
+    mobileCloseBtn.addEventListener('click', () => {
+      closeMobileNav();
+      if (mobileMenuBtn) mobileMenuBtn.focus();
+    });
+  }
   if (backdrop) backdrop.addEventListener('click', closeMobileNav);
 
-  // Close mobile nav on Escape
+  // Close mobile nav on Escape (only if preview modal is not open)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMobileNav();
+    const modal = document.getElementById('preview-modal');
+    if (e.key === 'Escape' && (!modal || modal.hidden)) {
+      closeMobileNav();
+    }
   });
 
   // Initial route
@@ -168,6 +203,6 @@ export function initNavigation() {
 }
 
 export function resetSidebar() {
-  localStorage.removeItem(SIDEBAR_STORAGE_KEY);
+  removeStorage(SIDEBAR_STORAGE_KEY);
   setSidebarCollapsed(false);
 }
