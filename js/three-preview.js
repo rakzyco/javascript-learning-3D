@@ -272,15 +272,33 @@ export class LessonThreeStage {
     this.emitTransform();
   }
 
+  disposeObject3D(obj) {
+    if (!obj) return;
+    if (Array.isArray(obj.children) && obj.children.length > 0) {
+      for (let i = obj.children.length - 1; i >= 0; i--) {
+        this.disposeObject3D(obj.children[i]);
+      }
+    }
+    if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+      obj.geometry.dispose();
+    }
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].forEach((k) => {
+          if (mat[k] && typeof mat[k].dispose === 'function') mat[k].dispose();
+        });
+        if (typeof mat.dispose === 'function') mat.dispose();
+      }
+    }
+  }
+
   clearGroup() {
     if (!this.group) return;
     while (this.group.children.length > 0) {
       const child = this.group.children[0];
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        if (child.material.map) child.material.map.dispose();
-        child.material.dispose();
-      }
+      this.disposeObject3D(child);
       this.group.remove(child);
     }
     this.primaryMesh = null;
@@ -1529,8 +1547,476 @@ export class LessonThreeStage {
         this.renderEventLoopScene(cmd.payload || {});
       } else if (cmd.action === 'syncWorker') {
         this.renderWorkerScene(cmd.payload || {});
+      } else if (cmd.action === 'syncDom') {
+        this.renderDomScene(cmd.payload || {});
+      } else if (cmd.action === 'syncCss') {
+        this.renderCssScene(cmd.payload || {});
+      } else if (cmd.action === 'syncThree') {
+        this.renderThreeTrackScene(cmd.payload || {});
       }
     }
+  }
+
+  createProceduralTexture(pattern = 'checker', repeat = 2) {
+    if (!THREE || typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    if (pattern === 'gradient') {
+      const grad = ctx.createLinearGradient(0, 0, 128, 128);
+      grad.addColorStop(0, '#3b82f6');
+      grad.addColorStop(0.5, '#8b5cf6');
+      grad.addColorStop(1, '#10b981');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+    } else if (pattern === 'grid') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, 120, 120);
+      ctx.beginPath();
+      ctx.moveTo(64, 0);
+      ctx.lineTo(64, 128);
+      ctx.moveTo(0, 64);
+      ctx.lineTo(128, 64);
+      ctx.stroke();
+    } else {
+      for (let y = 0; y < 4; y++) {
+        for (let x = 0; x < 4; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#e2e8f0' : '#3b82f6';
+          ctx.fillRect(x * 32, y * 32, 32, 32);
+        }
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeat, repeat);
+    return tex;
+  }
+
+  renderThreeTrackScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.group.scale.set(1, 1, 1);
+    this.autoSpin = false;
+
+    const mode = payload.mode || 'scene';
+    const hue = Number.isFinite(Number(payload.hue)) ? Number(payload.hue) : 230;
+    const accent = new THREE.Color().setHSL((hue % 360) / 360, 0.78, 0.55);
+
+    if (this.camera && Number.isFinite(Number(payload.cameraFov))) {
+      this.camera.fov = Math.max(25, Math.min(95, Number(payload.cameraFov)));
+      this.camera.updateProjectionMatrix();
+    }
+    if (this.camera && Number.isFinite(Number(payload.cameraZ))) {
+      this.camera.position.z = Math.max(2.5, Math.min(10, Number(payload.cameraZ)));
+    }
+
+    const makeGeo = (type) => {
+      if (type === 'sphere') return new THREE.SphereGeometry(0.85, 28, 28);
+      if (type === 'torus') return new THREE.TorusGeometry(0.75, 0.26, 18, 48);
+      if (type === 'cone') return new THREE.ConeGeometry(0.78, 1.45, 24);
+      if (type === 'icosahedron') return new THREE.IcosahedronGeometry(0.9, 1);
+      return new THREE.BoxGeometry(1.25, 1.25, 1.25);
+    };
+
+    const makeMat = (type, extra = {}) => {
+      const roughness = Number.isFinite(Number(payload.roughness)) ? Number(payload.roughness) : 0.35;
+      const metalness = Number.isFinite(Number(payload.metalness)) ? Number(payload.metalness) : 0.25;
+      if (type === 'wireframe') {
+        return new THREE.MeshBasicMaterial({ color: accent, wireframe: true, ...extra });
+      }
+      if (type === 'phong') {
+        return new THREE.MeshPhongMaterial({ color: accent, shininess: 90, ...extra });
+      }
+      if (type === 'physical') {
+        return new THREE.MeshPhysicalMaterial({ color: accent, roughness, metalness, clearcoat: 0.8, ...extra });
+      }
+      return new THREE.MeshStandardMaterial({ color: accent, roughness, metalness, ...extra });
+    };
+
+    if (mode === 'particles') {
+      const count = Math.max(40, Math.min(400, Number(payload.particleCount || 160)));
+      const spread = Math.max(1.5, Math.min(5.5, Number(payload.particleSpread || 3.2)));
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const theta = (i * 2.39996) % (Math.PI * 2);
+        const r = ((i + 1) / count) * spread * 0.7;
+        positions[i * 3] = Math.cos(theta) * r;
+        positions[i * 3 + 1] = (((i * 37) % 100) / 100 - 0.5) * spread * 0.7;
+        positions[i * 3 + 2] = Math.sin(theta) * r;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.09 });
+      const pts = new THREE.Points(geo, mat);
+      this.group.add(pts);
+      this.autoSpin = true;
+      this.spinSpeed = 0.008;
+      return;
+    }
+
+    if (mode === 'raycast') {
+      const targets = [
+        { id: 'mesh-left', x: -1.55, color: 0x3b82f6 },
+        { id: 'mesh-center', x: 0, color: 0x10b981 },
+        { id: 'mesh-right', x: 1.55, color: 0x8b5cf6 }
+      ];
+      targets.forEach((item) => {
+        const hit = payload.rayHitId === item.id;
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 0.85, 0.85),
+          new THREE.MeshStandardMaterial({
+            color: hit ? 0xf59e0b : item.color,
+            emissive: hit ? 0xf59e0b : item.color,
+            emissiveIntensity: hit ? 0.55 : 0.12,
+            roughness: 0.3
+          })
+        );
+        mesh.position.set(item.x, 0, 0);
+        mesh.scale.setScalar(hit ? 1.2 : 1);
+        this.group.add(mesh);
+      });
+      return;
+    }
+
+    if (mode === 'model') {
+      const modelGroup = new THREE.Group();
+      const preset = payload.modelPreset || 'satellite';
+      if (preset === 'robot') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.7), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.3 }));
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.25 }));
+        head.position.set(0, 0.9, 0);
+        modelGroup.add(body, head);
+      } else if (preset === 'spaceship') {
+        const hull = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.8, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.2 }));
+        hull.rotation.z = -Math.PI / 2;
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 2.0), new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.5, roughness: 0.3 }));
+        modelGroup.add(hull, wing);
+      } else {
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.9, 16), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 }));
+        const panelL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.65), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.4, roughness: 0.3 }));
+        panelL.position.set(-1.1, 0, 0);
+        const panelR = panelL.clone();
+        panelR.position.set(1.1, 0, 0);
+        modelGroup.add(core, panelL, panelR);
+      }
+      this.group.add(modelGroup);
+      this.autoSpin = true;
+      this.spinSpeed = 0.01;
+      return;
+    }
+
+    // Default mesh (scene, geometry, xyz, lighting, camera, texture, animation, postfx)
+    const extra = {};
+    if (mode === 'texture') {
+      const tex = this.createProceduralTexture(payload.texturePattern || 'checker', Number(payload.uvRepeat || 2));
+      if (tex) extra.map = tex;
+    }
+    if (mode === 'postfx') {
+      extra.emissive = accent;
+      extra.emissiveIntensity = Math.max(0, Math.min(1.5, Number(payload.bloomIntensity || 0.5)));
+    }
+    const mesh = new THREE.Mesh(makeGeo(payload.geometry || 'box'), makeMat(payload.material || 'standard', extra));
+    mesh.position.set(Number(payload.posX || 0), Number(payload.posY || 0), Number(payload.posZ || 0));
+    mesh.rotation.set(
+      (Number(payload.rotX || 0) * Math.PI) / 180,
+      (Number(payload.rotY || 0) * Math.PI) / 180,
+      (Number(payload.rotZ || 0) * Math.PI) / 180
+    );
+    mesh.scale.setScalar(Math.max(0.4, Math.min(2.0, Number(payload.scale || 1))));
+    this.primaryMesh = mesh;
+    this.group.add(mesh);
+
+    if (mode === 'lighting' || mode === 'scene') {
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 0.08, 3.2),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.1 })
+      );
+      floor.position.set(0, -1.25, 0);
+      this.group.add(floor);
+    }
+
+    if (mode === 'animation' && payload.animPlaying !== false) {
+      this.autoSpin = true;
+      this.spinSpeed = 0.012 * Math.max(0.2, Math.min(3, Number(payload.animSpeed || 1)));
+    }
+  }
+
+  renderCssScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.12;
+    this.targetRotX = 0.12;
+
+    const mode = payload.mode || 'transform';
+    const hue = Number.isFinite(Number(payload.hue)) ? Number(payload.hue) : 220;
+    const accentColor = new THREE.Color().setHSL((hue % 360) / 360, 0.78, 0.55);
+
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 0.08, 2.8),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.2 })
+    );
+    floor.position.set(0, -1.6, 0);
+    this.group.add(floor);
+
+    if (mode === 'boxmodel') {
+      const mScale = 1 + (Number(payload.margin || 12) / 60);
+      const bScale = 1 + (Number(payload.border || 4) / 30);
+      const pScale = 1 + (Number(payload.padding || 16) / 60);
+      const layers = [
+        { w: 2.6 * mScale, h: 1.8 * mScale, d: 0.16, z: -0.45, color: 0xf59e0b, opacity: 0.25 },
+        { w: 2.3 * bScale, h: 1.55 * bScale, d: 0.18, z: -0.15, color: 0x10b981, opacity: 0.35 },
+        { w: 2.0 * pScale, h: 1.3 * pScale, d: 0.2, z: 0.15, color: 0x3b82f6, opacity: 0.5 },
+        { w: 1.55, h: 0.95, d: 0.24, z: 0.45, color: 0x6366f1, opacity: 0.95 }
+      ];
+      layers.forEach((ly) => {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(ly.w, ly.h, ly.d),
+          new THREE.MeshStandardMaterial({
+            color: ly.color,
+            emissive: ly.color,
+            emissiveIntensity: 0.18,
+            transparent: ly.opacity < 0.95,
+            opacity: ly.opacity,
+            roughness: 0.35
+          })
+        );
+        mesh.position.set(0, 0.05, ly.z);
+        this.group.add(mesh);
+      });
+      return;
+    }
+
+    if (mode === 'raf') {
+      const track = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, 0.08, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+      );
+      track.position.set(0, 0, 0);
+      this.group.add(track);
+
+      const xPos = Math.max(-2.0, Math.min(2.0, (Number(payload.rafX || 0) / 100) * 2.0));
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.3 })
+      );
+      orb.position.set(xPos, 0.45, 0);
+      this.group.add(orb);
+      return;
+    }
+
+    if (mode === 'scroll') {
+      const visible = Number.isFinite(Number(payload.visibleCards)) ? Number(payload.visibleCards) : 2;
+      for (let i = 0; i < 3; i++) {
+        const isVis = i < visible;
+        const card = new THREE.Mesh(
+          new THREE.BoxGeometry(1.3, 0.72, 0.18),
+          new THREE.MeshStandardMaterial({
+            color: isVis ? 0x10b981 : 0x334155,
+            emissive: isVis ? 0x059669 : 0x0f172a,
+            emissiveIntensity: isVis ? 0.35 : 0.05,
+            roughness: 0.35
+          })
+        );
+        card.position.set((i - 1) * 1.65, isVis ? 0.2 : -0.35, 0);
+        this.group.add(card);
+      }
+      return;
+    }
+
+    // Default 'transform' / 'motion' / 'cssom': 3D card synchronized with CSS angles & scale
+    const card = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 1.45, 0.22),
+      new THREE.MeshStandardMaterial({
+        color: accentColor,
+        emissive: accentColor,
+        emissiveIntensity: 0.22,
+        roughness: 0.28,
+        metalness: 0.25
+      })
+    );
+    const tx = Math.max(-1.6, Math.min(1.6, Number(payload.translateX || 0) / 60));
+    const ty = Math.max(-0.9, Math.min(0.9, -Number(payload.translateY || 0) / 60));
+    const rx = (Number(payload.rotateX || 0) * Math.PI) / 180;
+    const ry = (Number(payload.rotateY || 0) * Math.PI) / 180;
+    const rz = (-Number(payload.rotateZ || 0) * Math.PI) / 180;
+    const sc = Math.max(0.5, Math.min(1.6, Number(payload.scale || 1)));
+    card.position.set(tx, ty + 0.15, 0);
+    card.rotation.set(rx, ry, rz);
+    card.scale.set(sc, sc, sc);
+    if (mode === 'motion' && payload.motionPlaying !== false) {
+      this.autoSpin = payload.keyframePreset === 'spin';
+      this.spinSpeed = 0.02;
+    }
+    this.group.add(card);
+  }
+
+  renderDomScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.16;
+    this.targetRotX = 0.14;
+
+    const mode = payload.mode || 'tree';
+    const rawNodes = Array.isArray(payload.nodes) && payload.nodes.length > 0
+      ? payload.nodes.slice(0, 12)
+      : [
+          { id: 'doc', tag: 'document', depth: 0, selected: false, matched: false },
+          { id: 'body', tag: 'body', depth: 1, selected: false, matched: false },
+          { id: 'app', tag: 'main', depth: 2, selected: true, matched: true },
+          { id: 'h1', tag: 'h1', depth: 3, selected: false, matched: false },
+          { id: 'ul', tag: 'ul', depth: 3, selected: false, matched: true }
+        ];
+
+    // Base glass platform
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(5.8, 0.1, 3.0),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.25 })
+    );
+    base.position.set(0, -1.65, 0);
+    this.group.add(base);
+
+    if (mode === 'events') {
+      // Concentric 3D DOM target/bubble layers with directional propagation beam
+      const layers = [
+        { label: 'window', radius: 2.1, y: -1.1, color: 0x3b82f6 },
+        { label: 'body', radius: 1.6, y: -0.45, color: 0x06b6d4 },
+        { label: 'section', radius: 1.15, y: 0.2, color: 0x10b981 },
+        { label: 'button', radius: 0.72, y: 0.85, color: 0xf59e0b }
+      ];
+      layers.forEach((layer, idx) => {
+        const ring = new THREE.Mesh(
+          new THREE.CylinderGeometry(layer.radius, layer.radius, 0.18, 28),
+          new THREE.MeshStandardMaterial({
+            color: layer.color,
+            emissive: layer.color,
+            emissiveIntensity: idx === 3 ? 0.35 : 0.14,
+            roughness: 0.35,
+            metalness: 0.2
+          })
+        );
+        ring.position.set(0, layer.y, 0);
+        this.group.add(ring);
+      });
+      const beamColor = payload.stopPropagation ? 0xef4444 : 0x22c55e;
+      const beamHeight = payload.stopPropagation ? 0.85 : 2.15;
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, beamHeight, 12),
+        new THREE.MeshStandardMaterial({ color: beamColor, emissive: beamColor, emissiveIntensity: 0.5 })
+      );
+      beam.position.set(0, payload.stopPropagation ? 0.55 : -0.1, 0);
+      this.group.add(beam);
+      return;
+    }
+
+    if (mode === 'storage') {
+      const count = Math.max(1, Math.min(8, Number(payload.storageCount || rawNodes.length || 3)));
+      for (let i = 0; i < count; i++) {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 0.55, 0.92),
+          new THREE.MeshStandardMaterial({
+            color: row === 0 ? 0x0ea5e9 : 0x8b5cf6,
+            emissive: row === 0 ? 0x0369a1 : 0x6d28d9,
+            emissiveIntensity: 0.22,
+            roughness: 0.3,
+            metalness: 0.25
+          })
+        );
+        cube.position.set((col - 1.5) * 1.25, -0.8 + row * 0.95, 0);
+        this.group.add(cube);
+      }
+      return;
+    }
+
+    if (mode === 'fetch') {
+      const clientBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.9, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.25, roughness: 0.3 })
+      );
+      clientBox.position.set(-1.95, 0, 0);
+      this.group.add(clientBox);
+
+      const status = String(payload.fetchStatus || '200');
+      const serverColor = status.includes('404') || status.includes('err') ? 0xef4444
+        : status.includes('abort') ? 0xf59e0b
+        : 0x10b981;
+      const serverBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.9, 0.9),
+        new THREE.MeshStandardMaterial({ color: serverColor, emissive: serverColor, emissiveIntensity: 0.28, roughness: 0.3 })
+      );
+      serverBox.position.set(1.95, 0, 0);
+      this.group.add(serverBox);
+
+      const bridge = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 2.7, 12),
+        new THREE.MeshStandardMaterial({ color: serverColor, emissive: serverColor, emissiveIntensity: 0.45 })
+      );
+      bridge.rotation.z = Math.PI / 2;
+      bridge.position.set(0, 0, 0);
+      this.group.add(bridge);
+      return;
+    }
+
+    // Default 'tree' mode: hierarchical 3D DOM node blocks grouped by depth
+    const byDepth = new Map();
+    rawNodes.forEach((n) => {
+      const d = Number.isFinite(Number(n.depth)) ? Number(n.depth) : 0;
+      if (!byDepth.has(d)) byDepth.set(d, []);
+      byDepth.get(d).push(n);
+    });
+
+    const depths = [...byDepth.keys()].sort((a, b) => a - b);
+    const prevLevelCenter = { x: 0, y: 1.35, z: 0 };
+
+    depths.forEach((d, levelIdx) => {
+      const list = byDepth.get(d);
+      const y = 1.35 - levelIdx * 0.85;
+      const spacing = Math.min(1.35, 4.8 / Math.max(1, list.length));
+      list.forEach((node, idx) => {
+        const x = (idx - (list.length - 1) / 2) * spacing;
+        const isSelected = Boolean(node.selected || (payload.selectedId && node.id === payload.selectedId));
+        const isMatched = Boolean(node.matched);
+        const color = isSelected ? 0xf59e0b : isMatched ? 0x10b981 : (d === 0 ? 0x6366f1 : d === 1 ? 0x3b82f6 : 0x06b6d4);
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.86, 0.46, 0.62),
+          new THREE.MeshStandardMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: isSelected ? 0.45 : isMatched ? 0.3 : 0.14,
+            roughness: 0.32,
+            metalness: 0.22
+          })
+        );
+        mesh.position.set(x, y, 0);
+        mesh.userData = { targetScale: isSelected ? 1.15 : 1 };
+        this.group.add(mesh);
+
+        if (levelIdx > 0) {
+          const dx = x - prevLevelCenter.x;
+          const dy = y - (y + 0.85);
+          const len = Math.hypot(dx, dy);
+          const link = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.03, 0.03, len, 8),
+            new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 })
+          );
+          link.position.set((x + prevLevelCenter.x) / 2, y + 0.425, 0);
+          link.rotation.z = Math.atan2(dx, 0.85);
+          this.group.add(link);
+        }
+      });
+    });
   }
 
   renderWorkerScene(payload = {}) {

@@ -21,6 +21,7 @@ function escapeHtml(str) {
 }
 
 export function highlightJavaScript(code) {
+  const src = typeof code === 'string' ? code : String(code ?? '');
   const tokenRegex =
     /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b)/g;
 
@@ -28,9 +29,9 @@ export function highlightJavaScript(code) {
   let lastIndex = 0;
   let match;
 
-  while ((match = tokenRegex.exec(code)) !== null) {
+  while ((match = tokenRegex.exec(src)) !== null) {
     if (match.index > lastIndex) {
-      result += escapeHtml(code.slice(lastIndex, match.index));
+      result += escapeHtml(src.slice(lastIndex, match.index));
     }
 
     const token = match[0];
@@ -53,8 +54,8 @@ export function highlightJavaScript(code) {
     lastIndex = tokenRegex.lastIndex;
   }
 
-  if (lastIndex < code.length) {
-    result += escapeHtml(code.slice(lastIndex));
+  if (lastIndex < src.length) {
+    result += escapeHtml(src.slice(lastIndex));
   }
 
   // Trailing newline keeps textarea and highlighted <pre> scroll heights synchronized

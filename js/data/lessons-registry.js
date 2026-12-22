@@ -9,6 +9,16 @@
 import { CURRICULUM_STAGES } from './curriculum.js';
 
 const STAGE_META_MAP = new Map(CURRICULUM_STAGES.map((stage) => [stage.id, stage]));
+const CANONICAL_ID_MAP = new Map(
+  CURRICULUM_STAGES
+    .filter((stage) => stage.canonicalId && stage.canonicalId !== stage.id)
+    .map((stage) => [stage.canonicalId, stage.id])
+);
+
+export function resolveLessonId(lessonId) {
+  if (typeof lessonId !== 'string') return '';
+  return CANONICAL_ID_MAP.get(lessonId) || lessonId;
+}
 
 /**
  * Planned & active lesson module descriptors.
@@ -83,6 +93,48 @@ export const LESSON_MODULE_MANIFEST = {
         visualSteps: mod.VISUAL_STEPS_STAGE_16_20 || mod.VISUAL_STEPS || {}
       };
     }
+  },
+  'dom-01-12': {
+    track: 'dom',
+    stages: Array.from({ length: 12 }, (_, i) => `dom-stage-${String(i + 1).padStart(2, '0')}`),
+    implemented: true,
+    plannedPath: './modules/lessons-dom-01-12.js',
+    load: async ({ forceRetry = false } = {}) => {
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const mod = await import(`./modules/lessons-dom-01-12.js${suffix}`);
+      return {
+        lessons: mod.LESSONS_DOM_01_12 || {},
+        visualSteps: mod.VISUAL_STEPS_DOM_01_12 || {}
+      };
+    }
+  },
+  'css-01-12': {
+    track: 'css',
+    stages: Array.from({ length: 12 }, (_, i) => `css-stage-${String(i + 1).padStart(2, '0')}`),
+    implemented: true,
+    plannedPath: './modules/lessons-css-01-12.js',
+    load: async ({ forceRetry = false } = {}) => {
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const mod = await import(`./modules/lessons-css-01-12.js${suffix}`);
+      return {
+        lessons: mod.LESSONS_CSS_01_12 || {},
+        visualSteps: mod.VISUAL_STEPS_CSS_01_12 || {}
+      };
+    }
+  },
+  'three-01-15': {
+    track: 'threejs',
+    stages: Array.from({ length: 15 }, (_, i) => `three-stage-${String(i + 1).padStart(2, '0')}`),
+    implemented: true,
+    plannedPath: './modules/lessons-three-01-15.js',
+    load: async ({ forceRetry = false } = {}) => {
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const mod = await import(`./modules/lessons-three-01-15.js${suffix}`);
+      return {
+        lessons: mod.LESSONS_THREE_01_15 || {},
+        visualSteps: mod.VISUAL_STEPS_THREE_01_15 || {}
+      };
+    }
   }
 };
 
@@ -108,11 +160,14 @@ export function getCurriculumStages() {
 }
 
 export function getLessonMeta(lessonId) {
-  return STAGE_META_MAP.get(lessonId) || null;
+  const resolved = resolveLessonId(lessonId);
+  return STAGE_META_MAP.get(resolved) || null;
 }
 
-export function getAvailableLessonIds() {
-  return CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
+export function getAvailableLessonIds(trackId = null) {
+  return CURRICULUM_STAGES
+    .filter((s) => s.available && (!trackId || (s.track || 'core') === trackId))
+    .map((s) => s.id);
 }
 
 export function isLessonAvailable(lessonId) {
@@ -121,8 +176,11 @@ export function isLessonAvailable(lessonId) {
 }
 
 export function getAdjacentLessonIds(lessonId) {
-  const available = getAvailableLessonIds();
-  const idx = available.indexOf(lessonId);
+  const resolved = resolveLessonId(lessonId);
+  const meta = getLessonMeta(resolved);
+  const trackId = meta ? (meta.track || 'core') : null;
+  const available = getAvailableLessonIds(trackId);
+  const idx = available.indexOf(resolved);
   return {
     prevId: idx > 0 ? available[idx - 1] : null,
     nextId: idx >= 0 && idx < available.length - 1 ? available[idx + 1] : null
@@ -216,7 +274,8 @@ function loadModuleChunk(moduleKey, { forceRetry = false } = {}) {
  * Dynamically loads a single lesson and its visual execution steps.
  * Deduplicates concurrent calls for the same module chunk and caches results.
  */
-export async function loadLesson(lessonId, { forceRetry = false } = {}) {
+export async function loadLesson(rawLessonId, { forceRetry = false } = {}) {
+  const lessonId = resolveLessonId(rawLessonId);
   const meta = getLessonMeta(lessonId);
   if (!meta) {
     throw new LessonLoadError('NOT_FOUND', `Unknown lesson ID: "${lessonId}".`);
@@ -243,11 +302,12 @@ export async function loadLesson(lessonId, { forceRetry = false } = {}) {
     );
   }
 
-  validateLessonSchema(lesson, lessonId);
+  const visualSteps = visualStepsCache.get(lessonId) || [];
+  validateLessonSchema(lesson, lessonId, visualSteps);
 
   return {
     lesson,
-    visualSteps: visualStepsCache.get(lessonId) || [],
+    visualSteps,
     meta,
     fromCache
   };
@@ -256,7 +316,8 @@ export async function loadLesson(lessonId, { forceRetry = false } = {}) {
 /**
  * Optional fire-and-forget warm-up for adjacent lessons.
  */
-export function preloadLesson(lessonId) {
+export function preloadLesson(rawLessonId) {
+  const lessonId = resolveLessonId(rawLessonId);
   if (!isLessonAvailable(lessonId) || isLessonCached(lessonId)) return;
   loadLesson(lessonId).catch(() => {
     // Preload errors are silent; explicit user selection shows the retry UI
@@ -285,7 +346,7 @@ export function _resetRegistryCacheForTests() {
  * Validates that a dynamically loaded lesson matches the bilingual renderer schema
  * before rendering, surfacing actionable field names instead of generic TypeErrors.
  */
-export function validateLessonSchema(lesson, lessonId = lesson?.id || 'unknown') {
+export function validateLessonSchema(lesson, lessonId = lesson?.id || 'unknown', visualSteps = null) {
   const issues = [];
   const hasBilingualString = (obj) =>
     Boolean(obj && typeof obj === 'object' && typeof obj.en === 'string' && typeof obj.km === 'string');
@@ -341,6 +402,25 @@ export function validateLessonSchema(lesson, lessonId = lesson?.id || 'unknown')
         issues.push(`topicGuide[${idx}]`);
       }
     });
+  }
+
+  if (visualSteps !== null && visualSteps !== undefined) {
+    if (!Array.isArray(visualSteps)) {
+      issues.push('visualSteps[]');
+    } else {
+      visualSteps.forEach((step, idx) => {
+        if (
+          !step ||
+          typeof step !== 'object' ||
+          (typeof step.line !== 'number' && typeof step.line !== 'string') ||
+          typeof step.code !== 'string' ||
+          typeof step.en !== 'string' ||
+          typeof step.km !== 'string'
+        ) {
+          issues.push(`visualSteps[${idx}].{line,code,en,km}`);
+        }
+      });
+    }
   }
 
   if (issues.length > 0) {

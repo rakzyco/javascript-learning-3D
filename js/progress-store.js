@@ -5,6 +5,8 @@
  */
 
 import { CURRICULUM_STAGES } from './data/curriculum.js';
+import { getLearningTracks, getTrackProgress } from './data/tracks-registry.js';
+import { resolveLessonId } from './data/lessons-registry.js';
 
 const COMPLETED_LESSONS_KEY = 'js3d_completed_lessons';
 const COMPLETED_PRACTICE_KEY = 'js3d_completed_practices';
@@ -13,7 +15,7 @@ const STUDY_DAYS_KEY = 'js3d_study_days';
 
 export const AVAILABLE_LESSON_IDS = CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
 export const AVAILABLE_3D_LESSON_IDS = CURRICULUM_STAGES.filter((s) => s.available && s.has3D).map((s) => s.id);
-export const AVAILABLE_PRACTICE_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24', 'c25', 'c26', 'c27', 'c28', 'c29', 'c30', 'c31', 'c32', 'c33', 'c34', 'c35', 'c36', 'c37', 'c38', 'c39', 'c40', 'c41', 'c42', 'c43', 'c44', 'c45'];
+export const AVAILABLE_PRACTICE_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24', 'c25', 'c26', 'c27', 'c28', 'c29', 'c30', 'c31', 'c32', 'c33', 'c34', 'c35', 'c36', 'c37', 'c38', 'c39', 'c40', 'c41', 'c42', 'c43', 'c44', 'c45', 'c46', 'c47', 'c48', 'c49', 'c50', 'c51', 'c52', 'c53', 'c54', 'c55', 'c56'];
 
 const listeners = new Set();
 
@@ -111,11 +113,13 @@ export function getCompletedPracticesSet() {
   return new Set(readStringArray(COMPLETED_PRACTICE_KEY, AVAILABLE_PRACTICE_IDS));
 }
 
-export function isLessonCompleted(lessonId) {
+export function isLessonCompleted(rawLessonId) {
+  const lessonId = resolveLessonId(rawLessonId);
   return getCompletedLessonsSet().has(lessonId);
 }
 
-export function toggleLessonCompleted(lessonId) {
+export function toggleLessonCompleted(rawLessonId) {
+  const lessonId = resolveLessonId(rawLessonId);
   if (!AVAILABLE_LESSON_IDS.includes(lessonId)) return false;
   const set = getCompletedLessonsSet();
   let completed = false;
@@ -152,7 +156,8 @@ export function getActiveLessonId() {
   return saved && AVAILABLE_LESSON_IDS.includes(saved) ? saved : AVAILABLE_LESSON_IDS[0];
 }
 
-export function setActiveLessonId(lessonId) {
+export function setActiveLessonId(rawLessonId) {
+  const lessonId = resolveLessonId(rawLessonId);
   if (!AVAILABLE_LESSON_IDS.includes(lessonId)) return;
   writeStorage(ACTIVE_LESSON_KEY, lessonId);
   notify();
@@ -176,6 +181,11 @@ export function getProgressSnapshot() {
   const streakDays = computeStreakDays(studyDays);
   const activeLessonId = getActiveLessonId();
 
+  const tracks = {};
+  for (const track of getLearningTracks()) {
+    tracks[track.id] = getTrackProgress(track.id, completedLessons);
+  }
+
   return {
     completedLessons,
     completedPractices,
@@ -183,6 +193,7 @@ export function getProgressSnapshot() {
     lessonsAvailable,
     lessonsPercent,
     totalCurriculumStages: CURRICULUM_STAGES.length,
+    tracks,
     threeDCompleted,
     threeDAvailable,
     practicesSolved,

@@ -404,6 +404,127 @@ function buildSandboxDocument(userCode, runId) {
           // Ignore unserializable payloads
         }
       }
+    },
+    syncDom(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validModes = ['tree', 'events', 'storage', 'fetch'];
+          const mode = validModes.includes(payload.mode) ? payload.mode : 'tree';
+          const clampNodes = (arr) => (Array.isArray(arr) ? arr.slice(0, 12).map((n) => ({
+            id: typeof n?.id === 'string' ? n.id.slice(0, 32) : 'node',
+            tag: typeof n?.tag === 'string' ? n.tag.slice(0, 16) : 'div',
+            depth: Number.isFinite(Number(n?.depth)) ? Math.max(0, Math.min(4, Number(n.depth))) : 0,
+            selected: Boolean(n?.selected),
+            matched: Boolean(n?.matched)
+          })) : []);
+          const clampList = (arr, maxLen) => (Array.isArray(arr) ? arr.slice(0, maxLen).map((v) => String(v).slice(0, 64)) : []);
+          const clean = {
+            mode,
+            selector: typeof payload.selector === 'string' ? payload.selector.slice(0, 48) : '',
+            selectedId: typeof payload.selectedId === 'string' ? payload.selectedId.slice(0, 32) : '',
+            nodeCount: Number.isFinite(Number(payload.nodeCount)) ? Math.max(0, Math.min(20, Number(payload.nodeCount))) : 0,
+            nodes: clampNodes(payload.nodes),
+            eventPhase: typeof payload.eventPhase === 'string' ? payload.eventPhase.slice(0, 24) : 'bubble',
+            eventPath: clampList(payload.eventPath, 8),
+            stopPropagation: Boolean(payload.stopPropagation),
+            storageCount: Number.isFinite(Number(payload.storageCount)) ? Math.max(0, Math.min(20, Number(payload.storageCount))) : 0,
+            fetchStatus: typeof payload.fetchStatus === 'string' ? payload.fetchStatus.slice(0, 24) : 'idle',
+            log: clampList(payload.log, 10)
+          };
+          sceneCommands.push({ action: 'syncDom', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncCss(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validModes = ['cssom', 'boxmodel', 'transform', 'motion', 'raf', 'scroll'];
+          const mode = validModes.includes(payload.mode) ? payload.mode : 'transform';
+          const num = (v, min, max, def) => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
+          };
+          const clean = {
+            mode,
+            hue: num(payload.hue, 0, 360, 220),
+            radius: num(payload.radius, 0, 40, 14),
+            boxSizing: payload.boxSizing === 'content-box' ? 'content-box' : 'border-box',
+            boxWidth: num(payload.boxWidth, 80, 320, 200),
+            padding: num(payload.padding, 0, 48, 16),
+            border: num(payload.border, 0, 16, 4),
+            margin: num(payload.margin, 0, 40, 12),
+            translateX: num(payload.translateX, -120, 120, 0),
+            translateY: num(payload.translateY, -80, 80, 0),
+            rotateX: num(payload.rotateX, -75, 75, 0),
+            rotateY: num(payload.rotateY, -75, 75, 0),
+            rotateZ: num(payload.rotateZ, -180, 180, 0),
+            scale: num(payload.scale, 0.5, 1.6, 1),
+            perspective: num(payload.perspective, 200, 1400, 600),
+            durationMs: num(payload.durationMs, 100, 2000, 450),
+            keyframePreset: ['float', 'pulse', 'spin'].includes(payload.keyframePreset) ? payload.keyframePreset : 'float',
+            motionPlaying: payload.motionPlaying !== false,
+            rafX: num(payload.rafX, -120, 120, 0),
+            rafFrame: num(payload.rafFrame, 0, 9999, 0),
+            scrollProgress: num(payload.scrollProgress, 0, 100, 35),
+            ioThreshold: num(payload.ioThreshold, 0.1, 1.0, 0.5)
+          };
+          sceneCommands.push({ action: 'syncCss', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncThree(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validModes = ['scene', 'geometry', 'xyz', 'lighting', 'camera', 'texture', 'animation', 'raycast', 'model', 'particles', 'postfx'];
+          const mode = validModes.includes(payload.mode) ? payload.mode : 'scene';
+          const num = (v, min, max, def) => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
+          };
+          const clean = {
+            mode,
+            geometry: ['box', 'sphere', 'torus', 'cone', 'icosahedron'].includes(payload.geometry) ? payload.geometry : 'box',
+            material: ['standard', 'wireframe', 'phong', 'physical'].includes(payload.material) ? payload.material : 'standard',
+            hue: num(payload.hue, 0, 360, 230),
+            roughness: num(payload.roughness, 0, 1, 0.35),
+            metalness: num(payload.metalness, 0, 1, 0.25),
+            posX: num(payload.posX, -2.5, 2.5, 0),
+            posY: num(payload.posY, -1.8, 1.8, 0),
+            posZ: num(payload.posZ, -2.5, 2.5, 0),
+            rotX: num(payload.rotX, -180, 180, 15),
+            rotY: num(payload.rotY, -180, 180, 25),
+            rotZ: num(payload.rotZ, -180, 180, 0),
+            scale: num(payload.scale, 0.4, 2.0, 1.0),
+            ambientIntensity: num(payload.ambientIntensity, 0, 2, 0.7),
+            dirIntensity: num(payload.dirIntensity, 0, 2.5, 1.1),
+            shadowsEnabled: payload.shadowsEnabled !== false,
+            cameraFov: num(payload.cameraFov, 25, 95, 50),
+            cameraZ: num(payload.cameraZ, 2.5, 10, 5.2),
+            projection: payload.projection === 'orthographic' ? 'orthographic' : 'perspective',
+            orbitDamping: payload.orbitDamping !== false,
+            texturePattern: ['checker', 'grid', 'gradient'].includes(payload.texturePattern) ? payload.texturePattern : 'checker',
+            uvRepeat: num(payload.uvRepeat, 1, 6, 2),
+            animPlaying: payload.animPlaying !== false,
+            animSpeed: num(payload.animSpeed, 0.2, 3.0, 1.0),
+            animClip: ['orbit', 'bounce', 'spin'].includes(payload.animClip) ? payload.animClip : 'orbit',
+            pointerNdcX: num(payload.pointerNdcX, -1, 1, 0),
+            pointerNdcY: num(payload.pointerNdcY, -1, 1, 0),
+            rayHitId: typeof payload.rayHitId === 'string' ? payload.rayHitId.slice(0, 32) : 'mesh-center',
+            modelPreset: ['satellite', 'robot', 'spaceship'].includes(payload.modelPreset) ? payload.modelPreset : 'satellite',
+            particleCount: num(payload.particleCount, 40, 400, 160),
+            particleSpread: num(payload.particleSpread, 1.5, 5.5, 3.2),
+            bloomIntensity: num(payload.bloomIntensity, 0, 1.5, 0.45),
+            exposure: num(payload.exposure, 0.5, 2.0, 1.1)
+          };
+          sceneCommands.push({ action: 'syncThree', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
     }
   };
 

@@ -3364,5 +3364,845 @@ console.log(JSON.stringify(runSafeCounter(10, 5)));`,
         km: 'ត្រូវត្រឡប់ mode ជា "shared-atomics" ឬ "fallback"។'
       }
     }
+  },
+  c46: {
+    id: 'c46',
+    difficulty: 'beginner',
+    meta: { en: 'DOM Selectors · 10 min', km: 'DOM Selectors · ១០ នាទី' },
+    title: {
+      en: 'DOM Query & Safe Text',
+      km: 'ការជ្រើសរើស DOM និងអត្ថបទសុវត្ថិភាព'
+    },
+    instructions: {
+      en: 'Implement `selectAndFormat(nodes, className)` that filters an array of mock DOM element objects `{ tag, classes, text }` to those whose `classes` array includes `className`, trims each `text`, and returns an array of safe plain-text strings formatted as `"<tag>: <trimmedText>"` (never injecting HTML tags into text).',
+      km: 'សរសេរ `selectAndFormat(nodes, className)` ដើម្បីច្រោះធាតុ DOM `{ tag, classes, text }` ដែលមាន `className` ក្នុង `classes`, កាត់ដកឃ្លា `text` និងត្រឡប់ Array ជាទម្រង់ `"<tag>: <trimmedText>"` ដោយសុវត្ថិភាព។'
+    },
+    starterCode: `function selectAndFormat(nodes, className) {
+  // TODO: filter nodes matching className and return ["<tag>: <trimmedText>", ...]
+  return [];
+}
+
+const sample = [
+  { tag: "li", classes: ["item", "active"], text: "  DOM Tree  " },
+  { tag: "p", classes: ["note"], text: "Skip me" },
+  { tag: "li", classes: ["item"], text: "Events" }
+];
+console.log(JSON.stringify(selectAndFormat(sample, "item")));`,
+    hint: {
+      en: 'Use `nodes.filter((n) => Array.isArray(n.classes) && n.classes.includes(className)).map((n) => `${n.tag}: ${String(n.text || "").trim()}`)`',
+      km: 'ប្រើ `nodes.filter(...)` ពិនិត្យ `n.classes.includes(className)` រួច `.map(...)` ដើម្បីផ្គុំ `tag` និង `text.trim()`។'
+    },
+    explanation: {
+      en: 'Selecting elements by class (`querySelectorAll(".item")`) and updating plain text via `textContent` prevents accidental HTML injection and keeps DOM updates predictable.',
+      km: 'ការជ្រើសរើសធាតុតាម class (`querySelectorAll`) និងប្រើ `textContent` ជួយការពារ XSS និងធ្វើឱ្យការកែប្រែ DOM មានសុវត្ថិភាព។'
+    },
+    modelSolution: `function selectAndFormat(nodes, className) {
+  if (!Array.isArray(nodes)) return [];
+  return nodes
+    .filter((n) => n && Array.isArray(n.classes) && n.classes.includes(className))
+    .map((n) => n.tag + ": " + String(n.text ?? "").trim());
+}
+
+const sample = [
+  { tag: "li", classes: ["item", "active"], text: "  DOM Tree  " },
+  { tag: "p", classes: ["note"], text: "Skip me" },
+  { tag: "li", classes: ["item"], text: "Events" }
+];
+console.log(JSON.stringify(selectAndFormat(sample, "item")));`,
+    validationHarness: `
+;(() => {
+  if (typeof selectAndFormat !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const list = [
+    { tag: 'li', classes: ['item', 'done'], text: '  Task 1  ' },
+    { tag: 'div', classes: ['box'], text: 'Ignore' },
+    { tag: 'span', classes: ['item'], text: '<b>Safe</b>' }
+  ];
+  const out = selectAndFormat(list, 'item');
+  if (!Array.isArray(out) || out.length !== 2) {
+    console.log('__TEST_FAIL__:WRONG_LEN');
+    return;
+  }
+  if (out[0] !== 'li: Task 1' || out[1] !== 'span: <b>Safe</b>') {
+    console.log('__TEST_FAIL__:WRONG_FORMAT');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep selectAndFormat(nodes, className) defined.',
+        km: 'សូមរក្សាអនុគមន៍ selectAndFormat(nodes, className)។'
+      },
+      WRONG_LEN: {
+        en: 'Return only the nodes whose classes array contains className.',
+        km: 'ត្រឡប់តែធាតុណាដែល classes មាន className ប៉ុណ្ណោះ។'
+      },
+      WRONG_FORMAT: {
+        en: 'Format each entry as "<tag>: <trimmedText>" without stripping literal angle brackets.',
+        km: 'ទម្រង់លទ្ធផលត្រូវជា "<tag>: <trimmedText>"។'
+      }
+    }
+  },
+  c47: {
+    id: 'c47',
+    difficulty: 'intermediate',
+    meta: { en: 'Event Delegation · 14 min', km: 'Event Delegation · ១៤ នាទី' },
+    title: {
+      en: 'Event Delegation Router',
+      km: 'Event Delegation Router'
+    },
+    instructions: {
+      en: 'Implement `routeDelegatedClick(eventPath, selectorClass)` where `eventPath` is an ordered array of elements from innermost target up to container (`[{ id, classes }]`). Walk up the path like `event.target.closest("." + selectorClass)` and return the first matching element `id`, or `null` if none match.',
+      km: 'សរសេរ `routeDelegatedClick(eventPath, selectorClass)` ដោយដើរតាម `eventPath` ពីគោលដៅខាងក្នុងទៅ container ដូច `event.target.closest()` រួចត្រឡប់ `id` របស់ធាតុដំបូងដែលមាន `selectorClass` ឬ `null` បើគ្មាន។'
+    },
+    starterCode: `function routeDelegatedClick(eventPath, selectorClass) {
+  // TODO: find the first ancestor/target in eventPath matching selectorClass
+  return null;
+}
+
+const path = [
+  { id: "icon-1", classes: ["icon"] },
+  { id: "btn-delete", classes: ["btn", "action-btn"] },
+  { id: "list", classes: ["todo-list"] }
+];
+console.log(routeDelegatedClick(path, "action-btn"));`,
+    hint: {
+      en: 'Use `eventPath.find((el) => Array.isArray(el?.classes) && el.classes.includes(selectorClass))` and return `match ? match.id : null`.',
+      km: 'ប្រើ `eventPath.find(...)` ស្វែងរកធាតុដំបូងដែលមាន `selectorClass` រួចត្រឡប់ `match ? match.id : null`។'
+    },
+    explanation: {
+      en: 'Event delegation attaches one listener to a parent container and uses `event.target.closest(selector)` so clicks on nested icons or spans still resolve to the intended button.',
+      km: 'Event Delegation ភ្ជាប់ listener តែមួយលើ parent ហើយប្រើ `event.target.closest(selector)` ដើម្បីចាប់ការចុចលើធាតុខាងក្នុងបានត្រឹមត្រូវ។'
+    },
+    modelSolution: `function routeDelegatedClick(eventPath, selectorClass) {
+  if (!Array.isArray(eventPath)) return null;
+  const match = eventPath.find(
+    (el) => el && Array.isArray(el.classes) && el.classes.includes(selectorClass)
+  );
+  return match ? match.id : null;
+}
+
+const path = [
+  { id: "icon-1", classes: ["icon"] },
+  { id: "btn-delete", classes: ["btn", "action-btn"] },
+  { id: "list", classes: ["todo-list"] }
+];
+console.log(routeDelegatedClick(path, "action-btn"));`,
+    validationHarness: `
+;(() => {
+  if (typeof routeDelegatedClick !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const p1 = [
+    { id: 'svg-1', classes: ['ico'] },
+    { id: 'card-btn', classes: ['btn', 'buy-btn'] },
+    { id: 'grid', classes: ['cards'] }
+  ];
+  if (routeDelegatedClick(p1, 'buy-btn') !== 'card-btn') {
+    console.log('__TEST_FAIL__:WRONG_MATCH');
+    return;
+  }
+  if (routeDelegatedClick(p1, 'missing-cls') !== null) {
+    console.log('__TEST_FAIL__:WRONG_NULL');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep routeDelegatedClick(eventPath, selectorClass) defined.',
+        km: 'សូមរក្សាអនុគមន៍ routeDelegatedClick(eventPath, selectorClass)។'
+      },
+      WRONG_MATCH: {
+        en: 'Return the id of the closest (first) element in eventPath that includes selectorClass.',
+        km: 'ត្រូវត្រឡប់ id របស់ធាតុដំបូងក្នុង eventPath ដែលមាន selectorClass។'
+      },
+      WRONG_NULL: {
+        en: 'Return null when no element in eventPath matches selectorClass.',
+        km: 'ត្រូវត្រឡប់ null ពេលគ្មានធាតុណាត្រូវគ្នា។'
+      }
+    }
+  },
+  c48: {
+    id: 'c48',
+    difficulty: 'intermediate',
+    meta: { en: 'Browser Storage · 15 min', km: 'Browser Storage · ១៥ នាទី' },
+    title: {
+      en: 'Safe JSON Storage Helper',
+      km: 'ឧបករណ៍ JSON Storage សុវត្ថិភាព'
+    },
+    instructions: {
+      en: 'Implement `createStorageHelper(backingMap)` that returns `{ save(key, value), load(key, fallback) }`. `save` serializes `value` with `JSON.stringify` into `backingMap.set(key, json)`. `load` reads `backingMap.get(key)`, parses JSON safely inside `try/catch`, and returns `fallback` when the key is missing or contains corrupted JSON.',
+      km: 'សរសេរ `createStorageHelper(backingMap)` ដែលត្រឡប់ `{ save(key, value), load(key, fallback) }`។ `save` បម្លែងជា JSON រក្សាទុកក្នុង `backingMap` ចំណែក `load` អាននិង `JSON.parse` ក្នុង `try/catch` ហើយត្រឡប់ `fallback` បើគ្មានឬ JSON ខូច។'
+    },
+    starterCode: `function createStorageHelper(backingMap) {
+  return {
+    save(key, value) {
+      // TODO: stringify value and store in backingMap
+    },
+    load(key, fallback) {
+      // TODO: safely parse JSON or return fallback
+      return fallback;
+    }
+  };
+}
+
+const store = createStorageHelper(new Map());
+store.save("prefs", { theme: "dark" });
+console.log(JSON.stringify(store.load("prefs", {})));`,
+    hint: {
+      en: 'Check `if (!backingMap.has(key)) return fallback;` then wrap `JSON.parse(backingMap.get(key))` in a `try { ... } catch { return fallback; }`.',
+      km: 'ពិនិត្យ `!backingMap.has(key)` រួចដាក់ `JSON.parse(...)` ក្នុង `try { ... } catch { return fallback; }`។'
+    },
+    explanation: {
+      en: '`localStorage` only stores strings and can throw on corrupted JSON. Wrapping `JSON.stringify` and `JSON.parse` in a small helper prevents app crashes on startup.',
+      km: '`localStorage` រក្សាទុកតែ String ហើយអាចបង្ក Error បើ JSON ខូច។ ការប្រើ helper ជាមួយ `try/catch` ជួយការពារកុំឱ្យកម្មវិធីគាំង។'
+    },
+    modelSolution: `function createStorageHelper(backingMap) {
+  return {
+    save(key, value) {
+      backingMap.set(key, JSON.stringify(value));
+    },
+    load(key, fallback) {
+      if (!backingMap.has(key)) return fallback;
+      try {
+        return JSON.parse(backingMap.get(key));
+      } catch {
+        return fallback;
+      }
+    }
+  };
+}
+
+const store = createStorageHelper(new Map());
+store.save("prefs", { theme: "dark" });
+console.log(JSON.stringify(store.load("prefs", {})));`,
+    validationHarness: `
+;(() => {
+  if (typeof createStorageHelper !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const map = new Map();
+  const helper = createStorageHelper(map);
+  helper.save('user', { name: 'Dara', score: 95 });
+  if (typeof map.get('user') !== 'string') {
+    console.log('__TEST_FAIL__:NOT_STRING');
+    return;
+  }
+  const loaded = helper.load('user', null);
+  if (!loaded || loaded.name !== 'Dara' || loaded.score !== 95) {
+    console.log('__TEST_FAIL__:BAD_LOAD');
+    return;
+  }
+  map.set('broken', '{invalid json');
+  if (helper.load('broken', 'SAFE_DEFAULT') !== 'SAFE_DEFAULT') {
+    console.log('__TEST_FAIL__:NO_FALLBACK');
+    return;
+  }
+  if (helper.load('missing', 42) !== 42) {
+    console.log('__TEST_FAIL__:NO_MISSING_FALLBACK');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep createStorageHelper(backingMap) defined.',
+        km: 'សូមរក្សាអនុគមន៍ createStorageHelper(backingMap)។'
+      },
+      NOT_STRING: {
+        en: 'Store the JSON.stringify(value) string in backingMap.',
+        km: 'ត្រូវរក្សាទុកជា String តាម JSON.stringify(value) ក្នុង backingMap។'
+      },
+      BAD_LOAD: {
+        en: 'load() should JSON.parse the stored value and return the restored object.',
+        km: 'load() ត្រូវប្រើ JSON.parse ដើម្បីត្រឡប់ Object ដើមវិញ។'
+      },
+      NO_FALLBACK: {
+        en: 'Catch JSON.parse errors and return fallback when stored JSON is corrupted.',
+        km: 'ត្រូវចាប់ Error ក្នុង try/catch និងត្រឡប់ fallback ពេល JSON ខូច។'
+      },
+      NO_MISSING_FALLBACK: {
+        en: 'Return fallback when the key does not exist in backingMap.',
+        km: 'ត្រូវត្រឡប់ fallback ពេល key មិនមានក្នុង backingMap។'
+      }
+    }
+  },
+  c49: {
+    id: 'c49',
+    difficulty: 'beginner',
+    meta: { en: 'CSS Variables · 10 min', km: 'CSS Variables · ១០ នាទី' },
+    title: {
+      en: 'CSS Variable Theme Controller',
+      km: 'ឧបករណ៍គ្រប់គ្រង CSS Variable Theme'
+    },
+    instructions: {
+      en: 'Implement `createThemeController(styleTarget)` where `styleTarget` exposes `setProperty(name, value)`. Return `{ applyTheme(tokens) }` that iterates `Object.entries(tokens)`, ignores any key not starting with `"--"`, calls `styleTarget.setProperty(key, String(value))` for valid CSS custom properties, and returns the count of applied tokens.',
+      km: 'សរសេរ `createThemeController(styleTarget)` ដែលត្រឡប់ `{ applyTheme(tokens) }` ដោយហៅ `styleTarget.setProperty(key, String(value))` ចំពោះតែ key ដែលផ្តើមដោយ `"--"` រួចត្រឡប់ចំនួន token ដែលបានអនុវត្ត។'
+    },
+    starterCode: `function createThemeController(styleTarget) {
+  return {
+    applyTheme(tokens) {
+      // TODO: apply only keys starting with "--" via styleTarget.setProperty and return count
+      return 0;
+    }
+  };
+}
+
+const applied = {};
+const ctrl = createThemeController({ setProperty: (k, v) => { applied[k] = v; } });
+console.log(ctrl.applyTheme({ "--bg": "#0f172a", "--accent": "#3b82f6", invalid: "x" }));`,
+    hint: {
+      en: 'Loop over `Object.entries(tokens || {})`, check `key.startsWith("--")`, call `styleTarget.setProperty(key, String(val))`, and increment a counter.',
+      km: 'ប្រើ `Object.entries(tokens || {})` ពិនិត្យ `key.startsWith("--")` រួចហៅ `styleTarget.setProperty(key, String(val))` និងរាប់ចំនួន។'
+    },
+    explanation: {
+      en: 'Validating the `--` prefix before calling `setProperty()` ensures only valid CSS Custom Properties are written to `:root` or a component scope.',
+      km: 'ការពិនិត្យ `--` មុនហៅ `setProperty()` ធានាថាមានតែ CSS Custom Properties ត្រឹមត្រូវប៉ុណ្ណោះដែលត្រូវបានកំណត់។'
+    },
+    modelSolution: `function createThemeController(styleTarget) {
+  return {
+    applyTheme(tokens) {
+      if (!tokens || typeof tokens !== "object") return 0;
+      let count = 0;
+      for (const [key, value] of Object.entries(tokens)) {
+        if (key.startsWith("--")) {
+          styleTarget.setProperty(key, String(value));
+          count += 1;
+        }
+      }
+      return count;
+    }
+  };
+}
+
+const applied = {};
+const ctrl = createThemeController({ setProperty: (k, v) => { applied[k] = v; } });
+console.log(ctrl.applyTheme({ "--bg": "#0f172a", "--accent": "#3b82f6", invalid: "x" }));`,
+    validationHarness: `
+;(() => {
+  if (typeof createThemeController !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const store = {};
+  const ctrl = createThemeController({ setProperty: (k, v) => { store[k] = v; } });
+  const n = ctrl.applyTheme({ '--bg': '#111', '--radius': '12px', color: 'red' });
+  if (n !== 2) {
+    console.log('__TEST_FAIL__:WRONG_COUNT');
+    return;
+  }
+  if (store['--bg'] !== '#111' || store['--radius'] !== '12px' || 'color' in store) {
+    console.log('__TEST_FAIL__:WRONG_VARS');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep createThemeController(styleTarget) defined.', km: 'សូមរក្សាអនុគមន៍ createThemeController(styleTarget)។' },
+      WRONG_COUNT: { en: 'Return the exact count of valid "--" variables applied.', km: 'ត្រូវត្រឡប់ចំនួនពិតនៃអថេរ "--" ដែលបានអនុវត្ត។' },
+      WRONG_VARS: { en: 'Call styleTarget.setProperty for "--" keys only and skip non-variable keys.', km: 'ហៅ setProperty តែលើ key ដែលផ្តើមដោយ "--" ប៉ុណ្ណោះ។' }
+    }
+  },
+  c50: {
+    id: 'c50',
+    difficulty: 'intermediate',
+    meta: { en: '3D Transforms · 14 min', km: '3D Transforms · ១៤ នាទី' },
+    title: {
+      en: 'Interactive 3D Transform Controller',
+      km: 'ឧបករណ៍គ្រប់គ្រង 3D Transform អន្តរកម្ម'
+    },
+    instructions: {
+      en: 'Implement `computeCardTransform(nx, ny, maxDeg = 20, perspective = 600)` where `nx` and `ny` are normalized pointer coordinates in `[-1, 1]` (clamp them to `[-1, 1]` if outside). Compute `rotateX = Number((-clampedY * maxDeg).toFixed(1))` and `rotateY = Number((clampedX * maxDeg).toFixed(1))`, and return `{ rotateX, rotateY, css }` where `css` is `"perspective(" + perspective + "px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg)"`.',
+      km: 'សរសេរ `computeCardTransform(nx, ny, maxDeg = 20, perspective = 600)` ដោយកំណត់ដែន `nx, ny` ក្នុង `[-1, 1]`, គណនា `rotateX` និង `rotateY` រួចត្រឡប់ `{ rotateX, rotateY, css }`។'
+    },
+    starterCode: `function computeCardTransform(nx, ny, maxDeg = 20, perspective = 600) {
+  // TODO: clamp nx/ny to [-1, 1], compute rotateX/rotateY, and return { rotateX, rotateY, css }
+  return { rotateX: 0, rotateY: 0, css: "" };
+}
+
+console.log(JSON.stringify(computeCardTransform(0.5, -0.5, 20, 600)));`,
+    hint: {
+      en: 'Clamp with `Math.max(-1, Math.min(1, v))`. Use `-cy * maxDeg` for `rotateX` and `cx * maxDeg` for `rotateY`.',
+      km: 'កំណត់ដែនដោយ `Math.max(-1, Math.min(1, v))` រួចគណនា `rotateX = -cy * maxDeg` និង `rotateY = cx * maxDeg`។'
+    },
+    explanation: {
+      en: 'Clamping normalized pointer coordinates prevents runaway angles when the pointer leaves the card bounds, while keeping CSS 3D perspective smooth.',
+      km: 'ការកំណត់ដែនកូអរដោនេការពារកុំឱ្យកាត 3D បង្វិលជ្រុលពេល Mouse ចេញក្រៅព្រំដែន។'
+    },
+    modelSolution: `function computeCardTransform(nx, ny, maxDeg = 20, perspective = 600) {
+  const cx = Math.max(-1, Math.min(1, Number(nx) || 0));
+  const cy = Math.max(-1, Math.min(1, Number(ny) || 0));
+  const rotateX = Number((-cy * maxDeg).toFixed(1));
+  const rotateY = Number((cx * maxDeg).toFixed(1));
+  const css = "perspective(" + perspective + "px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg)";
+  return { rotateX, rotateY, css };
+}
+
+console.log(JSON.stringify(computeCardTransform(0.5, -0.5, 20, 600)));`,
+    validationHarness: `
+;(() => {
+  if (typeof computeCardTransform !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = computeCardTransform(0.5, -0.5, 20, 600);
+  if (!r1 || r1.rotateX !== 10 || r1.rotateY !== 10 || r1.css !== 'perspective(600px) rotateX(10deg) rotateY(10deg)') {
+    console.log('__TEST_FAIL__:WRONG_MATH');
+    return;
+  }
+  const r2 = computeCardTransform(2.5, -3, 15, 500);
+  if (r2.rotateX !== 15 || r2.rotateY !== 15) {
+    console.log('__TEST_FAIL__:NO_CLAMP');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep computeCardTransform defined.', km: 'សូមរក្សាអនុគមន៍ computeCardTransform។' },
+      WRONG_MATH: { en: 'Check rotateX = -cy * maxDeg, rotateY = cx * maxDeg, and exact CSS string format.', km: 'ពិនិត្យរូបមន្ត rotateX, rotateY និងទម្រង់ CSS string។' },
+      NO_CLAMP: { en: 'Clamp nx and ny into [-1, 1] before multiplying by maxDeg.', km: 'ត្រូវកំណត់ដែន nx និង ny ក្នុង [-1, 1] មុនគុណនឹង maxDeg។' }
+    }
+  },
+  c51: {
+    id: 'c51',
+    difficulty: 'intermediate',
+    meta: { en: 'rAF & Lerp · 16 min', km: 'rAF និង Lerp · ១៦ នាទី' },
+    title: {
+      en: 'JavaScript Animation Controller',
+      km: 'ឧបករណ៍គ្រប់គ្រង JavaScript Animation'
+    },
+    instructions: {
+      en: 'Implement `createLerpAnimator(startValue, lerpFactor = 0.25, snapEpsilon = 0.5)` returning `{ setTarget(t), step(), getState() }`. Each `step()` moves `value` toward `target` using `value + (target - value) * lerpFactor`, snaps `value = target` when `Math.abs(target - value) < snapEpsilon`, increments `frames`, and returns `{ value, target, frames, done }` (with `value` rounded to 2 decimals when not snapped).',
+      km: 'សរសេរ `createLerpAnimator(startValue, lerpFactor = 0.25, snapEpsilon = 0.5)` ត្រឡប់ `{ setTarget(t), step(), getState() }` ដើម្បីរំកិលតម្លៃតាម lerp និងឈប់ចំគោលដៅពេលចម្ងាយតូចជាង `snapEpsilon`។'
+    },
+    starterCode: `function createLerpAnimator(startValue, lerpFactor = 0.25, snapEpsilon = 0.5) {
+  // TODO: implement setTarget(t), step(), and getState()
+  return {
+    setTarget() {},
+    step() { return { value: 0, target: 0, frames: 0, done: false }; },
+    getState() { return { value: 0, target: 0, frames: 0, done: false }; }
+  };
+}
+
+const anim = createLerpAnimator(0, 0.5, 0.5);
+anim.setTarget(100);
+console.log(JSON.stringify(anim.step()));`,
+    hint: {
+      en: 'Track `value`, `target`, and `frames` in closure variables. In `step()`, compute `next = value + (target - value) * lerpFactor` and snap to `target` if `Math.abs(target - next) < snapEpsilon`.',
+      km: 'រក្សាទុក `value`, `target` និង `frames` ក្នុង closure រួចគណនា `next` និង snap ទៅ `target` បើចម្ងាយតូចជាង `snapEpsilon`។'
+    },
+    explanation: {
+      en: 'Decoupling animation math from `requestAnimationFrame()` makes motion deterministic, unit-testable, and reusable across CSS transforms and Three.js scenes.',
+      km: 'ការបំបែកឡូជីក Animation ពី `requestAnimationFrame()` ធ្វើឱ្យងាយសាកល្បង និងប្រើឡើងវិញបានទាំង CSS និង Three.js។'
+    },
+    modelSolution: `function createLerpAnimator(startValue, lerpFactor = 0.25, snapEpsilon = 0.5) {
+  let value = Number(startValue) || 0;
+  let target = value;
+  let frames = 0;
+
+  function getState() {
+    return { value, target, frames, done: value === target };
+  }
+
+  return {
+    setTarget(t) {
+      target = Number(t) || 0;
+    },
+    step() {
+      frames += 1;
+      const next = value + (target - value) * lerpFactor;
+      if (Math.abs(target - next) < snapEpsilon) {
+        value = target;
+      } else {
+        value = Number(next.toFixed(2));
+      }
+      return getState();
+    },
+    getState
+  };
+}
+
+const anim = createLerpAnimator(0, 0.5, 0.5);
+anim.setTarget(100);
+console.log(JSON.stringify(anim.step()));`,
+    validationHarness: `
+;(() => {
+  if (typeof createLerpAnimator !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const a = createLerpAnimator(0, 0.5, 1);
+  a.setTarget(100);
+  const s1 = a.step();
+  if (!s1 || s1.value !== 50 || s1.frames !== 1 || s1.done !== false) {
+    console.log('__TEST_FAIL__:BAD_STEP1');
+    return;
+  }
+  for (let i = 0; i < 8; i++) a.step();
+  const sEnd = a.getState();
+  if (sEnd.value !== 100 || sEnd.done !== true || sEnd.frames !== 9) {
+    console.log('__TEST_FAIL__:NO_SNAP');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep createLerpAnimator defined.', km: 'សូមរក្សាអនុគមន៍ createLerpAnimator។' },
+      BAD_STEP1: { en: 'With start=0, target=100, factor=0.5, step 1 must return { value: 50, frames: 1, done: false }.', km: 'ជំហានទី ១ ត្រូវត្រឡប់ { value: 50, frames: 1, done: false }។' },
+      NO_SNAP: { en: 'Snap value directly to target and mark done: true once within snapEpsilon.', km: 'ត្រូវ snap តម្លៃចំ target និង done: true ពេលចម្ងាយតូចជាង snapEpsilon។' }
+    }
+  },
+  c52: {
+    id: 'c52',
+    difficulty: 'beginner',
+    meta: { en: 'Three.js Scene · 10 min', km: 'Three.js Scene · ១០ នាទី' },
+    title: {
+      en: 'Create a 3D Scene',
+      km: 'បង្កើត Scene 3D'
+    },
+    instructions: {
+      en: 'Implement `createThreeSceneConfig(width, height, fov = 50)` that computes `aspect = Number((width / height).toFixed(2))`, clamps `fov` into `[25, 95]`, and returns `{ background: "#0f172a", camera: { fov, aspect, near: 0.1, far: 100 }, objects: [] }`.',
+      km: 'សរសេរ `createThreeSceneConfig(width, height, fov = 50)` គណនា `aspect`, កំណត់ដែន `fov` ក្នុង `[25, 95]` និងត្រឡប់ `{ background: "#0f172a", camera: { fov, aspect, near: 0.1, far: 100 }, objects: [] }`។'
+    },
+    starterCode: `function createThreeSceneConfig(width, height, fov = 50) {
+  // TODO: return scene config with clamped fov and 2-decimal aspect ratio
+  return null;
+}
+
+console.log(JSON.stringify(createThreeSceneConfig(800, 400, 50)));`,
+    hint: {
+      en: 'Use `Math.max(25, Math.min(95, Number(fov) || 50))` and `Number((width / height).toFixed(2))`.',
+      km: 'ប្រើ `Math.max(25, Math.min(95, fov))` និង `Number((width / height).toFixed(2))`។'
+    },
+    explanation: {
+      en: 'Setting a clean aspect ratio and bounded FOV prevents stretched meshes and clipped cameras when initializing a Three.js PerspectiveCamera.',
+      km: 'ការកំណត់ aspect ratio និង FOV ត្រឹមត្រូវជួយការពាររូបភាព 3D កុំឱ្យខូចទ្រង់ទ្រាយ។'
+    },
+    modelSolution: `function createThreeSceneConfig(width, height, fov = 50) {
+  const safeFov = Math.max(25, Math.min(95, Number(fov) || 50));
+  const aspect = Number((width / Math.max(1, height)).toFixed(2));
+  return {
+    background: "#0f172a",
+    camera: { fov: safeFov, aspect, near: 0.1, far: 100 },
+    objects: []
+  };
+}
+
+console.log(JSON.stringify(createThreeSceneConfig(800, 400, 50)));`,
+    validationHarness: `
+;(() => {
+  if (typeof createThreeSceneConfig !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const s = createThreeSceneConfig(800, 500, 120);
+  if (!s || !s.camera || s.camera.fov !== 95 || s.camera.aspect !== 1.6 || !Array.isArray(s.objects)) {
+    console.log('__TEST_FAIL__:BAD_CONFIG');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep createThreeSceneConfig defined.', km: 'សូមរក្សាអនុគមន៍ createThreeSceneConfig។' },
+      BAD_CONFIG: { en: 'Clamp fov to [25, 95], compute 2-decimal aspect (800/500 = 1.6), and include objects: [].', km: 'កំណត់ដែន fov [25, 95], គណនា aspect និងបន្ថែម objects: []។' }
+    }
+  },
+  c53: {
+    id: 'c53',
+    difficulty: 'beginner',
+    meta: { en: 'Geometry & PBR · 12 min', km: 'Geometry និង PBR · ១២ នាទី' },
+    title: {
+      en: 'Build a Geometry Controller',
+      km: 'បង្កើត Geometry Controller'
+    },
+    instructions: {
+      en: 'Implement `createGeometryController(initial = "box")` supporting `setGeometry(type)` (accepts `"box"`, `"sphere"`, `"torus"`, `"cone"`, ignoring invalid names), `setPBR(roughness, metalness)` (clamping both to `[0, 1]`), and `getState()` returning `{ geometry, roughness, metalness }`.',
+      km: 'សរសេរ `createGeometryController(initial = "box")` ដែលមាន `setGeometry(type)`, `setPBR(roughness, metalness)` (ដែន `[0, 1]`) និង `getState()`។'
+    },
+    starterCode: `function createGeometryController(initial = "box") {
+  // TODO: implement setGeometry, setPBR, getState
+  return {
+    setGeometry() {},
+    setPBR() {},
+    getState() { return { geometry: "box", roughness: 0.5, metalness: 0 }; }
+  };
+}
+
+const ctrl = createGeometryController("sphere");
+ctrl.setPBR(0.2, 0.8);
+console.log(JSON.stringify(ctrl.getState()));`,
+    hint: {
+      en: 'Store allowed shapes in a Set (`["box", "sphere", "torus", "cone"]`) and clamp roughness/metalness with `Math.max(0, Math.min(1, v))`.',
+      km: 'ប្រើ Set សម្រាប់ឈ្មោះ geometry ដែលអនុញ្ញាត និងកំណត់ដែន roughness/metalness ក្នុង `[0, 1]`។'
+    },
+    explanation: {
+      en: 'Validating geometry presets and clamping PBR material sliders prevents invalid Three.js allocations and keeps UI controls synchronized.',
+      km: 'ការផ្ទៀងផ្ទាត់ឈ្មោះ geometry និងដែន PBR ការពារកំហុសពេលបង្កើត Mesh។'
+    },
+    modelSolution: `function createGeometryController(initial = "box") {
+  const allowed = new Set(["box", "sphere", "torus", "cone"]);
+  let geometry = allowed.has(initial) ? initial : "box";
+  let roughness = 0.35;
+  let metalness = 0.25;
+  return {
+    setGeometry(type) {
+      if (allowed.has(type)) geometry = type;
+    },
+    setPBR(r, m) {
+      roughness = Math.max(0, Math.min(1, Number(r) || 0));
+      metalness = Math.max(0, Math.min(1, Number(m) || 0));
+    },
+    getState() {
+      return { geometry, roughness, metalness };
+    }
+  };
+}
+
+const ctrl = createGeometryController("sphere");
+ctrl.setPBR(0.2, 0.8);
+console.log(JSON.stringify(ctrl.getState()));`,
+    validationHarness: `
+;(() => {
+  if (typeof createGeometryController !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const c = createGeometryController('box');
+  c.setGeometry('torus');
+  c.setGeometry('invalid-shape');
+  c.setPBR(1.5, -0.4);
+  const s = c.getState();
+  if (!s || s.geometry !== 'torus' || s.roughness !== 1 || s.metalness !== 0) {
+    console.log('__TEST_FAIL__:BAD_STATE');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep createGeometryController defined.', km: 'សូមរក្សាអនុគមន៍ createGeometryController។' },
+      BAD_STATE: { en: 'Ignore unknown geometry names and clamp roughness/metalness to [0, 1].', km: 'រំលងឈ្មោះ geometry មិនត្រឹមត្រូវ និងកំណត់ដែន roughness/metalness ក្នុង [0, 1]។' }
+    }
+  },
+  c54: {
+    id: 'c54',
+    difficulty: 'intermediate',
+    meta: { en: 'XYZ & Radians · 14 min', km: 'XYZ និងរ៉ាដ្យង់ · ១៤ នាទី' },
+    title: {
+      en: 'Control a 3D Object with XYZ Coordinates',
+      km: 'បញ្ជាវត្ថុ 3D ដោយកូអរដោនេ XYZ'
+    },
+    instructions: {
+      en: 'Implement `applyObjectTransform(pos, rotDeg, scale = 1)` that converts `rotDeg` `{ x, y, z }` from degrees to radians (`Number(((d * Math.PI) / 180).toFixed(3))`), clamps `scale` to `[0.4, 2.0]`, and returns `{ position: { x, y, z }, rotationRad: { x, y, z }, scale }`.',
+      km: 'សរសេរ `applyObjectTransform(pos, rotDeg, scale = 1)` បម្លែង `rotDeg` ពីដឺក្រេទៅរ៉ាដ្យង់ (3 ខ្ទង់ក្រោយក្បៀស), កំណត់ដែន `scale` ក្នុង `[0.4, 2.0]` និងត្រឡប់ `{ position, rotationRad, scale }`។'
+    },
+    starterCode: `function applyObjectTransform(pos, rotDeg, scale = 1) {
+  // TODO: convert rotDeg to radians and clamp scale to [0.4, 2.0]
+  return null;
+}
+
+console.log(JSON.stringify(applyObjectTransform({ x: 1, y: 2, z: -1 }, { x: 0, y: 90, z: 180 }, 1.2)));`,
+    hint: {
+      en: 'Use `const toRad = (d) => Number((((Number(d) || 0) * Math.PI) / 180).toFixed(3));`.',
+      km: 'ប្រើរូបមន្ត `Number(((d * Math.PI) / 180).toFixed(3))` សម្រាប់អ័ក្ស x, y, z។'
+    },
+    explanation: {
+      en: 'Three.js expects Euler rotations in radians, so converting user-friendly degree sliders cleanly avoids over-rotation bugs.',
+      km: 'Three.js ប្រើរ៉ាដ្យង់សម្រាប់ការបង្វិល ដូច្នេះត្រូវបម្លែងពីដឺក្រេជានិច្ច។'
+    },
+    modelSolution: `function applyObjectTransform(pos, rotDeg, scale = 1) {
+  const toRad = (d) => Number((((Number(d) || 0) * Math.PI) / 180).toFixed(3));
+  return {
+    position: { x: Number(pos?.x) || 0, y: Number(pos?.y) || 0, z: Number(pos?.z) || 0 },
+    rotationRad: { x: toRad(rotDeg?.x), y: toRad(rotDeg?.y), z: toRad(rotDeg?.z) },
+    scale: Math.max(0.4, Math.min(2.0, Number(scale) || 1))
+  };
+}
+
+console.log(JSON.stringify(applyObjectTransform({ x: 1, y: 2, z: -1 }, { x: 0, y: 90, z: 180 }, 1.2)));`,
+    validationHarness: `
+;(() => {
+  if (typeof applyObjectTransform !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r = applyObjectTransform({ x: 1, y: -0.5, z: 2 }, { x: 0, y: 90, z: 180 }, 5);
+  if (!r || r.position.x !== 1 || r.rotationRad.y !== 1.571 || r.rotationRad.z !== 3.142 || r.scale !== 2) {
+    console.log('__TEST_FAIL__:BAD_TRANSFORM');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep applyObjectTransform defined.', km: 'សូមរក្សាអនុគមន៍ applyObjectTransform។' },
+      BAD_TRANSFORM: { en: '90deg -> 1.571 rad, 180deg -> 3.142 rad, and scale 5 must clamp to 2.', km: '90deg -> 1.571 rad, 180deg -> 3.142 rad និង scale 5 ត្រូវកំណត់ត្រឹម 2។' }
+    }
+  },
+  c55: {
+    id: 'c55',
+    difficulty: 'intermediate',
+    meta: { en: 'Raycasting · 15 min', km: 'Raycasting · ១៥ នាទី' },
+    title: {
+      en: 'Create a Raycasting Interaction',
+      km: 'បង្កើត Raycasting Interaction'
+    },
+    instructions: {
+      en: 'Implement `resolveRaycastClick(clientX, clientY, rect, hits)` that converts `(clientX, clientY)` inside `rect` `{ left, top, width, height }` to NDC `{ x, y }` (2 decimals, Y inverted) and picks the closest hit `id` from `hits` (`[{ id, distance }]`, smallest positive distance, or `null`). Return `{ ndc, hitId }`.',
+      km: 'សរសេរ `resolveRaycastClick(clientX, clientY, rect, hits)` បម្លែងកូអរដោនេ Mouse ទៅ NDC (បញ្ច្រាសអ័ក្ស Y) និងរក `hitId` ដែលមាន `distance` តូចបំផុត ឬ `null`។'
+    },
+    starterCode: `function resolveRaycastClick(clientX, clientY, rect, hits) {
+  // TODO: compute NDC { x, y } and nearest hitId
+  return { ndc: { x: 0, y: 0 }, hitId: null };
+}
+
+console.log(JSON.stringify(resolveRaycastClick(300, 100, { left: 100, top: 0, width: 400, height: 200 }, [{ id: "cube", distance: 4 }])));`,
+    hint: {
+      en: 'Compute `x = ((clientX - rect.left) / rect.width) * 2 - 1` and `y = -((clientY - rect.top) / rect.height) * 2 + 1`. Sort positive-distance hits ascending.',
+      km: 'គណនា `x` និង `-y` ក្នុង NDC រួចតម្រៀប `hits` តាម `distance` ពីតូចទៅធំ។'
+    },
+    explanation: {
+      en: 'This exact NDC conversion and nearest-hit selection powers interactive 3D picking in Three.js Raycaster.',
+      km: 'ការបម្លែង NDC និងការរើសវត្ថុជិតបំផុតគឺជាមូលដ្ឋាននៃការចុចវត្ថុ 3D។'
+    },
+    modelSolution: `function resolveRaycastClick(clientX, clientY, rect, hits) {
+  const x = Number((((clientX - rect.left) / rect.width) * 2 - 1).toFixed(2));
+  const y = Number((-((clientY - rect.top) / rect.height) * 2 + 1).toFixed(2));
+  const valid = (Array.isArray(hits) ? hits : [])
+    .filter((h) => h && typeof h.distance === "number" && h.distance > 0)
+    .sort((a, b) => a.distance - b.distance);
+  return { ndc: { x, y }, hitId: valid.length ? valid[0].id : null };
+}
+
+console.log(JSON.stringify(resolveRaycastClick(300, 100, { left: 100, top: 0, width: 400, height: 200 }, [{ id: "cube", distance: 4 }])));`,
+    validationHarness: `
+;(() => {
+  if (typeof resolveRaycastClick !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const rect = { left: 100, top: 50, width: 400, height: 200 };
+  const r1 = resolveRaycastClick(500, 50, rect, [{ id: 'far', distance: 9 }, { id: 'near', distance: 2.5 }]);
+  if (!r1 || r1.ndc.x !== 1 || r1.ndc.y !== 1 || r1.hitId !== 'near') {
+    console.log('__TEST_FAIL__:BAD_PICK');
+    return;
+  }
+  const r2 = resolveRaycastClick(300, 150, rect, []);
+  if (r2.ndc.x !== 0 || r2.ndc.y !== 0 || r2.hitId !== null) {
+    console.log('__TEST_FAIL__:BAD_EMPTY');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep resolveRaycastClick defined.', km: 'សូមរក្សាអនុគមន៍ resolveRaycastClick។' },
+      BAD_PICK: { en: 'Top-right of rect must map to NDC (1, 1) and select the smallest positive distance hit.', km: 'ជ្រុងលើស្តាំត្រូវស្មើ NDC (1, 1) និងរើសវត្ថុដែលជិតបំផុត។' },
+      BAD_EMPTY: { en: 'Return hitId: null when hits is empty.', km: 'ត្រូវត្រឡប់ hitId: null ពេលគ្មានវត្ថុប៉ះ។' }
+    }
+  },
+  c56: {
+    id: 'c56',
+    difficulty: 'advanced',
+    meta: { en: '3D Lifecycle · 18 min', km: '3D Lifecycle · ១៨ នាទី' },
+    title: {
+      en: 'Build an Interactive 3D Scene',
+      km: 'បង្កើត Interactive 3D Scene ពេញលេញ'
+    },
+    instructions: {
+      en: 'Implement `createInteractive3DScene()` managing a reusable scene lifecycle: `addObject(obj)` stores `{ id, rotY: 0, disposed: false }`, `step(dt, speed = 1)` adds `dt * speed` (rounded to 3 decimals) to every active object’s `rotY`, and `disposeAll()` marks all objects `disposed: true`, clears the active list, and returns the count of disposed objects.',
+      km: 'សរសេរ `createInteractive3DScene()` ដែលមាន `addObject(id)`, `step(dt, speed = 1)` (បង្វិល rotY តាម dt * speed) និង `disposeAll()` (សម្អាតវត្ថុទាំងអស់ និងត្រឡប់ចំនួនដែលបានសម្អាត)។'
+    },
+    starterCode: `function createInteractive3DScene() {
+  // TODO: implement addObject(id), step(dt, speed), getObjects(), disposeAll()
+  return {
+    addObject() {},
+    step() {},
+    getObjects() { return []; },
+    disposeAll() { return 0; }
+  };
+}
+
+const scene = createInteractive3DScene();
+scene.addObject("hero");
+scene.step(0.5, 2);
+console.log(JSON.stringify(scene.getObjects()), "disposed:", scene.disposeAll());`,
+    hint: {
+      en: 'Maintain an internal array of `{ id, rotY: 0, disposed: false }`. In `disposeAll()`, set `disposed = true`, capture `count`, empty the array, and return `count`.',
+      km: 'រក្សាទុក Array នៃវត្ថុក្នុង closure ហើយក្នុង `disposeAll()` សម្អាត Array និងត្រឡប់ចំនួនវត្ថុដែលបានលុប។'
+    },
+    explanation: {
+      en: 'Combining delta-time updates with deterministic GPU resource disposal keeps long-running Three.js apps smooth and leak-free.',
+      km: 'ការផ្សំ delta-time update ជាមួយការសម្អាតធនធាន GPU ធានាថាកម្មវិធី 3D រលូន និងមិនលេចធ្លាយអង្គចងចាំ។'
+    },
+    modelSolution: `function createInteractive3DScene() {
+  const objects = [];
+  return {
+    addObject(id) {
+      objects.push({ id: String(id), rotY: 0, disposed: false });
+    },
+    step(dt, speed = 1) {
+      const delta = (Number(dt) || 0) * (Number(speed) || 1);
+      for (const obj of objects) {
+        obj.rotY = Number((obj.rotY + delta).toFixed(3));
+      }
+    },
+    getObjects() {
+      return objects.map((o) => ({ ...o }));
+    },
+    disposeAll() {
+      const count = objects.length;
+      for (const obj of objects) obj.disposed = true;
+      objects.length = 0;
+      return count;
+    }
+  };
+}
+
+const scene = createInteractive3DScene();
+scene.addObject("hero");
+scene.step(0.5, 2);
+console.log(JSON.stringify(scene.getObjects()), "disposed:", scene.disposeAll());`,
+    validationHarness: `
+;(() => {
+  if (typeof createInteractive3DScene !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const sc = createInteractive3DScene();
+  sc.addObject('sun');
+  sc.addObject('planet');
+  sc.step(0.25, 2);
+  const objs = sc.getObjects();
+  if (objs.length !== 2 || objs[0].rotY !== 0.5 || objs[1].rotY !== 0.5) {
+    console.log('__TEST_FAIL__:BAD_STEP');
+    return;
+  }
+  const freed = sc.disposeAll();
+  if (freed !== 2 || sc.getObjects().length !== 0) {
+    console.log('__TEST_FAIL__:BAD_DISPOSE');
+    return;
+  }
+  console.log('__TEST_PASS__');
+})();
+`,
+    failHints: {
+      MISSING_FN: { en: 'Keep createInteractive3DScene defined.', km: 'សូមរក្សាអនុគមន៍ createInteractive3DScene។' },
+      BAD_STEP: { en: 'step(0.25, 2) must advance rotY by 0.5 on every active object.', km: 'step(0.25, 2) ត្រូវបង្កើន rotY ចំនួន 0.5 លើវត្ថុនីមួយៗ។' },
+      BAD_DISPOSE: { en: 'disposeAll() must clear all objects and return the count freed.', km: 'disposeAll() ត្រូវសម្អាតវត្ថុទាំងអស់ និងត្រឡប់ចំនួនដែលបានសម្អាត។' }
+    }
   }
 };

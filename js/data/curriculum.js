@@ -4,16 +4,21 @@
  * from heavy lesson content modules, which are dynamically imported via js/data/lessons-registry.js.
  */
 
+import { DOM_TRACK_STAGES } from './tracks/dom-curriculum.js';
+import { CSS_TRACK_STAGES } from './tracks/css-curriculum.js';
+import { THREEJS_TRACK_STAGES } from './tracks/threejs-curriculum.js';
+
 export const CURRICULUM_CATEGORIES = [
   { id: 'all', labelKey: 'filters.all' },
+  { id: 'core', labelKey: 'lessonsUI.catCore' },
   { id: 'fundamentals', labelKey: 'lessonsUI.catFundamentals' },
   { id: 'data', labelKey: 'lessonsUI.catData' },
   { id: 'dom', labelKey: 'lessonsUI.catDom' },
-  { id: 'motion', labelKey: 'lessonsUI.catMotion' },
+  { id: 'css', labelKey: 'lessonsUI.catCss' },
   { id: 'threejs', labelKey: 'lessonsUI.catThreejs' }
 ];
 
-export const CURRICULUM_STAGES = [
+const RAW_CORE_STAGES = [
   {
     id: 'stage-01',
     number: '01',
@@ -297,4 +302,19 @@ export const CURRICULUM_STAGES = [
       km: 'ផ្ទេរការគណនាធ្ងន់ទៅ Dedicated និង Shared Workers ដោយប្រើ Structured Clone, Transferable ArrayBuffers, SharedArrayBuffer, Atomics និងការប្រើជាមួយ Three.js។'
     }
   }
+];
+
+export const CORE_TRACK_STAGES = RAW_CORE_STAGES.map((stage) => ({
+  ...stage,
+  track: 'core',
+  canonicalId: `core-${stage.id}`
+}));
+
+export { DOM_TRACK_STAGES, CSS_TRACK_STAGES, THREEJS_TRACK_STAGES };
+
+export const CURRICULUM_STAGES = [
+  ...CORE_TRACK_STAGES,
+  ...DOM_TRACK_STAGES,
+  ...CSS_TRACK_STAGES,
+  ...THREEJS_TRACK_STAGES
 ];

@@ -12,6 +12,7 @@ import {
   getLessonMeta,
   getAdjacentLessonIds,
   isLessonAvailable,
+  resolveLessonId,
   loadLesson,
   getCachedLesson,
   getCachedVisualSteps
@@ -153,15 +154,19 @@ function renderCurriculumList() {
   const query = searchQuery.trim().toLowerCase();
   const bookmarks = getBookmarkedLessons();
 
+  const normalizedCategory = activeCategory === 'motion' ? 'css' : activeCategory;
   const filtered = getCurriculumStages().filter((stage) => {
-    if (activeCategory === 'bookmarked') {
+    const stageTrack = stage.track || 'core';
+    if (normalizedCategory === 'bookmarked') {
       if (!bookmarks.has(stage.id)) return false;
-    } else if (activeCategory !== 'all' && stage.category !== activeCategory) {
+    } else if (normalizedCategory === 'core') {
+      if (stageTrack !== 'core') return false;
+    } else if (normalizedCategory !== 'all' && stage.category !== normalizedCategory && stageTrack !== normalizedCategory) {
       return false;
     }
 
     if (!query) return true;
-    const hay = `${stage.number} ${stage.title.en} ${stage.title.km} ${stage.summary.en} ${stage.summary.km}`.toLowerCase();
+    const hay = `${stage.id} ${stage.canonicalId || ''} ${stageTrack} ${stage.number} ${stage.title.en} ${stage.title.km} ${stage.summary.en} ${stage.summary.km}`.toLowerCase();
     return hay.includes(query);
   });
 
@@ -184,6 +189,14 @@ function renderCurriculumList() {
             : `<span class="stage-status-tag ready">JS</span>`;
 
       const bookmarkIcon = isSaved ? `<span class="stage-bookmark-star" aria-label="${escapeHtml(t('lessonsUI.bookmarkedBtn'))}">★</span>` : '';
+      const stageTrack = stage.track || 'core';
+      const trackBadgeMap = {
+        core: t('tracks.coreShort'),
+        dom: t('tracks.domShort'),
+        css: t('tracks.cssShort'),
+        threejs: t('tracks.threeShort')
+      };
+      const trackPill = `<span class="stage-track-pill is-${escapeHtml(stageTrack)}">${escapeHtml(trackBadgeMap[stageTrack] || stageTrack)}</span>`;
 
       return `
         <li>
@@ -191,13 +204,14 @@ function renderCurriculumList() {
             type="button"
             class="curriculum-item ${isCurrent ? 'active' : ''} ${!stage.available ? 'locked' : ''}"
             data-stage-id="${stage.id}"
+            data-track-id="${stageTrack}"
             ${!stage.available ? 'disabled' : ''}
             aria-current="${isCurrent ? 'step' : 'false'}"
           >
             <span class="curriculum-num">${stage.number}</span>
             <span class="curriculum-copy">
               <span class="curriculum-title">${escapeHtml(stage.title[lang] || stage.title.en)}</span>
-              <span class="curriculum-meta">${statusBadge}${bookmarkIcon}</span>
+              <span class="curriculum-meta">${trackPill}${statusBadge}${bookmarkIcon}</span>
             </span>
           </button>
         </li>
@@ -333,6 +347,18 @@ async function executeCurrentCode() {
     if (lastWorkerCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastWorkerCmd.payload);
     }
+    const lastDomCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncDom');
+    if (lastDomCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastDomCmd.payload);
+    }
+    const lastCssCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncCss');
+    if (lastCssCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastCssCmd.payload);
+    }
+    const lastThreeCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncThree');
+    if (lastThreeCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastThreeCmd.payload);
+    }
   }
 }
 
@@ -380,7 +406,7 @@ async function mountDataVisualizer(lesson) {
   try {
     if (lesson.dataVisualizer === 'array') {
       const mod = await import('./visualizers/array-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountArrayVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: ({ items, highlightIndices }) => {
@@ -391,7 +417,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'object') {
       const mod = await import('./visualizers/object-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountObjectVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: ({ payload }) => {
@@ -402,7 +428,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'string') {
       const mod = await import('./visualizers/string-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountStringVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: ({ text, highlightIndices }) => {
@@ -413,7 +439,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'number') {
       const mod = await import('./visualizers/number-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountNumberVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: ({ value, secondary, label, bars }) => {
@@ -424,7 +450,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'date') {
       const mod = await import('./visualizers/date-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountDateVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -434,7 +460,7 @@ async function mountDataVisualizer(lesson) {
         }
       });    } else if (lesson.dataVisualizer === 'regex') {
       const mod = await import('./visualizers/regex-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountRegexVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -445,7 +471,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'json') {
       const mod = await import('./visualizers/json-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountJsonVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -456,7 +482,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'map-set') {
       const mod = await import('./visualizers/map-set-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountMapSetVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -467,7 +493,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'weak-collection') {
       const mod = await import('./visualizers/weak-collection-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountWeakCollectionVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -478,7 +504,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'class') {
       const mod = await import('./visualizers/class-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountClassVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -489,7 +515,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'prototype') {
       const mod = await import('./visualizers/prototype-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountPrototypeVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -500,7 +526,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'proxy') {
       const mod = await import('./visualizers/proxy-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountProxyVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -511,7 +537,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'iterator') {
       const mod = await import('./visualizers/iterator-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountIteratorVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -522,7 +548,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'event-loop') {
       const mod = await import('./visualizers/event-loop-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountEventLoopVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -533,7 +559,7 @@ async function mountDataVisualizer(lesson) {
       });
     } else if (lesson.dataVisualizer === 'worker') {
       const mod = await import('./visualizers/worker-visualizer.js');
-      if (seq !== visualizerMountSeq) return;
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
       activeVisualizer = mod.mountWorkerVisualizer(host, {
         getLang: getCurrentLanguage,
         onStateChange: (payload) => {
@@ -542,8 +568,44 @@ async function mountDataVisualizer(lesson) {
           }
         }
       });
+    } else if (lesson.dataVisualizer === 'dom') {
+      const mod = await import('./visualizers/dom-visualizer.js');
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
+      activeVisualizer = mod.mountDomVisualizer(host, {
+        lessonId: lesson.id,
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderDomScene === 'function') {
+            threeStage.renderDomScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'css') {
+      const mod = await import('./visualizers/css-visualizer.js');
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
+      activeVisualizer = mod.mountCssVisualizer(host, {
+        lessonId: lesson.id,
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderCssScene === 'function') {
+            threeStage.renderCssScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'three') {
+      const mod = await import('./visualizers/three-visualizer.js');
+      if (seq !== visualizerMountSeq || lesson.id !== activeLessonId || !host.isConnected) return;
+      activeVisualizer = mod.mountThreeVisualizer(host, {
+        lessonId: lesson.id,
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderThreeTrackScene === 'function') {
+            threeStage.renderThreeTrackScene(payload);
+          }
+        }
+      });
     }
-    if (seq === visualizerMountSeq && activeVisualizer) {
+    if (seq === visualizerMountSeq && lesson.id === activeLessonId && host.isConnected && activeVisualizer) {
       activeVisualizerLessonId = lesson.id;
     }
   } catch {
@@ -573,8 +635,10 @@ async function mountThreeVisual(lesson) {
 
   try {
     await stage.init(lesson.visual3d.mode);
+    if (threeStage !== stage || lesson.id !== activeLessonId || !host.isConnected) return;
     const initialRun = await runCodeInSandbox(lesson.starterCode);
-    if (threeStage === stage && initialRun.ok && initialRun.sceneCommands.length > 0) {
+    if (threeStage !== stage || lesson.id !== activeLessonId || !host.isConnected) return;
+    if (initialRun.ok && initialRun.sceneCommands.length > 0) {
       stage.applyCommands(initialRun.sceneCommands);
     }
     syncXYZReadouts(stage.getObjectPosition());
@@ -602,6 +666,7 @@ function renderVisualStepperBody(lessonId) {
   if (activeStepIndex >= steps.length) activeStepIndex = 0;
   const lang = getCurrentLanguage();
   const step = steps[activeStepIndex];
+  if (!step || typeof step !== 'object') return;
 
   const counterEl = document.getElementById('stepper-counter');
   const codeLineEl = document.getElementById('stepper-line-badge');
@@ -615,13 +680,13 @@ function renderVisualStepperBody(lessonId) {
     counterEl.textContent = `${t('lessonsUI.stepOf')} ${activeStepIndex + 1} / ${steps.length}`;
   }
   if (codeLineEl) {
-    codeLineEl.textContent = `${t('lessonsUI.lineLabel')} ${step.line}`;
+    codeLineEl.textContent = `${t('lessonsUI.lineLabel')} ${step.line ?? activeStepIndex + 1}`;
   }
   if (codeSnippetEl) {
-    codeSnippetEl.innerHTML = highlightJavaScript(step.code);
+    codeSnippetEl.innerHTML = highlightJavaScript(typeof step.code === 'string' ? step.code : '');
   }
   if (explainEl) {
-    explainEl.textContent = step[lang] || step.en;
+    explainEl.textContent = step[lang] || step.en || '';
   }
   if (varsEl) {
     const entries = Object.entries(step.vars || {});
@@ -1605,9 +1670,10 @@ function renderActiveLesson({ preserveState = false } = {}) {
 }
 
 export async function selectLesson(
-  lessonId,
+  rawLessonId,
   { forceRetry = false, syncHash = true, replaceHash = false, scrollTop = true } = {}
 ) {
+  const lessonId = resolveLessonId(rawLessonId);
   if (!isLessonAvailable(lessonId)) return null;
 
   const changedLesson = activeLessonId !== lessonId;
@@ -1623,18 +1689,28 @@ export async function selectLesson(
   }
   renderCurriculumList();
 
-  // Fast path: already cached and not forcing retry
+  // Increment sequence up front so cached selections also cancel stale in-flight loads
+  const requestId = ++loadRequestSeq;
+
+  // Fast path: already cached and not forcing retry (uses the same safe render/error pipeline)
   if (!forceRetry && getCachedLesson(lessonId)) {
-    lessonLoadState = 'ready';
-    lastLoadError = null;
-    renderActiveLesson();
-    if (scrollTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      lessonLoadState = 'ready';
+      lastLoadError = null;
+      renderActiveLesson();
+      if (scrollTop && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return getCachedLesson(lessonId);
+    } catch (err) {
+      if (requestId !== loadRequestSeq) return null;
+      lessonLoadState = 'error';
+      lastLoadError = err;
+      renderLessonErrorState(lessonId, err);
+      return null;
     }
-    return getCachedLesson(lessonId);
   }
 
-  const requestId = ++loadRequestSeq;
   lessonLoadState = 'loading';
   lastLoadError = null;
   renderLessonLoadingState(lessonId);
@@ -1671,9 +1747,10 @@ export function ensureActiveLessonLoaded(preferredLessonId = null) {
 }
 
 export function setLessonCategoryFilter(category) {
-  activeCategory = category;
+  const normalized = category === 'motion' ? 'css' : category;
+  activeCategory = normalized;
   document.querySelectorAll('#lessons-filter-bar .filter-pill').forEach((btn) => {
-    const isActive = btn.dataset.lessonFilter === category;
+    const isActive = btn.dataset.lessonFilter === normalized;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', String(isActive));
   });
