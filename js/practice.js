@@ -48,7 +48,7 @@ export function syncPracticeCardBadges() {
   });
 }
 
-function renderChallengeRunner(challengeId) {
+function renderChallengeRunner(challengeId, { scrollIntoView = true } = {}) {
   const host = document.getElementById('practice-runner-host');
   const challenge = PRACTICE_CHALLENGES[challengeId];
   if (!host || !challenge) return;
@@ -202,7 +202,9 @@ function renderChallengeRunner(challengeId) {
     }
   });
 
-  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scrollIntoView) {
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 async function executePractice(validate) {
@@ -284,13 +286,37 @@ async function executePractice(validate) {
 export function refreshPracticeLanguage() {
   syncPracticeCardBadges();
   if (activeChallengeId) {
+    const prevScrollX = typeof window !== 'undefined' ? window.scrollX || 0 : 0;
+    const prevScrollY = typeof window !== 'undefined' ? window.scrollY || 0 : 0;
     const textarea = document.getElementById('practice-code-input');
     const savedCode = textarea ? textarea.value : null;
-    renderChallengeRunner(activeChallengeId);
+    const solPanel = document.getElementById('practice-model-solution-panel');
+    const solutionWasOpen = Boolean(solPanel && !solPanel.hidden);
+    const hintDetails = document.querySelector('#practice-runner-host .practice-hint-details');
+    const hintWasOpen = Boolean(hintDetails && hintDetails.open);
+
+    renderChallengeRunner(activeChallengeId, { scrollIntoView: false });
+
     const nextTextarea = document.getElementById('practice-code-input');
     if (nextTextarea && savedCode !== null) {
       nextTextarea.value = savedCode;
       updatePracticeHighlight(savedCode);
+    }
+    if (solutionWasOpen) {
+      const nextSolPanel = document.getElementById('practice-model-solution-panel');
+      const nextToggleBtn = document.getElementById('practice-toggle-solution-btn');
+      if (nextSolPanel) nextSolPanel.hidden = false;
+      if (nextToggleBtn) {
+        nextToggleBtn.setAttribute('aria-expanded', 'true');
+        nextToggleBtn.textContent = t('practicePage.hideSolutionBtn');
+      }
+    }
+    if (hintWasOpen) {
+      const nextHintDetails = document.querySelector('#practice-runner-host .practice-hint-details');
+      if (nextHintDetails) nextHintDetails.open = true;
+    }
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(prevScrollX, prevScrollY);
     }
   }
 }

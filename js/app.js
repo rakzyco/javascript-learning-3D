@@ -65,10 +65,11 @@ function bootstrapApp() {
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       resetTheme();
-      resetLanguage();
+      resetLanguage({ notify: false });
       resetSidebar();
       resetMotionPreference();
       updateTopbarMeta();
+      syncCubeControlsUI();
       syncDashboardProgress();
       refreshLessonsTheme();
       refreshLessonsLanguage();

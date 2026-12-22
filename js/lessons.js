@@ -50,7 +50,11 @@ let splitRatio = 50; // percentage for left column in split mode
 let activeStepIndex = 0;
 let stepPlayTimer = null;
 let threeStage = null;
+let threeStageLessonId = null;
 let activeVisualizer = null;
+let activeVisualizerLessonId = null;
+let renderedLessonId = null;
+let consoleStatusKey = null; // null | 'ok' | 'error'
 let visualizerMountSeq = 0;
 let noteSaveTimer = null;
 let lessonLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
@@ -243,9 +247,11 @@ function renderConsoleOutput(result) {
 
   if (!result.ok && result.error) {
     lines.push(`<div class="console-line error">${escapeHtml(result.error)}</div>`);
+    consoleStatusKey = 'error';
     statusEl.className = 'run-status error';
     statusEl.textContent = t('lessonsUI.statusError');
   } else {
+    consoleStatusKey = 'ok';
     statusEl.className = 'run-status ok';
     statusEl.textContent = t('lessonsUI.statusSuccess');
     if (lines.length === 0) {
@@ -316,6 +322,7 @@ function destroyActiveVisualizer() {
     activeVisualizer.destroy();
   }
   activeVisualizer = null;
+  activeVisualizerLessonId = null;
 }
 
 async function mountDataVisualizer(lesson) {
@@ -372,6 +379,9 @@ async function mountDataVisualizer(lesson) {
         }
       });
     }
+    if (seq === visualizerMountSeq && activeVisualizer) {
+      activeVisualizerLessonId = lesson.id;
+    }
   } catch {
     if (seq === visualizerMountSeq && host) {
       host.innerHTML = `<p class="lesson-error-detail">${escapeHtml(t('lessonsUI.loadErrorDesc'))}</p>`;
@@ -384,6 +394,7 @@ async function mountThreeVisual(lesson) {
   if (threeStage) {
     threeStage.dispose();
     threeStage = null;
+    threeStageLessonId = null;
   }
 
   const host = document.getElementById('lesson-three-canvas-host');
@@ -394,6 +405,7 @@ async function mountThreeVisual(lesson) {
     onPositionChange: (pos) => syncXYZReadouts(pos)
   });
   threeStage = stage;
+  threeStageLessonId = lesson.id;
 
   try {
     await stage.init(lesson.visual3d.mode);
@@ -578,17 +590,18 @@ function renderLessonErrorState(lessonId = activeLessonId, error = lastLoadError
 }
 
 /* ---------- Render Active Lesson ---------- */
-function renderActiveLesson() {
+function renderActiveLesson({ preserveState = false } = {}) {
   stopStepPlayback();
-  destroyActiveVisualizer();
   const container = document.getElementById('lesson-detail-container');
   if (!container) return;
 
   if (lessonLoadState === 'loading') {
+    destroyActiveVisualizer();
     renderLessonLoadingState(activeLessonId);
     return;
   }
   if (lessonLoadState === 'error') {
+    destroyActiveVisualizer();
     renderLessonErrorState(activeLessonId, lastLoadError);
     return;
   }
@@ -596,14 +609,46 @@ function renderActiveLesson() {
   const lesson = getCachedLesson(activeLessonId);
   if (!lesson) return;
 
+  const canPreserve = Boolean(preserveState && renderedLessonId === lesson.id);
+  const prevScrollX = canPreserve && typeof window !== 'undefined' ? window.scrollX || 0 : 0;
+  const prevScrollY = canPreserve && typeof window !== 'undefined' ? window.scrollY || 0 : 0;
+  const savedCode = canPreserve ? document.getElementById('lesson-code-input')?.value ?? null : null;
+  const savedNoteDraft = canPreserve ? document.getElementById('lesson-notes-input')?.value ?? null : null;
+  const savedConsoleHtml = canPreserve && consoleStatusKey
+    ? document.getElementById('lesson-console-output')?.innerHTML ?? null
+    : null;
+  const savedStatusKey = canPreserve ? consoleStatusKey : null;
+  const solutionWasOpen = canPreserve
+    ? Boolean(document.getElementById('lesson-model-solution-panel') && !document.getElementById('lesson-model-solution-panel').hidden)
+    : false;
+  const preservedVizHost =
+    canPreserve && activeVisualizer && activeVisualizerLessonId === lesson.id
+      ? document.getElementById('sec-data-visualizer')
+      : null;
+  const preserveThree = Boolean(
+    canPreserve && threeStage && !threeStage.disposed && threeStageLessonId === lesson.id && lesson.visual3d
+  );
+
+  if (!preservedVizHost) {
+    destroyActiveVisualizer();
+  }
+  if (!canPreserve) {
+    consoleStatusKey = null;
+  }
+
   const lang = getCurrentLanguage();
   const isDone = isLessonCompleted(lesson.id);
   const isSaved = isLessonBookmarked(lesson.id);
   const savedNote = getLessonNote(lesson.id);
   const visualSteps = getCachedVisualSteps(lesson.id);
   const { prevId, nextId } = getAdjacentLessonIds(lesson.id);
-  const activeCode = editorMode === 'exercise' ? lesson.exercise.starterCode : lesson.starterCode;
+  const activeCode = savedCode !== null
+    ? savedCode
+    : editorMode === 'exercise'
+      ? lesson.exercise.starterCode
+      : lesson.starterCode;
   const effectiveLayout = lesson.visual3d ? workbenchLayout : workbenchLayout === 'editor' ? 'editor' : 'split';
+  renderedLessonId = lesson.id;
 
   updateMobileCurrentStageLabel();
 
@@ -1272,7 +1317,7 @@ function renderActiveLesson() {
       toggleLessonCompleted(lesson.id);
       updateProgressBanner();
       renderCurriculumList();
-      renderActiveLesson();
+      renderActiveLesson({ preserveState: true });
     });
   }
 
@@ -1282,7 +1327,7 @@ function renderActiveLesson() {
     bookmarkBtn.addEventListener('click', () => {
       toggleLessonBookmark(lesson.id);
       renderCurriculumList();
-      renderActiveLesson();
+      renderActiveLesson({ preserveState: true });
     });
   }
 
@@ -1327,11 +1372,72 @@ function renderActiveLesson() {
   if (prevBtn && prevId) prevBtn.addEventListener('click', () => selectLesson(prevId));
   if (nextBtn && nextId) nextBtn.addEventListener('click', () => selectLesson(nextId));
 
-  // Mount interactive data visualizer if this lesson defines one
-  mountDataVisualizer(lesson);
+  // Restore preserved interactive state when re-rendering in-place (e.g. live language switch)
+  if (canPreserve) {
+    if (savedNoteDraft !== null && noteInput) {
+      noteInput.value = savedNoteDraft;
+    }
+    if (savedConsoleHtml !== null) {
+      const consoleEl = document.getElementById('lesson-console-output');
+      const statusEl = document.getElementById('lesson-run-status');
+      if (consoleEl) consoleEl.innerHTML = savedConsoleHtml;
+      if (statusEl && savedStatusKey) {
+        statusEl.className = savedStatusKey === 'error' ? 'run-status error' : 'run-status ok';
+        statusEl.textContent = savedStatusKey === 'error'
+          ? t('lessonsUI.statusError')
+          : t('lessonsUI.statusSuccess');
+      }
+    }
+    if (solutionWasOpen && solutionPanel && toggleSolutionBtn) {
+      solutionPanel.hidden = false;
+      toggleSolutionBtn.setAttribute('aria-expanded', 'true');
+      toggleSolutionBtn.textContent = t('lessonsUI.hideSolutionBtn');
+    }
+  }
 
-  // Mount Three.js scene if this lesson includes a 3D visual demo
-  mountThreeVisual(lesson);
+  // Mount or preserve interactive data visualizer
+  if (preservedVizHost) {
+    const newVizHost = document.getElementById('sec-data-visualizer');
+    if (newVizHost && typeof newVizHost.replaceWith === 'function') {
+      newVizHost.replaceWith(preservedVizHost);
+      if (typeof activeVisualizer.updateLanguage === 'function') {
+        activeVisualizer.updateLanguage();
+      } else if (typeof activeVisualizer.refresh === 'function') {
+        activeVisualizer.refresh();
+      }
+    } else {
+      mountDataVisualizer(lesson);
+    }
+  } else {
+    mountDataVisualizer(lesson);
+  }
+
+  // Mount or preserve Three.js scene
+  if (preserveThree) {
+    const newThreeHost = document.getElementById('lesson-three-canvas-host');
+    const reattached = newThreeHost && typeof threeStage.reattach === 'function'
+      ? threeStage.reattach(newThreeHost)
+      : false;
+    if (reattached) {
+      const spinBtn = document.getElementById('lesson-three-spin-btn');
+      if (spinBtn) {
+        spinBtn.textContent = threeStage.autoSpin ? t('lessonsUI.autoSpinOn') : t('lessonsUI.autoSpinOff');
+      }
+      const axesCheckbox = document.getElementById('xyz-axes-checkbox');
+      if (axesCheckbox) {
+        axesCheckbox.checked = Boolean(threeStage.axesVisible);
+      }
+      syncXYZReadouts(threeStage.getObjectPosition());
+    } else {
+      mountThreeVisual(lesson);
+    }
+  } else {
+    mountThreeVisual(lesson);
+  }
+
+  if (canPreserve && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    window.scrollTo(prevScrollX, prevScrollY);
+  }
 }
 
 export async function selectLesson(
@@ -1418,8 +1524,13 @@ export function refreshLessonsLanguage() {
   updateProgressBanner();
   renderCurriculumList();
   updateMobileCurrentStageLabel();
-  if (activeVisualizer && typeof activeVisualizer.updateLanguage === 'function') {
-    activeVisualizer.updateLanguage();
+
+  if (lessonLoadState === 'loading') {
+    renderLessonLoadingState(activeLessonId);
+  } else if (lessonLoadState === 'error') {
+    renderLessonErrorState(activeLessonId, lastLoadError);
+  } else if (getCachedLesson(activeLessonId)) {
+    renderActiveLesson({ preserveState: true });
   }
 }
 

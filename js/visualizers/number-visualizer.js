@@ -416,7 +416,7 @@ export function createNumberVisualizerEngine(initialValue = DEFAULT_NUMBER_VALUE
  * Mounts the interactive Number & Math Visualizer UI into a host container.
  */
 export function mountNumberVisualizer(container, { getLang, onStateChange } = {}) {
-  if (!container) return { destroy() {}, refresh() {}, syncFromCode() {} };
+  if (!container) return { destroy() {}, refresh() {}, updateLanguage() {}, syncFromCode() {} };
 
   const engine = createNumberVisualizerEngine(DEFAULT_NUMBER_VALUE);
   let destroyed = false;
@@ -675,6 +675,9 @@ export function mountNumberVisualizer(container, { getLang, onStateChange } = {}
 
   return {
     refresh() {
+      render();
+    },
+    updateLanguage() {
       render();
     },
     syncFromCode(val, label = 'value', secondary = null) {

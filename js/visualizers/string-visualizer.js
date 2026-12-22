@@ -501,7 +501,7 @@ export function createStringVisualizerEngine(initialText = DEFAULT_STRING_VALUE)
  * Mounts the interactive String Visualizer UI into a host container.
  */
 export function mountStringVisualizer(container, { getLang, onStateChange } = {}) {
-  if (!container) return { destroy() {}, refresh() {}, syncFromCode() {} };
+  if (!container) return { destroy() {}, refresh() {}, updateLanguage() {}, syncFromCode() {} };
 
   const engine = createStringVisualizerEngine(DEFAULT_STRING_VALUE);
   let destroyed = false;
@@ -795,6 +795,9 @@ export function mountStringVisualizer(container, { getLang, onStateChange } = {}
 
   return {
     refresh() {
+      render();
+    },
+    updateLanguage() {
       render();
     },
     syncFromCode(newText, highlightIndices = []) {

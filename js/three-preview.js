@@ -98,6 +98,26 @@ export class LessonThreeStage {
     this.animate();
   }
 
+  reattach(newContainer) {
+    if (this.disposed || !newContainer || !this.renderer?.domElement) return false;
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    this.container = newContainer;
+    this.container.innerHTML = '';
+    this.container.appendChild(this.renderer.domElement);
+    const w = Math.max(this.container.clientWidth, 260);
+    const h = Math.max(this.container.clientHeight, 260);
+    if (this.camera) {
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    }
+    this.renderer.setSize(w, h);
+    this.bindResize();
+    return true;
+  }
+
   updateCameraPosition() {
     if (!this.camera) return;
     this.camera.position.set(0, this.cameraDistance * 0.36, this.cameraDistance);

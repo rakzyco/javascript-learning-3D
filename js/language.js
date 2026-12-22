@@ -954,7 +954,26 @@ export function t(key, lang = getCurrentLanguage()) {
   return dict[key] ?? TRANSLATIONS[DEFAULT_LANG][key] ?? key;
 }
 
-export function applyLanguage(lang) {
+const languageListeners = new Set();
+let languageButtonsBound = false;
+
+export function subscribeLanguage(listener) {
+  if (typeof listener !== 'function') return () => {};
+  languageListeners.add(listener);
+  return () => languageListeners.delete(listener);
+}
+
+function notifyLanguageChange(lang) {
+  languageListeners.forEach((listener) => {
+    try {
+      listener(lang);
+    } catch {
+      // Keep other subscribers unaffected if one throws
+    }
+  });
+}
+
+export function applyLanguage(lang, { notify = true } = {}) {
   const validLang = lang === 'km' ? 'km' : 'en';
   document.documentElement.setAttribute('data-lang', validLang);
   document.documentElement.setAttribute('lang', validLang);
@@ -995,21 +1014,31 @@ export function applyLanguage(lang) {
     btn.setAttribute('aria-pressed', String(isSelected));
   });
 
+  if (notify) {
+    notifyLanguageChange(validLang);
+  }
+
   return validLang;
 }
 
 export function initLanguage(onLanguageChange) {
-  applyLanguage(getSavedLanguage());
+  if (typeof onLanguageChange === 'function') {
+    subscribeLanguage(onLanguageChange);
+  }
 
-  document.querySelectorAll('[data-lang-option]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = applyLanguage(btn.dataset.langOption);
-      if (typeof onLanguageChange === 'function') onLanguageChange(next);
+  applyLanguage(getSavedLanguage(), { notify: false });
+
+  if (!languageButtonsBound) {
+    languageButtonsBound = true;
+    document.querySelectorAll('[data-lang-option]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.langOption, { notify: true });
+      });
     });
-  });
+  }
 }
 
-export function resetLanguage() {
+export function resetLanguage({ notify = true } = {}) {
   removeStorage(LANG_STORAGE_KEY);
-  return applyLanguage(DEFAULT_LANG);
+  return applyLanguage(DEFAULT_LANG, { notify });
 }
