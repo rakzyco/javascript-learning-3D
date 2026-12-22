@@ -472,6 +472,90 @@ export class LessonThreeStage {
     }
   }
 
+  renderNumberScene({ value = 0, secondary = null, label = 'value' } = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.spinSpeed = 0.005;
+
+    const entries = [];
+    if (secondary !== null && secondary !== undefined) {
+      entries.push({ tag: 'prev', val: Number(secondary), isPrimary: false });
+    }
+    entries.push({ tag: label || 'value', val: Number(value), isPrimary: true });
+
+    const spacing = 1.65;
+    const startX = -((entries.length - 1) * spacing) / 2;
+
+    entries.forEach((entry, idx) => {
+      const v = entry.val;
+      const isNaNVal = Number.isNaN(v);
+      const isInf = !isNaNVal && !Number.isFinite(v);
+      const isNeg = Number.isFinite(v) && v < 0;
+
+      let height = 0.65;
+      if (isNaNVal) {
+        height = 0.8;
+      } else if (isInf) {
+        height = 2.35;
+      } else {
+        const mag = Math.abs(v);
+        height = Math.min(Math.max(0.35 + Math.log10(mag + 1) * 0.92, 0.35), 2.35);
+      }
+
+      let color = entry.isPrimary ? 0x10b981 : 0x6366f1;
+      let emissive = entry.isPrimary ? 0x065f46 : 0x000000;
+      if (isNaNVal) {
+        color = 0xef4444;
+        emissive = 0x7f1d1d;
+      } else if (isInf) {
+        color = 0xf59e0b;
+        emissive = 0x78350f;
+      } else if (isNeg) {
+        color = 0xf43f5e;
+        emissive = 0x881337;
+      } else if (v === 0) {
+        color = 0x38bdf8;
+        emissive = 0x000000;
+      }
+
+      const geo = isNaNVal
+        ? new THREE.OctahedronGeometry(0.62, 0)
+        : new THREE.BoxGeometry(0.92, height, 0.92);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        emissive,
+        wireframe: isNaNVal,
+        roughness: 0.3,
+        metalness: 0.25
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const x = startX + idx * spacing;
+      const y = isNaNVal ? -0.35 : isNeg ? -height / 2 - 0.1 : height / 2 - 1.15;
+      mesh.position.set(x, y, 0);
+      mesh.scale.set(0.05, 0.05, 0.05);
+      mesh.userData.targetScale = 1;
+      mesh.userData.targetY = y;
+      this.group.add(mesh);
+
+      const formatted = isNaNVal
+        ? 'NaN'
+        : isInf
+          ? v > 0
+            ? 'Infinity'
+            : '-Infinity'
+          : Number.isInteger(v)
+            ? String(v)
+            : String(Number(v.toFixed(2)));
+      const sprite = this.createLabelSprite(entry.tag, formatted, entry.isPrimary && !isNaNVal);
+      if (sprite) {
+        const labelY = isNaNVal ? y + 0.95 : y + height / 2 + 0.45;
+        sprite.position.set(x, labelY, 0);
+        this.group.add(sprite);
+      }
+    });
+  }
+
   applyCommands(commands) {
     if (!THREE || !this.group || !Array.isArray(commands) || commands.length === 0) return;
 
@@ -517,6 +601,12 @@ export class LessonThreeStage {
         this.renderObjectScene(cmd.payload);
       } else if (cmd.action === 'syncString') {
         this.renderStringBlocks(cmd.text, { highlightIndices: cmd.highlightIndices || [] });
+      } else if (cmd.action === 'syncNumber') {
+        this.renderNumberScene({
+          value: cmd.value,
+          secondary: cmd.secondary ?? null,
+          label: cmd.label || 'value'
+        });
       }
     }
   }

@@ -528,5 +528,186 @@ console.log(formatProductLabel("  mini-cube-kit  ", "-", " ", 19.5));`,
         km: 'ត្រូវបាន "MINI CUBE KIT - $19.50" និង "PRO 3D MESH - $40.00" ដោយប្រើ trim(), replaceAll(), toUpperCase() និង toFixed(2)។'
       }
     }
+  },
+
+  c10: {
+    id: 'c10',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c10Meta',
+    title: {
+      en: 'Price Tax & Rounding Calculator',
+      km: 'គណនាតម្លៃបូកពន្ធ និងបង្គត់លេខ'
+    },
+    instructions: {
+      en: 'Write calculateFinalPrice(price, taxPercent = 10) that adds taxPercent% to price and returns a Number rounded to 2 decimal places using Math.round(total * 100) / 100 (for example, calculateFinalPrice(19.99, 10) -> 21.99).',
+      km: 'សរសេរ calculateFinalPrice(price, taxPercent = 10) ដែលបូកពន្ធ taxPercent% លើ price រួចត្រឡប់ជា Number បង្គត់ 2 ខ្ទង់ក្រោយក្បៀសដោយប្រើ Math.round(total * 100) / 100 (ឧ. calculateFinalPrice(19.99, 10) -> 21.99)។'
+    },
+    hint: {
+      en: 'Compute const total = price * (1 + taxPercent / 100); then return Math.round(total * 100) / 100; (returns a Number, not a String).',
+      km: 'គណនា const total = price * (1 + taxPercent / 100); រួច return Math.round(total * 100) / 100; (ត្រឡប់ជា Number មិនមែន String ទេ)។'
+    },
+    explanation: {
+      en: 'Using Math.round(total * 100) / 100 avoids binary floating-point tails while keeping the return type as a real Number for further math.',
+      km: 'ការប្រើ Math.round(total * 100) / 100 ជួយជៀសវាងកន្ទុយទសភាគលើសពី Binary Float និងរក្សាប្រភេទទិន្នន័យជា Number ពិតប្រាកដ។'
+    },
+    starterCode: `function calculateFinalPrice(price, taxPercent = 10) {
+  // TODO: add taxPercent% and return a Number rounded to 2 decimal places
+  return 0;
+}
+
+console.log(calculateFinalPrice(19.99, 10));
+console.log(calculateFinalPrice(50));`,
+    modelSolution: `function calculateFinalPrice(price, taxPercent = 10) {
+  const total = price * (1 + taxPercent / 100);
+  return Math.round(total * 100) / 100;
+}
+
+console.log(calculateFinalPrice(19.99, 10));
+console.log(calculateFinalPrice(50));`,
+    validationHarness: `
+;(() => {
+  if (typeof calculateFinalPrice !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = calculateFinalPrice(19.99, 10);
+  const r2 = calculateFinalPrice(50);
+  const r3 = calculateFinalPrice(12.345, 7);
+  const ok =
+    typeof r1 === 'number' && r1 === 21.99 &&
+    typeof r2 === 'number' && r2 === 55 &&
+    typeof r3 === 'number' && r3 === 13.21;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_PRICE');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named calculateFinalPrice(price, taxPercent = 10).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា calculateFinalPrice(price, taxPercent = 10)។'
+      },
+      WRONG_PRICE: {
+        en: 'Expected Numbers: calculateFinalPrice(19.99, 10) === 21.99, calculateFinalPrice(50) === 55, and calculateFinalPrice(12.345, 7) === 13.21.',
+        km: 'ត្រូវបាន Number៖ calculateFinalPrice(19.99, 10) === 21.99, calculateFinalPrice(50) === 55 និង calculateFinalPrice(12.345, 7) === 13.21។'
+      }
+    }
+  },
+
+  c11: {
+    id: 'c11',
+    difficulty: 'beginner',
+    metaKey: 'practicePage.c11Meta',
+    title: {
+      en: 'Safe Number Parser',
+      km: 'បម្លែងអក្សរជាលេខដោយសុវត្ថិភាព'
+    },
+    instructions: {
+      en: 'Write parseSafeNumber(input, fallback = 0) that parses input with parseFloat(input) and returns the parsed number only when Number.isFinite(parsed) is true; otherwise return fallback.',
+      km: 'សរសេរ parseSafeNumber(input, fallback = 0) ដែលបម្លែង input ដោយ parseFloat(input) ហើយត្រឡប់លេខនោះលុះត្រាតែ Number.isFinite(parsed) ជា true; បើមិនដូច្នោះ ត្រឡប់ fallback។'
+    },
+    hint: {
+      en: 'const parsed = parseFloat(input); return Number.isFinite(parsed) ? parsed : fallback;',
+      km: 'const parsed = parseFloat(input); return Number.isFinite(parsed) ? parsed : fallback;'
+    },
+    explanation: {
+      en: 'Number.isFinite() rejects both NaN and Infinity/ -Infinity in one clean check, protecting UI forms and 3D parameters from broken values.',
+      km: 'Number.isFinite() ច្រានចោលទាំង NaN និង Infinity/-Infinity ក្នុងលក្ខខណ្ឌតែមួយ ជួយការពារ Form និងតម្លៃ 3D ពីកំហុសគណនា។'
+    },
+    starterCode: `function parseSafeNumber(input, fallback = 0) {
+  // TODO: use parseFloat() and Number.isFinite() to safely return a valid number
+  return fallback;
+}
+
+console.log(parseSafeNumber(" 42.5px ", 0));
+console.log(parseSafeNumber("not-a-number", 10));`,
+    modelSolution: `function parseSafeNumber(input, fallback = 0) {
+  const parsed = parseFloat(input);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+console.log(parseSafeNumber(" 42.5px ", 0));
+console.log(parseSafeNumber("not-a-number", 10));`,
+    validationHarness: `
+;(() => {
+  if (typeof parseSafeNumber !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = parseSafeNumber(' 42.5px ', 0);
+  const r2 = parseSafeNumber('not-a-number', 10);
+  const r3 = parseSafeNumber('Infinity', 5);
+  const r4 = parseSafeNumber(-7.25, 0);
+  const ok = r1 === 42.5 && r2 === 10 && r3 === 5 && r4 === -7.25;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_PARSE');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named parseSafeNumber(input, fallback = 0).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា parseSafeNumber(input, fallback = 0)។'
+      },
+      WRONG_PARSE: {
+        en: 'Expected 42.5 for " 42.5px ", fallback 10 for "not-a-number", fallback 5 for "Infinity", and -7.25 for -7.25.',
+        km: 'ត្រូវបាន 42.5 សម្រាប់ " 42.5px ", 10 សម្រាប់ "not-a-number", 5 សម្រាប់ "Infinity" និង -7.25 សម្រាប់ -7.25។'
+      }
+    }
+  },
+
+  c12: {
+    id: 'c12',
+    difficulty: 'intermediate',
+    metaKey: 'practicePage.c12Meta',
+    title: {
+      en: '2D Distance & Clamp Utility',
+      km: 'គណនាចម្ងាយ 2D និងកំណត់ព្រំដែន Clamp'
+    },
+    instructions: {
+      en: 'Write getClampedDistance(x1, y1, x2, y2, maxDist) that calculates the Euclidean distance Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2), clamps it between 0 and maxDist using Math.min / Math.max, and rounds to 2 decimal places.',
+      km: 'សរសេរ getClampedDistance(x1, y1, x2, y2, maxDist) ដែលគណនាចម្ងាយ Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2), កំណត់ព្រំដែនចន្លោះ 0 ដល់ maxDist ដោយ Math.min / Math.max រួចបង្គត់ 2 ខ្ទង់ក្រោយក្បៀស។'
+    },
+    hint: {
+      en: 'const dist = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2); const clamped = Math.min(Math.max(dist, 0), maxDist); return Math.round(clamped * 100) / 100;',
+      km: 'const dist = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2); const clamped = Math.min(Math.max(dist, 0), maxDist); return Math.round(clamped * 100) / 100;'
+    },
+    explanation: {
+      en: 'Distance + clamping with Math.sqrt(), Math.min(), and Math.max() is a core pattern in Three.js cameras, hitboxes, and physics boundaries.',
+      km: 'ការគណនាចម្ងាយ និងកំណត់ព្រំដែនដោយ Math.sqrt(), Math.min() និង Math.max() គឺជាគំរូមូលដ្ឋានក្នុងកាមេរ៉ា 3D និងហ្គេម។'
+    },
+    starterCode: `function getClampedDistance(x1, y1, x2, y2, maxDist) {
+  // TODO: calculate 2D distance, clamp to [0, maxDist], and round to 2 decimals
+  return 0;
+}
+
+console.log(getClampedDistance(0, 0, 3, 4, 10));
+console.log(getClampedDistance(0, 0, 10, 10, 8));`,
+    modelSolution: `function getClampedDistance(x1, y1, x2, y2, maxDist) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.sqrt(dx ** 2 + dy ** 2);
+  const clamped = Math.min(Math.max(dist, 0), maxDist);
+  return Math.round(clamped * 100) / 100;
+}
+
+console.log(getClampedDistance(0, 0, 3, 4, 10));
+console.log(getClampedDistance(0, 0, 10, 10, 8));`,
+    validationHarness: `
+;(() => {
+  if (typeof getClampedDistance !== 'function') {
+    console.log('__TEST_FAIL__:MISSING_FN');
+    return;
+  }
+  const r1 = getClampedDistance(0, 0, 3, 4, 10);
+  const r2 = getClampedDistance(0, 0, 10, 10, 8);
+  const r3 = getClampedDistance(1, 1, 2, 2, 10);
+  const ok = r1 === 5 && r2 === 8 && r3 === 1.41;
+  console.log(ok ? '__TEST_PASS__' : '__TEST_FAIL__:WRONG_DISTANCE');
+})();`,
+    failHints: {
+      MISSING_FN: {
+        en: 'Keep the function named getClampedDistance(x1, y1, x2, y2, maxDist).',
+        km: 'សូមរក្សាឈ្មោះ Function ជា getClampedDistance(x1, y1, x2, y2, maxDist)។'
+      },
+      WRONG_DISTANCE: {
+        en: 'Expected 5 for (0,0)->(3,4) max 10, 8 for (0,0)->(10,10) max 8, and 1.41 for (1,1)->(2,2) max 10.',
+        km: 'ត្រូវបាន 5 សម្រាប់ (0,0)->(3,4) max 10, 8 សម្រាប់ (0,0)->(10,10) max 8 និង 1.41 សម្រាប់ (1,1)->(2,2) max 10។'
+      }
+    }
   }
 };

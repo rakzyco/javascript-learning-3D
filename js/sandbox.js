@@ -110,6 +110,18 @@ function buildSandboxDocument(userCode, runId) {
           : [];
         sceneCommands.push({ action: 'syncString', text: safeText, highlightIndices: safeHl });
       }
+    },
+    syncNumber(value, label = 'value', secondary = null) {
+      if (sceneCommands.length < 200) {
+        const numVal = typeof value === 'number' ? value : Number(value);
+        const secVal = secondary === null || secondary === undefined ? null : Number(secondary);
+        sceneCommands.push({
+          action: 'syncNumber',
+          value: numVal,
+          label: String(label || 'value').slice(0, 24),
+          secondary: secVal
+        });
+      }
     }
   };
 

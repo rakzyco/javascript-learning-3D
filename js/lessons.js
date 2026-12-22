@@ -279,6 +279,10 @@ async function executeCurrentCode() {
     if (lastStringCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastStringCmd.text, lastStringCmd.highlightIndices || []);
     }
+    const lastNumberCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncNumber');
+    if (lastNumberCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastNumberCmd.value, lastNumberCmd.label, lastNumberCmd.secondary);
+    }
   }
 }
 
@@ -353,6 +357,17 @@ async function mountDataVisualizer(lesson) {
         onStateChange: ({ text, highlightIndices }) => {
           if (threeStage && typeof threeStage.renderStringBlocks === 'function') {
             threeStage.renderStringBlocks(text, { highlightIndices });
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'number') {
+      const mod = await import('./visualizers/number-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountNumberVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: ({ value, secondary, label }) => {
+          if (threeStage && typeof threeStage.renderNumberScene === 'function') {
+            threeStage.renderNumberScene({ value, secondary, label });
           }
         }
       });

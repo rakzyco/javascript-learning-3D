@@ -1851,3 +1851,61 @@
 .practice-solution-wrap .model-solution-panel {
   width: 100%;
 }
+
+/* ---------- Stage 09: Number & Math Visualizer (Phase 3C.2) ---------- */
+.num-viz-readout-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.num-viz-primary-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.num-viz-big-number {
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--accent-primary, var(--accent));
+  letter-spacing: -0.02em;
+  word-break: break-all;
+}
+
+.num-viz-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.num-viz-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.pill-tag.danger {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.pill-tag.warning {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}

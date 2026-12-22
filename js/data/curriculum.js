@@ -132,13 +132,16 @@ export const CURRICULUM_STAGES = [
   {
     id: 'stage-09',
     number: '09',
-    category: 'dom',
+    category: 'data',
     moduleKey: 'stage-08-10',
-    available: false,
-    has3D: false,
-    duration: { en: '20 min', km: '២០ នាទី' },
-    title: { en: 'DOM Manipulation', km: 'ការគ្រប់គ្រង DOM' },
-    summary: { en: 'Select, create, update, and style page elements.', km: 'ជ្រើសរើស បង្កើត និងកែប្រែធាតុលើគេហទំព័រ។' }
+    available: true,
+    has3D: true,
+    duration: { en: '28 min', km: '២៨ នាទី' },
+    title: { en: 'Numbers & Math', km: 'ចំនួនលេខ និងគណិតវិទ្យា (Numbers & Math)' },
+    summary: {
+      en: 'Master Numbers, arithmetic, rounding, Math helpers, random integers, NaN/Infinity, conversions, and 3D math pillars.',
+      km: 'រៀន Numbers ប្រមាណវិធី ការបង្គត់ អនុគមន៍ Math លេខចៃដន្យ NaN/Infinity ការបម្លែងលេខ និងបង្គោលគណិតវិទ្យា 3D។'
+    }
   },
   {
     id: 'stage-10',

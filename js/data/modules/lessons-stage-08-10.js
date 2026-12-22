@@ -726,6 +726,710 @@ console.log(clean, isAdmin, clean.length);`,
         }
       }
     ]
+  },
+
+  'stage-09': {
+    id: 'stage-09',
+    stageNumber: '09',
+    category: 'data',
+    dataVisualizer: 'number',
+    duration: { en: '28 min', km: '២៨ នាទី' },
+    title: {
+      en: 'Stage 09: Numbers & Math',
+      km: 'ដំណាក់កាលទី ០៩៖ ចំនួនលេខ និងគណិតវិទ្យា (Numbers & Math)'
+    },
+    objectives: {
+      en: [
+        'Work with JavaScript integers, floating-point decimals, arithmetic operators, operator precedence, and assignment shortcuts.',
+        'Round and transform values accurately with Math.round(), Math.floor(), Math.ceil(), Math.trunc(), Math.abs(), Math.pow(), and Math.sqrt().',
+        'Generate bounded random numbers with Math.random() and compare ranges with Math.min() and Math.max().',
+        'Convert strings safely with Number(), parseInt(), parseFloat(), guard NaN/Infinity with Number.isNaN()/Number.isFinite(), and format decimals with toFixed().'
+      ],
+      km: [
+        'ប្រើប្រាស់ចំនួនគត់ ចំនួនទសភាគ សញ្ញាគណនា លំដាប់អាទិភាពគណនា និង Assignment Operators ក្នុង JavaScript។',
+        'បង្គត់ និងគណនាលេខដោយត្រឹមត្រូវជាមួយ Math.round(), Math.floor(), Math.ceil(), Math.trunc(), Math.abs(), Math.pow() និង Math.sqrt()។',
+        'បង្កើតលេខចៃដន្យក្នុងដែនកំណត់ដោយ Math.random() និងប្រៀបធៀបតម្លៃដោយ Math.min() និង Math.max()។',
+        'បម្លែងអក្សរជាលេខដោយសុវត្ថិភាពជាមួយ Number(), parseInt(), parseFloat(), ពិនិត្យ NaN/Infinity ដោយ Number.isNaN()/Number.isFinite() និងរៀបចំខ្ទង់ទសភាគដោយ toFixed()។'
+      ]
+    },
+    concept: {
+      en: 'JavaScript uses a single Number type (64-bit IEEE-754 floating-point) for both integers and decimals, plus special numeric values NaN and Infinity. The built-in Math object provides essential functions for rounding, randomness, absolute distance, powers, square roots, and min/max clamping. Mastering Numbers and Math is essential for pricing, scores, timers, charts, and 3D positions, scales, and rotations in Three.js.',
+      km: 'JavaScript ប្រើប្រភេទទិន្នន័យ Number តែមួយ (64-bit floating-point) សម្រាប់ទាំងចំនួនគត់ និងចំនួនទសភាគ ព្រមទាំងតម្លៃពិសេស NaN និង Infinity។ Object Math ដែលមានស្រាប់ផ្តល់មុខងារសំខាន់ៗដូចជា ការបង្គត់ លេខចៃដន្យ តម្លៃដាច់ខាត ស្វ័យគុណ ឫសការ៉េ និង min/max។ ការយល់ច្បាស់ពី Numbers & Math គឺចាំបាច់សម្រាប់គណនាតម្លៃ ពិន្ទុ កម្មវិធីកំណត់ម៉ោង និងទីតាំង/ទំហំ 3D ក្នុង Three.js។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Number ដូចជាម៉ាស៊ីនគិតលេខឆ្លាតវៃក្នុង JavaScript៖ អ្នកអាចបូក ដក គុណ ចែក និងប្រើ Math.round()/Math.floor()/Math.ceil() ដើម្បីបង្គត់លេខតាមតម្រូវការ។ ចំណុចសំខាន់ដែលអ្នកចាប់ផ្តើមត្រូវចាំគឺ៖ (1) ពេលបម្លែងអក្សរពី Input ទៅជាលេខ សូមពិនិត្យដោយ Number.isFinite() ជៀសវាង NaN ឬ Infinity, និង (2) .toFixed(2) ត្រឡប់ជា String សម្រាប់បង្ហាញ មិនមែន Number ទេ។ សាកល្បងចុចលើ Number Visualizer ខាងក្រោម ហើយមើលសសរ 3D ប្តូរកម្ពស់តាមភ្លាមៗ!',
+    terms: [
+      {
+        term: 'Number & Float',
+        en: 'JavaScript stores both whole integers (42) and decimals (3.14) in one 64-bit floating-point Number type.',
+        km: 'JavaScript ផ្ទុកទាំងចំនួនគត់ (42) និងចំនួនទសភាគ (3.14) ក្នុងប្រភេទ Number តែមួយ។'
+      },
+      {
+        term: 'Math Object',
+        en: 'Built-in static utility object offering Math.round, floor, ceil, trunc, random, min, max, abs, pow, and sqrt.',
+        km: 'Object គណិតវិទ្យាមានស្រាប់ដែលផ្តល់ Math.round, floor, ceil, trunc, random, min, max, abs, pow និង sqrt។'
+      },
+      {
+        term: 'NaN & Number.isNaN()',
+        en: 'NaN means Not-a-Number (e.g. Number("abc")). Because NaN !== NaN, always detect it with Number.isNaN(x).',
+        km: 'NaN មានន័យថាមិនមែនលេខ (ឧ. Number("abc"))។ ដោយសារ NaN !== NaN ត្រូវពិនិត្យវាដោយ Number.isNaN(x)។'
+      },
+      {
+        term: 'Infinity & Number.isFinite()',
+        en: 'Dividing by zero gives Infinity. Number.isFinite(x) returns true only for real, finite numbers (rejecting NaN and Infinity).',
+        km: 'ការចែកនឹង 0 បង្កើត Infinity។ Number.isFinite(x) ត្រឡប់ true តែសម្រាប់លេខពិតដែលមានដែនកំណត់ប៉ុណ្ណោះ។'
+      },
+      {
+        term: 'parseInt() & parseFloat()',
+        en: 'Parse leading integer or decimal numbers from strings like "42.5px" (always pass radix 10 to parseInt).',
+        km: 'បម្លែងលេខគត់ ឬទសភាគពីខាងដើម String ដូចជា "42.5px" (គួរដាក់ radix 10 ក្នុង parseInt)។'
+      },
+      {
+        term: 'toFixed(n)',
+        en: 'Formats a number to n decimal places as a String (e.g. (19.5).toFixed(2) -> "19.50").',
+        km: 'រៀបចំលេខឱ្យមាន n ខ្ទង់ក្រោយក្បៀសជា String (ឧ. (19.5).toFixed(2) -> "19.50")។'
+      }
+    ],
+    syntax: `// 1. Arithmetic, Precedence & Math Rounding
+const price = 19.95;
+const total = (price * 2) + 3;                 // 42.9
+console.log(Math.round(total), Math.floor(total), Math.ceil(total));
+
+// 2. Min/Max, Abs, Power & Square Root
+const dist = Math.sqrt(Math.pow(3, 2) + Math.pow(4, 2)); // 5
+const clamped = Math.min(Math.max(120, 0), 100);         // 100
+
+// 3. Parsing, Safety Checks & Formatting
+const width = parseFloat("48.75px");           // 48.75
+console.log(Number.isFinite(width), width.toFixed(2));   // true "48.75"`,
+    starterCode: `// Stage 09: Numbers & Math + Live 3D Math Pillar
+const rawWidth = "12.68px";
+const width = parseFloat(rawWidth);
+const doubled = width * 2;
+const rounded = Math.round(doubled);
+const distance = Math.sqrt(Math.pow(3, 2) + Math.pow(4, 2));
+const highest = Math.max(width, rounded, distance);
+
+console.log("Parsed width:", width);
+console.log("Doubled:", doubled.toFixed(2));
+console.log("Rounded:", rounded);
+console.log("3-4-5 Distance:", distance);
+console.log("Max value:", highest, "| Finite:", Number.isFinite(highest));
+
+// Send before & after values to the 3D Math Pillars & Number Visualizer!
+sceneAPI.syncNumber(rounded, "rounded", width);`,
+    expectedOutput: `Parsed width: 12.68
+Doubled: 25.36
+Rounded: 25
+3-4-5 Distance: 5
+Max value: 25 | Finite: true`,
+    steps: {
+      en: [
+        'Line 2 starts with a CSS-like string rawWidth = "12.68px".',
+        'Line 3 calls parseFloat(rawWidth) to extract the numeric value 12.68 and ignore the trailing "px".',
+        'Line 4 multiplies width * 2 to get 25.36, and doubled.toFixed(2) formats it cleanly to 2 decimal places.',
+        'Line 5 calls Math.round(25.36) to round to the nearest integer: 25.',
+        'Line 6 computes the 3-4-5 right-triangle hypotenuse using Math.sqrt(Math.pow(3, 2) + Math.pow(4, 2)) = 5, and Math.max() finds the largest value (25).',
+        'Line 16 calls sceneAPI.syncNumber(rounded, "rounded", width) to render side-by-side 3D comparison pillars for 12.68 and 25.'
+      ],
+      km: [
+        'ជួរទី ២ ចាប់ផ្តើមពី String ប្រភេទ CSS rawWidth = "12.68px"។',
+        'ជួរទី ៣ ហៅ parseFloat(rawWidth) ដើម្បីដកស្រង់តម្លៃលេខ 12.68 ដោយមិនយកពាក្យ "px" ខាងចុង។',
+        'ជួរទី ៤ គុណ width * 2 បាន 25.36 ហើយ doubled.toFixed(2) រៀបចំបង្ហាញ 2 ខ្ទង់ក្រោយក្បៀស។',
+        'ជួរទី ៥ ហៅ Math.round(25.36) ដើម្បីបង្គត់ទៅចំនួនគត់ជិតបំផុតគឺ 25។',
+        'ជួរទី ៦ គណនាអ៊ីប៉ូតេនុសត្រីកោណកែង 3-4-5 ដោយ Math.sqrt(Math.pow(3, 2) + Math.pow(4, 2)) = 5 និងរកតម្លៃធំបំផុតដោយ Math.max() (25)។',
+        'ជួរទី ១៦ ហៅ sceneAPI.syncNumber(rounded, "rounded", width) ដើម្បីបង្ហាញសសរ 3D ប្រៀបធៀបគ្នារវាង 12.68 និង 25។'
+      ]
+    },
+    mistakes: [
+      {
+        bad: `const val = Number("abc");
+console.log(val === NaN); // false! NaN never equals itself`,
+        good: `const val = Number("abc");
+console.log(Number.isNaN(val)); // true`,
+        explanation: {
+          en: 'NaN is the only JavaScript value not equal to itself (NaN === NaN is false). Always use Number.isNaN(val) instead.',
+          km: 'NaN ជាតម្លៃតែមួយគត់ក្នុង JavaScript ដែលមិនស្មើនឹងខ្លួនឯង (NaN === NaN គឺ false)។ ត្រូវប្រើ Number.isNaN(val) ជានិច្ច។'
+        }
+      },
+      {
+        bad: `const price = (10.5).toFixed(2);
+console.log(price + 5); // "10.505" (String concatenation!)`,
+        good: `const price = 10.5;
+console.log((price + 5).toFixed(2)); // "15.50"`,
+        explanation: {
+          en: 'toFixed() returns a String, not a Number! Always finish all arithmetic with Numbers first, and call toFixed() only at the end for display.',
+          km: 'toFixed() ត្រឡប់ជា String មិនមែន Number ទេ! ត្រូវគណនាលេខឱ្យចប់សិន រួចសឹមហៅ toFixed() នៅចុងក្រោយសម្រាប់បង្ហាញ។'
+        }
+      },
+      {
+        bad: `console.log(0.1 + 0.2 === 0.3); // false (0.30000000000000004)`,
+        good: `const sum = Math.round((0.1 + 0.2) * 100) / 100;
+console.log(sum === 0.3); // true`,
+        explanation: {
+          en: 'Binary floating-point math can leave tiny rounding errors like 0.30000000000000004. Round to cents (or fixed precision) before comparing money values.',
+          km: 'ការគណនាទសភាគប្រព័ន្ធ Binary អាចបន្សល់កំហុសតូចដូចជា 0.30000000000000004។ គួរបង្គត់ដោយ Math.round(n * 100) / 100 មុនប្រៀបធៀបតម្លៃប្រាក់។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Parse the price string "24.99USD" using parseFloat(), add 10% tax, round to 2 decimal places as a Number (using Math.round(x * 100) / 100), log the final formatted price with toFixed(2), and call sceneAPI.syncNumber(finalPrice, "withTax", basePrice).',
+        km: 'បម្លែង String តម្លៃ "24.99USD" ដោយ parseFloat(), បូកពន្ធ 10%, បង្គត់ជា 2 ខ្ទង់ក្រោយក្បៀសជា Number (ប្រើ Math.round(x * 100) / 100), log តម្លៃចុងក្រោយដោយ toFixed(2) រួចហៅ sceneAPI.syncNumber(finalPrice, "withTax", basePrice)។'
+      },
+      hint: {
+        en: 'const basePrice = parseFloat("24.99USD"); const finalPrice = Math.round(basePrice * 1.1 * 100) / 100;',
+        km: 'const basePrice = parseFloat("24.99USD"); const finalPrice = Math.round(basePrice * 1.1 * 100) / 100;'
+      },
+      starterCode: `const rawPrice = "24.99USD";
+
+// TODO 1: parse basePrice with parseFloat()
+const basePrice = 0;
+
+// TODO 2: add 10% tax and round to 2 decimals as a Number
+const finalPrice = 0;
+
+console.log("Base:", basePrice.toFixed(2));
+console.log("Final:", finalPrice.toFixed(2));
+sceneAPI.syncNumber(finalPrice, "withTax", basePrice);`,
+      modelSolution: {
+        code: `const rawPrice = "24.99USD";
+
+const basePrice = parseFloat(rawPrice);
+const finalPrice = Math.round(basePrice * 1.1 * 100) / 100;
+
+console.log("Base:", basePrice.toFixed(2));
+console.log("Final:", finalPrice.toFixed(2));
+sceneAPI.syncNumber(finalPrice, "withTax", basePrice);`,
+        explanation: {
+          en: 'parseFloat("24.99USD") extracts 24.99, multiplying by 1.1 gives 27.489, Math.round(x * 100) / 100 rounds cleanly to 27.49 as a Number, and toFixed(2) formats it as "27.49".',
+          km: 'parseFloat("24.99USD") ដកស្រង់បាន 24.99, គុណ 1.1 បាន 27.489, Math.round(x * 100) / 100 បង្គត់បាន 27.49 ជា Number ហើយ toFixed(2) បង្ហាញជា "27.49"។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'number-bars',
+      title: {
+        en: '3D Math Pillars (Live Number Sync)',
+        km: 'សសរគណិតវិទ្យា 3D (ភ្ជាប់ផ្ទាល់ជាមួយ Number)'
+      },
+      caption: {
+        en: 'Watch 3D pillar height and color react live to your math operations: positive values rise in indigo/emerald, negative values dip in rose, and Infinity/NaN trigger warning states.',
+        km: 'មើលកម្ពស់ និងពណ៌សសរ 3D ផ្លាស់ប្តូរតាមការគណនា៖ លេខវិជ្ជមានឡើងលើពណ៌ខៀវ/បៃតង, លេខអវិជ្ជមានចុះក្រោមពណ៌ក្រហម ហើយ Infinity/NaN បង្ហាញពណ៌ព្រមាន។'
+      }
+    },
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'JavaScript Number Type', km: '០១. ប្រភេទទិន្នន័យ Number ក្នុង JavaScript' },
+        terms: ['number', 'typeof', 'IEEE-754'],
+        explanation: {
+          en: 'Unlike many languages that separate int and float, JavaScript has one primary Number type for whole numbers, decimals, negative values, NaN, and Infinity.',
+          km: 'ខុសពីភាសាខ្លះដែលបែងចែក int និង float, JavaScript មានប្រភេទ Number តែមួយសម្រាប់ចំនួនគត់ ទសភាគ លេខអវិជ្ជមាន NaN និង Infinity។'
+        },
+        syntax: `const count = 10;
+const pi = 3.14;
+console.log(typeof count, typeof pi);`,
+        output: `number number`,
+        useCase: {
+          en: 'Storing prices, scores, coordinates, health points, and animation speeds.',
+          km: 'ផ្ទុកតម្លៃទំនិញ ពិន្ទុ កូអរដោនេ និងល្បឿន Animation។'
+        },
+        mistake: {
+          bad: `const age = "20"; // String, not Number!`,
+          good: `const age = 20;   // Number`
+        },
+        exercise: {
+          en: 'Declare one integer and one decimal variable and log typeof for both.',
+          km: 'ប្រកាសអថេរចំនួនគត់ 1 និងចំនួនទសភាគ 1 រួច log ប្រភេទ typeof ទាំងពីរ។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Integers and Floating-Point Numbers', km: '០២. ចំនួនគត់ និងចំនួនទសភាគ' },
+        terms: ['Number.isInteger()', 'float'],
+        explanation: {
+          en: 'Use Number.isInteger(n) to check if a number has no fractional part. Floating-point binary math can introduce tiny inaccuracies like 0.1 + 0.2 = 0.30000000000000004.',
+          km: 'ប្រើ Number.isInteger(n) ដើម្បីពិនិត្យថាលេខជាចំនួនគត់ឬទេ។ ការគណនាទសភាគប្រព័ន្ធ Binary អាចមានកំហុសតូចដូចជា 0.1 + 0.2 = 0.30000000000000004។'
+        },
+        syntax: `console.log(Number.isInteger(5), Number.isInteger(5.2));
+console.log(Math.round((0.1 + 0.2) * 100) / 100);`,
+        output: `true false
+0.3`,
+        useCase: {
+          en: 'Validating whole item quantities (integers) vs. currency amounts (decimals).',
+          km: 'ផ្ទៀងផ្ទាត់បរិមាណទំនិញជាចំនួនគត់ ធៀបនឹងតម្លៃប្រាក់ដែលមានទសភាគ។'
+        },
+        mistake: {
+          bad: `0.1 + 0.2 === 0.3 // false!`,
+          good: `Math.round((0.1 + 0.2) * 100) / 100 === 0.3 // true`
+        },
+        exercise: {
+          en: 'Check Number.isInteger(4.0) and Number.isInteger(4.5) in the sandbox.',
+          km: 'សាកល្បង Number.isInteger(4.0) និង Number.isInteger(4.5) ក្នុងប្រអប់កូដ។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Number Literals', km: '០៣. ការសរសេរ Number Literals' },
+        terms: ['1_000_000', '1e6', '0xff'],
+        explanation: {
+          en: 'JavaScript supports readable numeric separators (1_000_000), scientific notation (2.5e3 = 2500), and hexadecimal literals (0xff = 255) used for colors.',
+          km: 'JavaScript គាំទ្រសញ្ញាខណ្ឌងាយអាន (1_000_000), ទម្រង់វិទ្យាសាស្ត្រ (2.5e3 = 2500) និងលេខ Hexadecimal (0xff = 255) សម្រាប់កូដពណ៌ 3D។'
+        },
+        syntax: `const budget = 1_500_000;
+const hexBlue = 0x38bdf8;
+console.log(budget, 2.5e3, hexBlue);`,
+        output: `1500000 2500 3718648`,
+        useCase: {
+          en: 'Writing readable large numbers (1_000_000) and Three.js hex colors (0x6366f1).',
+          km: 'សរសេរលេខធំៗងាយអាន (1_000_000) និងពណ៌ Hex ក្នុង Three.js (0x6366f1)។'
+        },
+        mistake: {
+          bad: `const n = 1,000,000; // SyntaxError / comma operator!`,
+          good: `const n = 1_000_000; // Valid numeric separator`
+        },
+        exercise: {
+          en: 'Write 2 million using underscores and log it alongside 5e2.',
+          km: 'សរសេរលេខ 2 លានដោយប្រើសញ្ញា _ រួច log វាជាមួយ 5e2។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Arithmetic Operators', km: '០៤. សញ្ញាគណនា (Arithmetic Operators)' },
+        terms: ['+', '-', '*', '/', '%', '**'],
+        explanation: {
+          en: 'Use + (add), - (subtract), * (multiply), / (divide), % (remainder/modulo), and ** (exponentiation).',
+          km: 'ប្រើ + (បូក), - (ដក), * (គុណ), / (ចែក), % (សំណល់ចែក) និង ** (ស្វ័យគុណ)។'
+        },
+        syntax: `console.log(10 + 3, 10 - 3, 10 * 3);
+console.log(10 % 3, 2 ** 4);`,
+        output: `13 7 30
+1 16`,
+        useCase: {
+          en: 'Using % (modulo) to check even/odd numbers or cycle through colors in a loop.',
+          km: 'ប្រើ % ដើម្បីពិនិត្យលេខគូ/សេស ឬបង្វិលពណ៌វិលជុំក្នុង Loop។'
+        },
+        mistake: {
+          bad: `2 ^ 4 // Bitwise XOR (gives 6, NOT 16!)`,
+          good: `2 ** 4 // Exponentiation (16)`
+        },
+        exercise: {
+          en: 'Use % to check if 17 is odd (17 % 2) and compute 3 ** 3.',
+          km: 'ប្រើ % ពិនិត្យសំណល់ 17 % 2 និងគណនា 3 ** 3។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'Operator Precedence', km: '០៥. លំដាប់អាទិភាពគណនា (Operator Precedence)' },
+        terms: ['( )', '**', '* / %', '+ -'],
+        explanation: {
+          en: 'Parentheses () run first, then **, then * / %, and finally + -. Use parentheses whenever an expression could confuse a reader.',
+          km: 'វង់ក្រចក () គណនាមុនគេ បន្ទាប់មក **, បន្ទាប់មក * / % និងចុងក្រោយ + -។ គួរដាក់វង់ក្រចកដើម្បីឱ្យកូដច្បាស់លាស់។'
+        },
+        syntax: `console.log(2 + 3 * 4);
+console.log((2 + 3) * 4);`,
+        output: `14
+20`,
+        useCase: {
+          en: 'Computing averages ((a + b + c) / 3) and percentage discounts cleanly.',
+          km: 'គណនាមធ្យមភាគ ((a + b + c) / 3) និងការបញ្ចុះតម្លៃភាគរយឱ្យត្រឹមត្រូវ។'
+        },
+        mistake: {
+          bad: `const avg = 10 + 20 / 2; // 20 (divided 20 only!)`,
+          good: `const avg = (10 + 20) / 2; // 15`
+        },
+        exercise: {
+          en: 'Compute the average of 80, 90, and 100 using parentheses.',
+          km: 'គណនាមធ្យមភាគនៃ 80, 90 និង 100 ដោយប្រើវង់ក្រចក ()។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Increment and Decrement', km: '០៦. ការបង្កើន និងបន្ថយតម្លៃ (++ / --)' },
+        terms: ['++', '--', 'prefix vs postfix'],
+        explanation: {
+          en: 'x++ increases x by 1 (returning the old value first); ++x increases x by 1 and returns the new value. Prefer x += 1 for maximum clarity.',
+          km: 'x++ បូក 1 លើ x (ត្រឡប់តម្លៃចាស់សិន) ចំណែក ++x បូក 1 ហើយត្រឡប់តម្លៃថ្មី។ គួរប្រើ x += 1 ដើម្បីងាយអាន។'
+        },
+        syntax: `let lives = 3;
+lives--;
+lives++;
+console.log(lives);`,
+        output: `3`,
+        useCase: {
+          en: 'Counting loop steps, tracking game scores, or stepping through slides.',
+          km: 'រាប់ជំហាន Loop រាប់ពិន្ទុហ្គេម ឬរំកិលទំព័រមេរៀន។'
+        },
+        mistake: {
+          bad: `const n = 5; n++; // TypeError: Assignment to constant`,
+          good: `let n = 5; n++;   // Use let for counters`
+        },
+        exercise: {
+          en: 'Start let score = 10, increment it twice, decrement once, and log score.',
+          km: 'ចាប់ផ្តើម let score = 10, បង្កើន 2 ដង, បន្ថយ 1 ដង រួច log score។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Assignment Operators', km: '០៧. សញ្ញាផ្តល់តម្លៃ (Assignment Operators)' },
+        terms: ['+=', '-=', '*=', '/='],
+        explanation: {
+          en: 'Compound assignment operators combine arithmetic and assignment: total += 5 is a clean shorthand for total = total + 5.',
+          km: 'សញ្ញា Assignment ផ្សំជួយសរសេរខ្លី៖ total += 5 មានន័យដូចគ្នានឹង total = total + 5។'
+        },
+        syntax: `let coins = 10;
+coins += 15;
+coins *= 2;
+console.log(coins);`,
+        output: `50`,
+        useCase: {
+          en: 'Accumulating cart totals, updating 3D object velocity, and adjusting player HP.',
+          km: 'បូកបន្ថែមតម្លៃកន្ត្រកទំនិញ និងធ្វើបច្ចុប្បន្នភាពល្បឿនវត្ថុ 3D។'
+        },
+        mistake: {
+          bad: `coins =+ 15; // Sets coins to +15 instead of adding!`,
+          good: `coins += 15; // Adds 15 to coins`
+        },
+        exercise: {
+          en: 'Start let hp = 100, subtract 25 with -=, then double with *= 2.',
+          km: 'ចាប់ផ្តើម let hp = 100, ដក 25 ដោយ -= រួចគុណ 2 ដោយ *= 2។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'Comparison Operators', km: '០៨. សញ្ញាប្រៀបធៀប (Comparison Operators)' },
+        terms: ['===', '!==', '>', '<', '>=', '<='],
+        explanation: {
+          en: 'Comparison operators compare two numbers and return a boolean (true or false). Always prefer strict equality (=== / !==) over loose (==).',
+          km: 'សញ្ញាប្រៀបធៀបផ្ទៀងផ្ទាត់លេខពីរ ហើយត្រឡប់ true ឬ false។ ត្រូវជ្រើសប្រើ === និង !== ជានិច្ច ជំនួស ==។'
+        },
+        syntax: `console.log(10 === 10, 10 === "10");
+console.log(15 >= 12, 8 < 5);`,
+        output: `true false
+true false`,
+        useCase: {
+          en: 'Checking passing scores (>= 60), stock availability (> 0), and age limits.',
+          km: 'ពិនិត្យពិន្ទុជាប់ (>= 60), ចំនួនទំនិញក្នុងស្តុក (> 0) និងដែនកំណត់អាយុ។'
+        },
+        mistake: {
+          bad: `10 == "10"  // true (unexpected type coercion)`,
+          good: `10 === "10" // false (strict type check)`
+        },
+        exercise: {
+          en: 'Check whether a score of 75 is >= 60 and !== 100.',
+          km: 'ពិនិត្យថាពិន្ទុ 75 ធំជាងឬស្មើ 60 និងខុសពី 100 ឬទេ។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'Math.round()', km: '០៩. Method Math.round()' },
+        terms: ['Math.round()'],
+        explanation: {
+          en: 'Math.round(x) rounds to the nearest integer: .5 and above rounds up, below .5 rounds down.',
+          km: 'Math.round(x) បង្គត់ទៅចំនួនគត់ជិតបំផុត៖ ចាប់ពី .5 ឡើងទៅបង្គត់ឡើង, ក្រោម .5 បង្គត់ចុះ។'
+        },
+        syntax: `console.log(Math.round(4.4), Math.round(4.5), Math.round(4.9));`,
+        output: `4 5 5`,
+        useCase: {
+          en: 'Displaying clean whole-number percentages (e.g. 67%) on progress bars.',
+          km: 'បង្ហាញភាគរយជាចំនួនគត់ស្អាត (ឧ. 67%) លើរបារវឌ្ឍនភាព។'
+        },
+        mistake: {
+          bad: `Math.round(3.14159, 2); // 2nd argument is ignored!`,
+          good: `Math.round(3.14159 * 100) / 100; // 3.14`
+        },
+        exercise: {
+          en: 'Round 7.49 and 7.5 with Math.round() and compare the outputs.',
+          km: 'បង្គត់ 7.49 និង 7.5 ដោយ Math.round() រួចប្រៀបធៀបលទ្ធផល។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'Math.floor()', km: '១០. Method Math.floor()' },
+        terms: ['Math.floor()'],
+        explanation: {
+          en: 'Math.floor(x) always rounds DOWN to the next lower or equal integer (for negative numbers, Math.floor(-2.1) is -3!).',
+          km: 'Math.floor(x) តែងតែបង្គត់ចុះក្រោមទៅចំនួនគត់តូចជាង ឬស្មើ (សម្រាប់លេខអវិជ្ជមាន Math.floor(-2.1) គឺ -3!)។'
+        },
+        syntax: `console.log(Math.floor(4.9), Math.floor(-2.1));`,
+        output: `4 -3`,
+        useCase: {
+          en: 'Converting seconds into full minutes (Math.floor(135 / 60) -> 2) and array indices.',
+          km: 'បម្លែងវិនាទីទៅជានាទីពេញ (Math.floor(135 / 60) -> 2) និងរកលេខរៀង Index។'
+        },
+        mistake: {
+          bad: `Math.floor(-4.2) // Expecting -4, actually returns -5!`,
+          good: `Math.trunc(-4.2) // -4 (drops decimal toward zero)`
+        },
+        exercise: {
+          en: 'Find how many full hours are in 200 minutes using Math.floor(200 / 60).',
+          km: 'គណនាចំនួនម៉ោងពេញក្នុង 200 នាទីដោយប្រើ Math.floor(200 / 60)។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'Math.ceil()', km: '១១. Method Math.ceil()' },
+        terms: ['Math.ceil()'],
+        explanation: {
+          en: 'Math.ceil(x) always rounds UP to the next higher or equal integer — even 4.01 becomes 5.',
+          km: 'Math.ceil(x) តែងតែបង្គត់ឡើងលើទៅចំនួនគត់ធំជាង ឬស្មើ — សូម្បី 4.01 ក៏ក្លាយជា 5។'
+        },
+        syntax: `console.log(Math.ceil(4.01), Math.ceil(4.0), Math.ceil(-2.9));`,
+        output: `5 4 -2`,
+        useCase: {
+          en: 'Calculating pagination pages (Math.ceil(23 items / 10 per page) = 3 pages).',
+          km: 'គណនាចំនួនទំព័រ Pagination (ទំនិញ 23 ÷ 10 ក្នុង 1 ទំព័រ = 3 ទំព័រ)។'
+        },
+        mistake: {
+          bad: `Math.round(21 / 10) // 2 pages (loses the 21st item!)`,
+          good: `Math.ceil(21 / 10)  // 3 pages (fits all items)`
+        },
+        exercise: {
+          en: 'Calculate how many boxes of 6 items are needed for 19 items with Math.ceil().',
+          km: 'គណនាចំនួនប្រអប់ដែលត្រូវការសម្រាប់ទំនិញ 19 គ្រឿង (1 ប្រអប់ដាក់បាន 6) ដោយ Math.ceil()។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'Math.trunc()', km: '១២. Method Math.trunc()' },
+        terms: ['Math.trunc()'],
+        explanation: {
+          en: 'Math.trunc(x) simply removes the fractional decimal digits and keeps the integer part — moving toward zero for both positive and negative numbers.',
+          km: 'Math.trunc(x) គ្រាន់តែកាត់ផ្នែកទសភាគចោល ដោយរក្សាផ្នែកចំនួនគត់ — ដំណើរការដូចគ្នាទាំងលេខវិជ្ជមាន និងអវិជ្ជមាន។'
+        },
+        syntax: `console.log(Math.trunc(4.9), Math.trunc(-4.9));`,
+        output: `4 -4`,
+        useCase: {
+          en: 'Stripping decimals from signed coordinates or offsets without shifting negative numbers down.',
+          km: 'កាត់ផ្នែកទសភាគពីកូអរដោនេមានសញ្ញាដក ដោយមិនបង្គត់ចុះទៅលេខតូចជាង។'
+        },
+        mistake: {
+          bad: `Math.floor(-4.9) // -5`,
+          good: `Math.trunc(-4.9) // -4`
+        },
+        exercise: {
+          en: 'Compare Math.trunc(-9.8) and Math.floor(-9.8) in the console.',
+          km: 'ប្រៀបធៀប Math.trunc(-9.8) និង Math.floor(-9.8) ក្នុង Console។'
+        }
+      },
+      {
+        num: '13',
+        title: { en: 'Math.random()', km: '១៣. Method Math.random()' },
+        terms: ['Math.random()', 'min..max'],
+        explanation: {
+          en: 'Math.random() returns a pseudo-random decimal >= 0 and < 1. To get a random integer from min to max inclusive, use Math.floor(Math.random() * (max - min + 1)) + min.',
+          km: 'Math.random() ត្រឡប់លេខទសភាគចៃដន្យ >= 0 និង < 1។ ដើម្បីបានចំនួនគត់ចន្លោះពី min ដល់ max សូមប្រើ Math.floor(Math.random() * (max - min + 1)) + min។'
+        },
+        syntax: `const dice = Math.floor(Math.random() * 6) + 1;
+console.log("Dice (1-6):", dice >= 1 && dice <= 6);`,
+        output: `Dice (1-6): true`,
+        useCase: {
+          en: 'Rolling dice, picking random quiz questions, or scattering 3D stars in Three.js.',
+          km: 'បោះគ្រាប់ឡុកឡាក់ ជ្រើសសំណួរចៃដន្យ ឬរាយផ្កាយ 3D ក្នុង Three.js។'
+        },
+        mistake: {
+          bad: `Math.floor(Math.random() * 6); // Gives 0..5 (never 6!)`,
+          good: `Math.floor(Math.random() * 6) + 1; // Gives 1..6`
+        },
+        exercise: {
+          en: 'Generate a random integer between 10 and 20 inclusive.',
+          km: 'បង្កើតចំនួនគត់ចៃដន្យចន្លោះពី 10 ដល់ 20 (រួមទាំង 10 និង 20)។'
+        }
+      },
+      {
+        num: '14',
+        title: { en: 'Math.max() and Math.min()', km: '១៤. Method Math.max() និង Math.min()' },
+        terms: ['Math.max()', 'Math.min()', 'clamp'],
+        explanation: {
+          en: 'Math.max(...) returns the largest argument and Math.min(...) returns the smallest. Combine them to clamp a value inside [min, max].',
+          km: 'Math.max(...) ត្រឡប់លេខធំបំផុត ហើយ Math.min(...) ត្រឡប់លេខតូចបំផុត។ ផ្សំទាំងពីរដើម្បីកំណត់ដែនតម្លៃក្នុង [min, max]។'
+        },
+        syntax: `const scores = [45, 92, 78];
+console.log(Math.max(...scores), Math.min(...scores));
+console.log("Clamped:", Math.min(Math.max(150, 0), 100));`,
+        output: `92 45
+Clamped: 100`,
+        useCase: {
+          en: 'Finding highest/lowest prices and clamping 3D camera zoom or slider ranges.',
+          km: 'រកតម្លៃខ្ពស់បំផុត/ទាបបំផុត និងកំណត់ដែន Zoom របស់កាមេរ៉ា 3D។'
+        },
+        mistake: {
+          bad: `Math.max([45, 92, 78]); // NaN! (expects separate args)`,
+          good: `Math.max(...[45, 92, 78]); // 92 (use spread ...)`
+        },
+        exercise: {
+          en: 'Clamp the value -5 into the range 0..10 using Math.min and Math.max.',
+          km: 'កំណត់តម្លៃ -5 ឱ្យស្ថិតក្នុងដែន 0..10 ដោយប្រើ Math.min និង Math.max។'
+        }
+      },
+      {
+        num: '15',
+        title: { en: 'Math.abs()', km: '១៥. Method Math.abs()' },
+        terms: ['Math.abs()', 'distance'],
+        explanation: {
+          en: 'Math.abs(x) returns the absolute (non-negative) value of a number — turning negative numbers positive while leaving positive numbers unchanged.',
+          km: 'Math.abs(x) ត្រឡប់តម្លៃដាច់ខាត (មិនអវិជ្ជមាន) — បម្លែងលេខដកទៅជាលេខបូក និងទុកលេខបូកដដែល។'
+        },
+        syntax: `const diff = Math.abs(12 - 20);
+console.log(diff, Math.abs(-3.5));`,
+        output: `8 3.5`,
+        useCase: {
+          en: 'Measuring 1D distance between two points regardless of which side is larger.',
+          km: 'វាស់ចម្ងាយរវាងចំណុចពីរ ដោយមិនគិតថាចំណុចណាធំជាង។'
+        },
+        mistake: {
+          bad: `const gap = a - b; // Could be negative!`,
+          good: `const gap = Math.abs(a - b); // Always >= 0`
+        },
+        exercise: {
+          en: 'Find the positive distance between x1 = -4 and x2 = 9 using Math.abs().',
+          km: 'រកចម្ងាយវិជ្ជមានរវាង x1 = -4 និង x2 = 9 ដោយប្រើ Math.abs()។'
+        }
+      },
+      {
+        num: '16',
+        title: { en: 'Math.pow() and Math.sqrt()', km: '១៦. Method Math.pow() និង Math.sqrt()' },
+        terms: ['Math.pow()', 'Math.sqrt()', 'Pythagoras'],
+        explanation: {
+          en: 'Math.pow(base, exp) raises base to exp (same as base ** exp). Math.sqrt(x) computes the square root of non-negative x (returns NaN if x < 0).',
+          km: 'Math.pow(base, exp) គណនាស្វ័យគុណ (ដូច base ** exp)។ Math.sqrt(x) គណនាឫសការ៉េនៃ x >= 0 (ត្រឡប់ NaN បើ x < 0)។'
+        },
+        syntax: `const area = Math.pow(5, 2);
+const side = Math.sqrt(area);
+console.log(area, side);`,
+        output: `25 5`,
+        useCase: {
+          en: 'Computing 2D/3D Euclidean distance between objects and compound growth.',
+          km: 'គណនាចម្ងាយរវាងវត្ថុក្នុង 2D/3D និងអត្រាកំណើន។'
+        },
+        mistake: {
+          bad: `Math.sqrt(-9); // NaN (negative input)`,
+          good: `Math.sqrt(Math.abs(-9)); // 3`
+        },
+        exercise: {
+          en: 'Compute the distance of point (6, 8) from origin (0, 0) using Math.pow and Math.sqrt.',
+          km: 'គណនាចម្ងាយពី (0, 0) ទៅ (6, 8) ដោយប្រើ Math.pow និង Math.sqrt។'
+        }
+      },
+      {
+        num: '17',
+        title: { en: 'Number()', km: '១៧. អនុគមន៍ Number()' },
+        terms: ['Number()', 'strict conversion'],
+        explanation: {
+          en: 'Number(value) converts an entire string or boolean into a Number. It is strict: if any non-numeric character appears (like "42px"), it returns NaN.',
+          km: 'Number(value) បម្លែងអក្សរទាំងមូល ឬ Boolean ទៅជាលេខ។ វាមានលក្ខណៈតឹងរ៉ឹង៖ បើមានអក្សរមិនមែនលេខ (ដូច "42px") វាត្រឡប់ NaN។'
+        },
+        syntax: `console.log(Number("42.5"), Number("  10  "), Number("42px"));`,
+        output: `42.5 10 NaN`,
+        useCase: {
+          en: 'Converting clean form input strings (e.g. input.value) where trailing text should be rejected.',
+          km: 'បម្លែងតម្លៃពីប្រអប់ Input ដែលតម្រូវឱ្យជាលេខសុទ្ធ។'
+        },
+        mistake: {
+          bad: `Number("") // 0 (empty string silently becomes 0!)`,
+          good: `raw.trim() === "" ? NaN : Number(raw)`
+        },
+        exercise: {
+          en: 'Test Number("99"), Number(true), and Number("99kg") and inspect the outputs.',
+          km: 'សាកល្បង Number("99"), Number(true) និង Number("99kg") រួចមើលលទ្ធផល។'
+        }
+      },
+      {
+        num: '18',
+        title: { en: 'parseInt() and parseFloat()', km: '១៨. អនុគមន៍ parseInt() និង parseFloat()' },
+        terms: ['parseInt(s, 10)', 'parseFloat()'],
+        explanation: {
+          en: 'parseInt(str, 10) reads a leading integer; parseFloat(str) reads a leading decimal. Both stop cleanly at trailing units like "px" or "USD".',
+          km: 'parseInt(str, 10) អានចំនួនគត់ពីខាងដើម String; parseFloat(str) អានចំនួនទសភាគ។ ទាំងពីរឈប់អានត្រឹមឯកតាដូច "px" ឬ "USD"។'
+        },
+        syntax: `console.log(parseInt("42.9px", 10), parseFloat("42.9px"));`,
+        output: `42 42.9`,
+        useCase: {
+          en: 'Reading CSS pixel values ("120px"), prices ("19.99USD"), or URL query numbers.',
+          km: 'អានតម្លៃ CSS ("120px"), តម្លៃទំនិញ ("19.99USD") ឬលេខពី URL។'
+        },
+        mistake: {
+          bad: `parseInt("price: 50", 10); // NaN (must start with a digit!)`,
+          good: `parseInt("50 USD", 10);    // 50`
+        },
+        exercise: {
+          en: 'Parse "18.75rem" with both parseInt(..., 10) and parseFloat() and compare.',
+          km: 'បម្លែង "18.75rem" ដោយប្រើទាំង parseInt(..., 10) និង parseFloat() រួចប្រៀបធៀប។'
+        }
+      },
+      {
+        num: '19',
+        title: { en: 'Number.isNaN() and NaN', km: '១៩. Number.isNaN() និង NaN' },
+        terms: ['NaN', 'Number.isNaN()'],
+        explanation: {
+          en: 'NaN ("Not-a-Number") signals failed math or parsing. Prefer Number.isNaN(x) over global isNaN(x) because Number.isNaN() does not coerce strings.',
+          km: 'NaN ("មិនមែនលេខ") បង្ហាញថាការគណនា ឬបម្លែងលេខបរាជ័យ។ គួរប្រើ Number.isNaN(x) ជាជាង isNaN(x) ព្រោះវាមិនបម្លែង String ដោយស្វ័យប្រវត្តិ។'
+        },
+        syntax: `const bad = Number("hello");
+console.log(Number.isNaN(bad), Number.isNaN("hello"));`,
+        output: `true false`,
+        useCase: {
+          en: 'Guarding calculator inputs so invalid text shows an error instead of breaking totals.',
+          km: 'ការពារប្រអប់គណនា កុំឱ្យអក្សរខុសធ្វើឱ្យផលបូកក្លាយជា NaN។'
+        },
+        mistake: {
+          bad: `if (x === NaN) { /* never runs! */ }`,
+          good: `if (Number.isNaN(x)) { /* works! */ }`
+        },
+        exercise: {
+          en: 'Check Number.isNaN(0 / 0) and Number.isNaN(42) in the sandbox.',
+          km: 'ពិនិត្យ Number.isNaN(0 / 0) និង Number.isNaN(42) ក្នុងប្រអប់កូដ។'
+        }
+      },
+      {
+        num: '20',
+        title: { en: 'Infinity and Number.isFinite()', km: '២០. Infinity និង Number.isFinite()' },
+        terms: ['Infinity', '-Infinity', 'Number.isFinite()'],
+        explanation: {
+          en: 'Dividing a non-zero number by 0 produces Infinity or -Infinity. Number.isFinite(x) is the safest all-in-one check: it rejects NaN, Infinity, -Infinity, and non-numbers.',
+          km: 'ការចែកលេខខុសពី 0 នឹង 0 បង្កើត Infinity ឬ -Infinity។ Number.isFinite(x) ជាការពិនិត្យមានសុវត្ថិភាពបំផុត ព្រោះវាបដិសេធទាំង NaN, Infinity និងតម្លៃមិនមែនលេខ។'
+        },
+        syntax: `console.log(10 / 0, Number.isFinite(10 / 0), Number.isFinite(42));`,
+        output: `Infinity false true`,
+        useCase: {
+          en: 'Validating user numbers and API metrics before updating charts or 3D positions.',
+          km: 'ផ្ទៀងផ្ទាត់លេខពីអ្នកប្រើ ឬ API មុននឹងបញ្ជូនទៅគំនូសតាង ឬកូអរដោនេ 3D។'
+        },
+        mistake: {
+          bad: `typeof (1 / 0) === "number" // true, even though it's Infinity!`,
+          good: `Number.isFinite(1 / 0)      // false (safely caught)`
+        },
+        exercise: {
+          en: 'Test Number.isFinite() on 100, NaN, Infinity, and "100".',
+          km: 'សាកល្បង Number.isFinite() លើ 100, NaN, Infinity និង "100"។'
+        }
+      },
+      {
+        num: '21',
+        title: { en: 'toFixed() and Number Formatting', km: '២១. toFixed() និងការរៀបចំទម្រង់លេខ' },
+        terms: ['.toFixed()', 'toLocaleString()'],
+        explanation: {
+          en: 'num.toFixed(2) rounds and formats a number to 2 decimal places as a String. For thousands separators (like 1,250,000), use num.toLocaleString("en-US").',
+          km: 'num.toFixed(2) បង្គត់ និងបង្ហាញលេខ 2 ខ្ទង់ក្រោយក្បៀសជា String។ សម្រាប់ដាក់ក្បៀសខណ្ឌខ្ទង់ពាន់ (1,250,000) សូមប្រើ num.toLocaleString("en-US")។'
+        },
+        syntax: `const total = 1250.5;
+console.log("$" + total.toFixed(2), total.toLocaleString("en-US"));`,
+        output: `$1250.50 1,250.5`,
+        useCase: {
+          en: 'Formatting currency receipts, invoice totals, and dashboard KPI readouts.',
+          km: 'រៀបចំតម្លៃលើវិក្កយបត្រ ផលបូកការបញ្ជាទិញ និងតួលេខលើ Dashboard។'
+        },
+        mistake: {
+          bad: `(12.5).toFixed(2) + 1 // "12.501" (it's a string!)`,
+          good: `(12.5 + 1).toFixed(2) // "13.50"`
+        },
+        exercise: {
+          en: 'Format 9.4 as "$9.40" using toFixed(2) and Template Literals.',
+          km: 'រៀបចំលេខ 9.4 ឱ្យចេញជា "$9.40" ដោយប្រើ toFixed(2) និង Template Literals។'
+        }
+      }
+    ]
   }
 };
 
@@ -772,6 +1476,51 @@ export const VISUAL_STEPS = {
       vars: { '3D blocks': '8 chars', highlighted: '[0, 1, 2, 3]' },
       en: 'syncString() renders each character as a labeled 3D block and lifts indices 0..3 ("JS3D") in green!',
       km: 'syncString() បង្ហាញតួអក្សរនីមួយៗជាដុំ 3D មានស្លាក ហើយលើកលេខរៀង 0..3 ("JS3D") ឡើងពណ៌បៃតង!'
+    }
+  ],
+
+  'stage-09': [
+    {
+      line: 2,
+      code: 'const rawWidth = "12.68px";',
+      vars: { rawWidth: '"12.68px"' },
+      en: 'Start with rawWidth = "12.68px", a common CSS-style text value containing a number and a unit.',
+      km: 'ចាប់ផ្តើមពី rawWidth = "12.68px" ដែលជាអក្សរប្រភេទ CSS មានទាំងលេខ និងឯកតា។'
+    },
+    {
+      line: 3,
+      code: 'const width = parseFloat(rawWidth);',
+      vars: { width: '12.68' },
+      en: 'parseFloat() extracts the floating-point number 12.68 and stops cleanly at "px".',
+      km: 'parseFloat() ដកស្រង់បានលេខទសភាគ 12.68 ហើយឈប់ត្រឹមពាក្យ "px"។'
+    },
+    {
+      line: 4,
+      code: 'const doubled = width * 2;',
+      vars: { doubled: '25.36', 'doubled.toFixed(2)': '"25.36"' },
+      en: 'Arithmetic multiplication produces 25.36, and toFixed(2) formats it to 2 decimal places for display.',
+      km: 'ការគុណបង្កើតបាន 25.36 ហើយ toFixed(2) រៀបចំបង្ហាញ 2 ខ្ទង់ក្រោយក្បៀស។'
+    },
+    {
+      line: 5,
+      code: 'const rounded = Math.round(doubled);',
+      vars: { rounded: '25' },
+      en: 'Math.round(25.36) rounds to the nearest whole integer: 25.',
+      km: 'Math.round(25.36) បង្គត់ទៅចំនួនគត់ជិតបំផុតគឺ 25។'
+    },
+    {
+      line: 6,
+      code: 'const distance = Math.sqrt(Math.pow(3, 2) + Math.pow(4, 2));',
+      vars: { distance: '5', highest: '25', isFinite: 'true' },
+      en: 'Math.pow() and Math.sqrt() compute the 3-4-5 hypotenuse (5), Math.max() finds 25, and Number.isFinite() confirms it is valid.',
+      km: 'Math.pow() និង Math.sqrt() គណនាចម្ងាយបាន 5, Math.max() រកបាន 25 ហើយ Number.isFinite() បញ្ជាក់ថាជាលេខត្រឹមត្រូវ។'
+    },
+    {
+      line: 16,
+      code: 'sceneAPI.syncNumber(rounded, "rounded", width);',
+      vars: { '3D primary': '25', '3D secondary': '12.68' },
+      en: 'syncNumber() renders side-by-side 3D comparison pillars for 12.68 (before) and 25 (after)!',
+      km: 'syncNumber() បង្ហាញសសរ 3D ប្រៀបធៀបគ្នារវាង 12.68 (មុន) និង 25 (ក្រោយ)!'
     }
   ]
 };
