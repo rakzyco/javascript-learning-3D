@@ -289,6 +289,18 @@ async function executeCurrentCode() {
     if (lastNumberCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastNumberCmd.value, lastNumberCmd.label, lastNumberCmd.secondary);
     }
+    const lastDateCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncDate');
+    if (lastDateCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastDateCmd.payload);
+    }
+    const lastRegexCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncRegex');
+    if (lastRegexCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastRegexCmd.payload);
+    }
+    const lastJsonCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncJson');
+    if (lastJsonCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastJsonCmd.payload);
+    }
   }
 }
 
@@ -375,6 +387,38 @@ async function mountDataVisualizer(lesson) {
         onStateChange: ({ value, secondary, label, bars }) => {
           if (threeStage && typeof threeStage.renderNumberScene === 'function') {
             threeStage.renderNumberScene({ value, secondary, label, bars });
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'date') {
+      const mod = await import('./visualizers/date-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountDateVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderDateTimeline === 'function') {
+            threeStage.renderDateTimeline(payload);
+          }
+        }
+      });    } else if (lesson.dataVisualizer === 'regex') {
+      const mod = await import('./visualizers/regex-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountRegexVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderRegexExplorer === 'function') {
+            threeStage.renderRegexExplorer(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'json') {
+      const mod = await import('./visualizers/json-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountJsonVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderJsonExplorer === 'function') {
+            threeStage.renderJsonExplorer(payload);
           }
         }
       });
@@ -1419,7 +1463,7 @@ function renderActiveLesson({ preserveState = false } = {}) {
       ? threeStage.reattach(newThreeHost)
       : false;
     if (reattached) {
-      const spinBtn = document.getElementById('lesson-three-spin-btn');
+      const spinBtn = document.getElementById('three-spin-btn');
       if (spinBtn) {
         spinBtn.textContent = threeStage.autoSpin ? t('lessonsUI.autoSpinOn') : t('lessonsUI.autoSpinOff');
       }

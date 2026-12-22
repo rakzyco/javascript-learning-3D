@@ -586,6 +586,439 @@ export class LessonThreeStage {
     });
   }
 
+  renderDateTimeline(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const nowDate = new Date();
+    const nowLabel = p.nowLabel || nowDate.toISOString().slice(0, 10);
+
+    let selectedValid = p.selectedValid !== undefined ? Boolean(p.selectedValid) : true;
+    let selectedLabel = p.selectedLabel || nowLabel;
+    let selectedOffset = typeof p.selectedOffset === 'number' && Number.isFinite(p.selectedOffset)
+      ? Math.max(-1, Math.min(1, p.selectedOffset))
+      : 0;
+    let selectedIsPast = Boolean(p.selectedIsPast);
+
+    if (p.selectedIso && p.selectedLabel === undefined) {
+      const sd = new Date(p.selectedIso);
+      if (Number.isNaN(sd.getTime())) {
+        selectedValid = false;
+        selectedLabel = 'Invalid';
+      } else {
+        selectedValid = true;
+        selectedLabel = sd.toISOString().slice(0, 10);
+        const deltaDays = (sd.getTime() - nowDate.getTime()) / 86400000;
+        selectedOffset = Math.max(-1, Math.min(1, deltaDays / 30));
+        selectedIsPast = sd.getTime() < nowDate.getTime() - 60000;
+      }
+    }
+
+    let diffLabel = p.diffLabel || '';
+    if (!diffLabel && p.startIso && p.endIso) {
+      const s = new Date(p.startIso);
+      const e = new Date(p.endIso);
+      if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
+        const diffMs = e.getTime() - s.getTime();
+        const sign = diffMs < 0 ? '-' : '+';
+        const absDays = Math.floor(Math.abs(diffMs) / 86400000);
+        const absHours = Math.floor((Math.abs(diffMs) % 86400000) / 3600000);
+        diffLabel = `${sign}${absDays}d ${absHours}h`;
+      }
+    }
+
+    const countdownProgress = typeof p.countdownProgress === 'number' && Number.isFinite(p.countdownProgress)
+      ? Math.max(0, Math.min(1, p.countdownProgress))
+      : 0.35;
+    const countdownExpired = Boolean(p.countdownExpired);
+    const countdownLabel = p.countdownLabel || (p.targetIso ? String(p.targetIso).slice(0, 10) : 'Target');
+
+    // 1. Main horizontal timeline rail (Past <- Now -> Future)
+    const railGeo = new THREE.BoxGeometry(6.4, 0.08, 0.14);
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.25 });
+    const rail = new THREE.Mesh(railGeo, railMat);
+    rail.position.set(0, -0.55, 0);
+    this.group.add(rail);
+
+    // Subtle tick markers along the rail
+    for (let i = -3; i <= 3; i += 1) {
+      const tickGeo = new THREE.BoxGeometry(0.05, 0.2, 0.2);
+      const tickMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5 });
+      const tick = new THREE.Mesh(tickGeo, tickMat);
+      tick.position.set(i * 0.95, -0.55, 0);
+      this.group.add(tick);
+    }
+
+    // 2. Past reference marker (left)
+    const pastGeo = new THREE.SphereGeometry(0.24, 18, 18);
+    const pastMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.45, metalness: 0.2 });
+    const pastMesh = new THREE.Mesh(pastGeo, pastMat);
+    pastMesh.position.set(-2.6, -0.15, 0);
+    this.group.add(pastMesh);
+    const pastSprite = this.createLabelSprite('PAST', 'History', false);
+    if (pastSprite) {
+      pastSprite.position.set(-2.6, 0.52, 0);
+      this.group.add(pastSprite);
+    }
+
+    // 3. Current Time (NOW) central emerald beacon
+    const nowGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.15, 16);
+    const nowMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3, metalness: 0.25 });
+    const nowMesh = new THREE.Mesh(nowGeo, nowMat);
+    nowMesh.position.set(0, 0.05, 0);
+    this.group.add(nowMesh);
+    const nowSprite = this.createLabelSprite('NOW', nowLabel, true);
+    if (nowSprite) {
+      nowSprite.position.set(0, 1.05, 0);
+      this.group.add(nowSprite);
+    }
+
+    // 4. Selected Date marker (positioned along rail by offset, warning color if invalid)
+    const selX = selectedValid ? selectedOffset * 2.1 : 0;
+    const selColor = !selectedValid ? 0xef4444 : selectedIsPast ? 0xf59e0b : 0x6366f1;
+    const selGeo = selectedValid
+      ? new THREE.OctahedronGeometry(0.32, 0)
+      : new THREE.BoxGeometry(0.42, 0.42, 0.42);
+    const selMat = new THREE.MeshStandardMaterial({ color: selColor, roughness: 0.32, metalness: 0.25 });
+    const selMesh = new THREE.Mesh(selGeo, selMat);
+    selMesh.position.set(selX, 0.35, -0.65);
+    selMesh.scale.set(0.1, 0.1, 0.1);
+    selMesh.userData.targetScale = 1;
+    this.group.add(selMesh);
+    const selSprite = this.createLabelSprite(selectedValid ? 'SELECTED' : 'INVALID', selectedLabel, !selectedValid);
+    if (selSprite) {
+      selSprite.position.set(selX, 1.18, -0.65);
+      this.group.add(selSprite);
+    }
+
+    // 5. Future / Countdown Target pillar (right)
+    const futColor = countdownExpired ? 0xef4444 : 0x38bdf8;
+    const futGeo = new THREE.BoxGeometry(0.42, 1.05, 0.42);
+    const futMat = new THREE.MeshStandardMaterial({ color: futColor, roughness: 0.35, metalness: 0.22 });
+    const futMesh = new THREE.Mesh(futGeo, futMat);
+    futMesh.position.set(2.6, 0.0, 0);
+    this.group.add(futMesh);
+    const futSprite = this.createLabelSprite(countdownExpired ? 'EXPIRED' : 'TARGET', countdownLabel, !countdownExpired);
+    if (futSprite) {
+      futSprite.position.set(2.6, 0.98, 0);
+      this.group.add(futSprite);
+    }
+
+    // 6. Countdown Progress Bar track + fill in foreground (z = 0.75)
+    const trackLen = 4.6;
+    const trackGeo = new THREE.BoxGeometry(trackLen, 0.1, 0.16);
+    const trackMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+    const trackMesh = new THREE.Mesh(trackGeo, trackMat);
+    trackMesh.position.set(0, -1.05, 0.75);
+    this.group.add(trackMesh);
+
+    const fillRatio = countdownExpired ? 1 : Math.max(0.06, countdownProgress);
+    const fillLen = trackLen * fillRatio;
+    const fillGeo = new THREE.BoxGeometry(fillLen, 0.16, 0.2);
+    const fillMat = new THREE.MeshStandardMaterial({
+      color: countdownExpired ? 0xef4444 : 0x22d3ee,
+      roughness: 0.3,
+      metalness: 0.2
+    });
+    const fillMesh = new THREE.Mesh(fillGeo, fillMat);
+    fillMesh.position.set(-trackLen / 2 + fillLen / 2, -1.05, 0.75);
+    this.group.add(fillMesh);
+
+    if (diffLabel) {
+      const diffSprite = this.createLabelSprite('DIFF', diffLabel, false);
+      if (diffSprite) {
+        diffSprite.position.set(0, -1.62, 0.75);
+        this.group.add(diffSprite);
+      }
+    }
+  }
+
+  renderRegexExplorer(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.08;
+    this.targetRotX = 0.2;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const text = String(p.text ?? '');
+    const pattern = String(p.pattern ?? '');
+    const flags = String(p.flags ?? 'g');
+    let valid = p.valid !== false;
+    let matches = Array.isArray(p.matches) ? p.matches : null;
+
+    // If invoked directly from sceneAPI.syncRegex without precomputed matches, evaluate safely
+    if (matches === null) {
+      matches = [];
+      if (pattern.length > 0) {
+        try {
+          const safeFlags = ['g', 'i', 'm', 's'].filter((f) => flags.includes(f)).join('');
+          if (safeFlags.includes('g')) {
+            const re = new RegExp(pattern, safeFlags);
+            let m;
+            while ((m = re.exec(text)) !== null && matches.length < 50) {
+              matches.push({ index: m.index, length: m[0].length, value: m[0] });
+              if (m[0].length === 0) {
+                re.lastIndex += 1;
+                if (re.lastIndex > text.length) break;
+              }
+            }
+          } else {
+            const m = new RegExp(pattern, safeFlags).exec(text);
+            if (m) matches.push({ index: m.index, length: m[0].length, value: m[0] });
+          }
+        } catch {
+          valid = false;
+        }
+      }
+    }
+
+    if (!valid) {
+      const warnGeo = new THREE.OctahedronGeometry(0.85, 0);
+      const warnMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.2 });
+      const warnMesh = new THREE.Mesh(warnGeo, warnMat);
+      this.group.add(warnMesh);
+      const warnSprite = this.createLabelSprite('ERROR', 'Invalid', true);
+      if (warnSprite) {
+        warnSprite.position.set(0, 1.35, 0);
+        this.group.add(warnSprite);
+      }
+      return;
+    }
+
+    // Map each character index to its match group index (or -1 if unmatched)
+    const maxChars = Math.min(text.length, 24);
+    const charMatchGroup = new Array(maxChars).fill(-1);
+    matches.forEach((m, mIdx) => {
+      const start = Math.max(0, Number(m.index) || 0);
+      const end = Math.min(maxChars, start + Math.max(0, Number(m.length) || 0));
+      for (let i = start; i < end; i += 1) {
+        charMatchGroup[i] = mIdx;
+      }
+    });
+
+    // Baseline rail
+    const railWidth = Math.max(3.6, maxChars * 0.34 + 0.8);
+    const railGeo = new THREE.BoxGeometry(railWidth, 0.08, 0.55);
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+    const rail = new THREE.Mesh(railGeo, railMat);
+    rail.position.set(0, -0.58, 0);
+    this.group.add(rail);
+
+    const spacing = maxChars > 18 ? 0.3 : 0.36;
+    const totalW = (maxChars - 1) * spacing;
+    const matchPalette = [0x10b981, 0x38bdf8, 0xf59e0b, 0xa855f7];
+
+    for (let i = 0; i < maxChars; i += 1) {
+      const mIdx = charMatchGroup[i];
+      const isMatched = mIdx >= 0;
+      const isSpace = text[i] === ' ';
+      const tileH = isMatched ? 0.85 : isSpace ? 0.14 : 0.34;
+      const color = isMatched ? matchPalette[mIdx % matchPalette.length] : 0x64748b;
+
+      const geo = new THREE.BoxGeometry(spacing * 0.78, tileH, 0.38);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: isMatched ? 0.25 : 0.55,
+        metalness: isMatched ? 0.25 : 0.1
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      const x = -totalW / 2 + i * spacing;
+      const targetY = -0.52 + tileH / 2 + (isMatched ? 0.18 : 0);
+      mesh.position.set(x, -0.52 + tileH / 2, 0);
+      mesh.userData.targetY = targetY;
+      this.group.add(mesh);
+    }
+
+    // Header summary sprite
+    const summaryLabel = `${matches.length} hit${matches.length === 1 ? '' : 's'}`;
+    const topSprite = this.createLabelSprite(`/${flags}`, summaryLabel, matches.length > 0);
+    if (topSprite) {
+      topSprite.position.set(0, 1.15, 0);
+      this.group.add(topSprite);
+    }
+  }
+
+  renderJsonExplorer(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    let valid = p.valid !== false;
+    let root = p.root || null;
+    const selectedPath = typeof p.selectedPath === 'string' && p.selectedPath ? p.selectedPath : '$';
+
+    // Build a lightweight tree directly if invoked via sceneAPI.syncJson without prebuilt root
+    if (!root && valid) {
+      let dataVal = p.data;
+      if (dataVal === undefined && typeof p.rawInput === 'string') {
+        try {
+          dataVal = JSON.parse(p.rawInput);
+        } catch {
+          valid = false;
+        }
+      }
+      if (valid && dataVal !== undefined) {
+        let count = 0;
+        const buildSimple = (val, key, path, depth) => {
+          if (count >= 28) return null;
+          count += 1;
+          const type = val === null ? 'null' : Array.isArray(val) ? 'array' : typeof val;
+          const preview =
+            type === 'string'
+              ? `"${val.length > 16 ? val.slice(0, 13) + '...' : val}"`
+              : type === 'array'
+                ? `[${val.length}]`
+                : type === 'object'
+                  ? `{${Object.keys(val).length}}`
+                  : String(val);
+          const node = { path, key: String(key), type, valuePreview: preview, depth, children: [] };
+          if (type === 'object' && val !== null) {
+            for (const [k, v] of Object.entries(val)) {
+              const child = buildSimple(v, k, `${path}.${k}`, depth + 1);
+              if (child) node.children.push(child);
+            }
+          } else if (type === 'array') {
+            for (let i = 0; i < val.length; i += 1) {
+              const child = buildSimple(val[i], `[${i}]`, `${path}[${i}]`, depth + 1);
+              if (child) node.children.push(child);
+            }
+          }
+          return node;
+        };
+        root = buildSimple(dataVal, 'root', '$', 0);
+      }
+    }
+
+    if (!valid || !root) {
+      const warnGeo = new THREE.OctahedronGeometry(0.85, 0);
+      const warnMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.2 });
+      this.group.add(new THREE.Mesh(warnGeo, warnMat));
+      const warnSprite = this.createLabelSprite('ERROR', 'Invalid JSON', true);
+      if (warnSprite) {
+        warnSprite.position.set(0, 1.35, 0);
+        this.group.add(warnSprite);
+      }
+      return;
+    }
+
+    // Flatten up to 24 nodes grouped by depth level for clear hierarchy
+    const levels = [];
+    const nodes = [];
+    const queue = [{ node: root, parentIdx: -1 }];
+    while (queue.length > 0 && nodes.length < 24) {
+      const { node, parentIdx } = queue.shift();
+      const idx = nodes.length;
+      const depth = Math.min(node.depth || 0, 3);
+      if (!levels[depth]) levels[depth] = [];
+      const item = { node, parentIdx, depth, pos: null };
+      nodes.push(item);
+      levels[depth].push(item);
+      if (depth < 3 && Array.isArray(node.children)) {
+        for (const child of node.children) {
+          queue.push({ node: child, parentIdx: idx });
+        }
+      }
+    }
+
+    const typeColors = {
+      object: 0x6366f1,
+      array: 0x06b6d4,
+      string: 0x10b981,
+      number: 0xf59e0b,
+      boolean: 0xec4899,
+      null: 0x94a3b8
+    };
+
+    const isRelatedPath = (path) =>
+      path === selectedPath ||
+      path.startsWith(`${selectedPath}.`) ||
+      path.startsWith(`${selectedPath}[`) ||
+      selectedPath.startsWith(`${path}.`) ||
+      selectedPath.startsWith(`${path}[`);
+
+    // Compute 3D positions per depth level
+    const depthCount = levels.length;
+    const topY = depthCount > 2 ? 1.35 : 0.95;
+    const stepY = depthCount > 2 ? 1.15 : 1.35;
+
+    levels.forEach((levelItems, depth) => {
+      const count = levelItems.length;
+      const spacing = count > 6 ? 0.82 : count > 4 ? 1.05 : 1.35;
+      const totalW = (count - 1) * spacing;
+      levelItems.forEach((item, i) => {
+        const x = -totalW / 2 + i * spacing;
+        const y = topY - depth * stepY;
+        const z = depth === 0 ? 0 : ((i % 2 === 0 ? 1 : -1) * Math.min(depth * 0.22, 0.45));
+        item.pos = new THREE.Vector3(x, y, z);
+      });
+    });
+
+    // Draw parent -> child connectors and 3D nodes
+    nodes.forEach((item) => {
+      const { node, parentIdx, pos } = item;
+      const isSelected = node.path === selectedPath;
+      const isRelated = isRelatedPath(node.path);
+      const baseColor = typeColors[node.type] || 0x6366f1;
+
+      if (parentIdx >= 0 && nodes[parentIdx]?.pos) {
+        const parentPos = nodes[parentIdx].pos;
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([parentPos, pos]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: isRelated ? 0x38bdf8 : 0x475569,
+          transparent: true,
+          opacity: isRelated ? 0.95 : 0.42
+        });
+        this.group.add(new THREE.Line(lineGeo, lineMat));
+      }
+
+      let geo;
+      if (node.type === 'object') {
+        geo = new THREE.BoxGeometry(0.46, 0.46, 0.46);
+      } else if (node.type === 'array') {
+        geo = new THREE.CylinderGeometry(0.24, 0.24, 0.42, 6);
+      } else {
+        geo = new THREE.SphereGeometry(0.24, 18, 18);
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: isSelected ? 0xfacc15 : baseColor,
+        roughness: isRelated ? 0.25 : 0.6,
+        metalness: isRelated ? 0.28 : 0.1,
+        transparent: !isRelated,
+        opacity: isRelated ? 1 : 0.45
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(pos);
+      const targetScale = isSelected ? 1.32 : isRelated ? 1.05 : 0.88;
+      mesh.scale.set(0.6, 0.6, 0.6);
+      mesh.userData.targetScale = targetScale;
+      this.group.add(mesh);
+
+      // Show concise label sprites on root, selected branch, or compact graphs
+      if (nodes.length <= 12 || isRelated || node.depth <= 1) {
+        const labelTop = `${node.key} (${node.type.slice(0, 3)})`;
+        const sprite = this.createLabelSprite(labelTop, node.valuePreview, isSelected);
+        if (sprite) {
+          sprite.position.set(pos.x, pos.y + 0.44, pos.z);
+          sprite.scale.multiplyScalar(0.72);
+          this.group.add(sprite);
+        }
+      }
+    });
+  }
+
   applyCommands(commands) {
     if (!THREE || !this.group || !Array.isArray(commands) || commands.length === 0) return;
 
@@ -637,6 +1070,12 @@ export class LessonThreeStage {
           secondary: cmd.secondary ?? null,
           label: cmd.label || 'value'
         });
+      } else if (cmd.action === 'syncDate') {
+        this.renderDateTimeline(cmd.payload || {});
+      } else if (cmd.action === 'syncRegex') {
+        this.renderRegexExplorer(cmd.payload || {});
+      } else if (cmd.action === 'syncJson') {
+        this.renderJsonExplorer(cmd.payload || {});
       }
     }
   }

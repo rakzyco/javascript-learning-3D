@@ -122,6 +122,52 @@ function buildSandboxDocument(userCode, runId) {
           secondary: secVal
         });
       }
+    },
+    syncDate(payload) {
+      if (sceneCommands.length < 200 && payload !== undefined && payload !== null) {
+        try {
+          const clean =
+            typeof payload === 'object'
+              ? JSON.parse(JSON.stringify(payload))
+              : { selectedIso: new Date(payload).toISOString() };
+          sceneCommands.push({ action: 'syncDate', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncRegex(payload, flags = 'g', text = '') {
+      if (sceneCommands.length < 200 && payload !== undefined && payload !== null) {
+        try {
+          const clean =
+            typeof payload === 'object'
+              ? JSON.parse(JSON.stringify(payload))
+              : { pattern: String(payload), flags: String(flags || 'g'), text: String(text || '') };
+          sceneCommands.push({ action: 'syncRegex', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncJson(data, options = {}) {
+      if (sceneCommands.length < 200 && data !== undefined) {
+        try {
+          const opts = options && typeof options === 'object' ? options : {};
+          const payload = {
+            mode: opts.mode === 'compact' ? 'compact' : 'pretty',
+            indent: opts.indent === 4 ? 4 : 2,
+            selectedPath: typeof opts.selectedPath === 'string' && opts.selectedPath ? opts.selectedPath : '$'
+          };
+          if (typeof data === 'string') {
+            payload.rawInput = data;
+          } else {
+            payload.data = JSON.parse(JSON.stringify(data));
+          }
+          sceneCommands.push({ action: 'syncJson', payload });
+        } catch {
+          // Ignore unserializable circular payloads
+        }
+      }
     }
   };
 

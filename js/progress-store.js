@@ -13,7 +13,7 @@ const STUDY_DAYS_KEY = 'js3d_study_days';
 
 export const AVAILABLE_LESSON_IDS = CURRICULUM_STAGES.filter((s) => s.available).map((s) => s.id);
 export const AVAILABLE_3D_LESSON_IDS = CURRICULUM_STAGES.filter((s) => s.available && s.has3D).map((s) => s.id);
-export const AVAILABLE_PRACTICE_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'];
+export const AVAILABLE_PRACTICE_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21'];
 
 const listeners = new Set();
 

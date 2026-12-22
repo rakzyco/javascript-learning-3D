@@ -1493,6 +1493,533 @@ console.log(qty + 1); // 4`
         }
       }
     ]
+  },
+
+  'stage-10': {
+    id: 'stage-10',
+    stageNumber: '10',
+    category: 'data',
+    dataVisualizer: 'date',
+    duration: { en: '30 min', km: '៣០ នាទី' },
+    title: {
+      en: 'Stage 10: Dates & Time',
+      km: 'ដំណាក់កាលទី ១០៖ កាលបរិច្ឆេទ និងពេលវេលា (Dates & Time)'
+    },
+    objectives: {
+      en: [
+        'Create Date objects accurately with new Date(), timestamps, ISO strings, and numeric arguments (year, monthIndex, day) without silent rollover bugs.',
+        'Extract and update date/time parts with getFullYear(), getMonth() (0–11), getDate(), getDay(), getHours(), and setter methods.',
+        'Format dates for humans and APIs (toDateString, toTimeString, toISOString, toLocaleDateString/TimeString) and distinguish UTC from local time.',
+        'Compare dates via timestamps (getTime(), Date.now()), compute DST-safe day differences with Date.UTC(), validate Invalid Date, and build countdown timers.'
+      ],
+      km: [
+        'បង្កើត Date Object ឱ្យត្រឹមត្រូវដោយ new Date(), Timestamp, ISO String និងតម្លៃលេខ (year, monthIndex, day) ដោយជៀសវាងកំហុសខែលើសថ្ងៃ។',
+        'ទាញយក និងកំណត់ផ្នែកកាលបរិច្ឆេទ/ម៉ោងដោយ getFullYear(), getMonth() (0–11), getDate(), getDay(), getHours() និង Setter Methods។',
+        'រៀបចំទម្រង់កាលបរិច្ឆេទសម្រាប់អ្នកប្រើ និង API (toDateString, toTimeString, toISOString, toLocaleDateString/TimeString) និងយល់ពី UTC ធៀបនឹង Local Time។',
+        'ប្រៀបធៀបកាលបរិច្ឆេទដោយ Timestamp (getTime(), Date.now()), គណនាគម្លាតថ្ងៃត្រឹមត្រូវដោយ Date.UTC(), ពិនិត្យ Invalid Date និងបង្កើតកម្មវិធីរាប់ថយក្រោយ។'
+      ]
+    },
+    concept: {
+      en: 'JavaScript represents a specific moment in time using the built-in Date object, which internally stores the number of milliseconds elapsed since the Unix Epoch (January 1, 1970 00:00:00 UTC). From that single timestamp, Date methods let you read or modify local and UTC calendar components, format strings for any locale, measure exact durations, and power live clocks, schedules, and countdown timers.',
+      km: 'JavaScript តំណាងឱ្យពេលវេលាជាក់លាក់មួយដោយប្រើ Date Object ដែលផ្ទុកចំនួនមិល្លីវិនាទីរាប់ចាប់ពី Unix Epoch (ថ្ងៃទី ១ ខែមករា ឆ្នាំ ១៩៧០ ម៉ោង 00:00:00 UTC)។ ពីតម្លៃ Timestamp តែមួយនោះ អ្នកអាចអាន ឬកែប្រែកាលបរិច្ឆេទតាមម៉ោងក្នុងតំបន់ (Local) ឬ UTC, រៀបចំទម្រង់បង្ហាញ, គណនាគម្លាតពេលវេលា និងបង្កើតនាឡិកាផ្ទាល់ ឬកម្មវិធីរាប់ថយក្រោយ។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Date Object ដូចជានាឡិកាឌីជីថល និងប្រតិទិនសកលក្នុង JavaScript៖ ខាងក្នុងវាផ្ទុកតែលេខមិល្លីវិនាទី (Timestamp) ប៉ុណ្ណោះ ប៉ុន្តែវាអាចបង្ហាញជាឆ្នាំ ខែ ថ្ងៃ ម៉ោង នាទី វិនាទី ទាំងតាមម៉ោងក្នុងតំបន់ និងម៉ោងសកល UTC។ ចំណុចសំខាន់ ៣ ដែលអ្នកចាប់ផ្តើមត្រូវចាំជានិច្ច៖ (1) getMonth() រាប់ពី 0 ដល់ 11 (មករា = 0, ធ្នូ = 11), (2) getDate() ជាថ្ងៃក្នុងខែ (1–31) ចំណែក getDay() ជាថ្ងៃក្នុងសប្តាហ៍ (0=អាទិត្យ ដល់ 6=សៅរ៍), និង (3) ត្រូវពិនិត្យ Invalid Date ដោយ Number.isNaN(d.getTime())។',
+    terms: [
+      {
+        term: 'Date Object',
+        en: 'Built-in JavaScript object representing a single instant in time in milliseconds since 1970-01-01T00:00:00.000Z.',
+        km: 'Object មានស្រាប់ក្នុង JavaScript សម្រាប់ផ្ទុកពេលវេលាជាក់លាក់មួយគិតជាមិល្លីវិនាទីចាប់ពី 1970-01-01 UTC។'
+      },
+      {
+        term: 'Timestamp (Epoch ms)',
+        en: 'Numeric milliseconds since the Unix Epoch returned by date.getTime() or Date.now() — ideal for math and comparisons.',
+        km: 'លេខមិល្លីវិនាទីរាប់ពី Unix Epoch ដែលបានពី date.getTime() ឬ Date.now() — ងាយស្រួលបំផុតសម្រាប់គណនា និងប្រៀបធៀប។'
+      },
+      {
+        term: 'getMonth() (0–11)',
+        en: 'Returns a zero-based month index where January is 0 and December is 11. Always add +1 for human display.',
+        km: 'ត្រឡប់លេខរៀងខែចាប់ពី 0 ដល់ 11 (មករា = 0, ធ្នូ = 11)។ ត្រូវបូក +1 ជានិច្ចពេលបង្ហាញដល់អ្នកប្រើ។'
+      },
+      {
+        term: 'getDate() vs getDay()',
+        en: 'getDate() returns the day of the month (1–31), while getDay() returns the weekday index (0 = Sunday .. 6 = Saturday).',
+        km: 'getDate() ត្រឡប់ថ្ងៃក្នុងខែ (1–31) ចំណែក getDay() ត្រឡប់ថ្ងៃក្នុងសប្តាហ៍ (0 = អាទិត្យ ដល់ 6 = សៅរ៍)។'
+      },
+      {
+        term: 'UTC vs Local Time',
+        en: 'UTC is the global timezone-neutral reference (toISOString(), getUTCHours()), while Local Time uses the user device timezone.',
+        km: 'UTC ជាម៉ោងស្តង់ដារសកលមិនអាស្រ័យតំបន់ (toISOString(), getUTCHours()) ចំណែក Local Time ប្រើម៉ោងតាមឧបករណ៍អ្នកប្រើ។'
+      },
+      {
+        term: 'Invalid Date',
+        en: 'A Date created from invalid input has NaN as its timestamp. Detect it reliably with Number.isNaN(d.getTime()).',
+        km: 'Date ដែលបង្កើតពីទិន្នន័យខុសមាន Timestamp ជា NaN។ ពិនិត្យវាដោយ Number.isNaN(d.getTime())។'
+      }
+    ],
+    syntax: `// 1. Create Dates (Local components: monthIndex is 0-11!)
+const launch = new Date(2026, 5, 15, 9, 30, 0); // June 15, 2026 09:30 local
+const nowMs = Date.now();                        // Current Epoch timestamp (ms)
+
+// 2. Read & Format Date Parts
+console.log(launch.getFullYear(), launch.getMonth() + 1, launch.getDate());
+console.log(launch.toDateString(), "|", launch.toISOString());
+
+// 3. Compare Timestamps & Validate
+const bad = new Date("not-a-date");
+console.log("Is invalid:", Number.isNaN(bad.getTime()));`,
+    starterCode: `// Stage 10: Dates & Time + Live 3D Timeline Sync
+const eventDate = new Date(Date.UTC(2026, 5, 15, 12, 0, 0)); // June 15, 2026 UTC
+const targetDate = new Date(Date.UTC(2026, 5, 20, 18, 30, 0)); // June 20, 2026 UTC
+
+const diffMs = targetDate.getTime() - eventDate.getTime();
+const totalDays = Math.floor(diffMs / 86400000);
+const remHours = Math.floor((diffMs % 86400000) / 3600000);
+const remMinutes = Math.floor((diffMs % 3600000) / 60000);
+
+console.log("Event ISO (UTC):", eventDate.toISOString());
+console.log("UTC Year/Month/Day:", eventDate.getUTCFullYear(), eventDate.getUTCMonth() + 1, eventDate.getUTCDate());
+console.log("Valid Date:", !Number.isNaN(eventDate.getTime()));
+console.log("Gap to Target:", totalDays + "d " + remHours + "h " + remMinutes + "m");
+
+// Sync markers onto the 3D Timeline!
+sceneAPI.syncDate({
+  mode: "difference",
+  selectedIso: eventDate.toISOString(),
+  startIso: eventDate.toISOString(),
+  endIso: targetDate.toISOString(),
+  targetIso: targetDate.toISOString()
+});`,
+    expectedOutput: `Event ISO (UTC): 2026-06-15T12:00:00.000Z
+UTC Year/Month/Day: 2026 6 15
+Valid Date: true
+Gap to Target: 5d 6h 30m`,
+    steps: {
+      en: [
+        'Line 2 creates eventDate using Date.UTC(2026, 5, 15, 12, 0, 0). Remember monthIndex 5 means June (month 6).',
+        'Line 3 creates targetDate 5 days, 6 hours, and 30 minutes later in UTC.',
+        'Line 5 subtracts eventDate.getTime() from targetDate.getTime() to get the exact difference in milliseconds (diffMs).',
+        'Lines 6–8 convert diffMs into whole days (86,400,000 ms/day), remaining hours (3,600,000 ms/hour), and remaining minutes (60,000 ms/minute).',
+        'Lines 10–13 log the ISO-8601 UTC string, UTC year/month+1/day, validity via !Number.isNaN(eventDate.getTime()), and the formatted gap.',
+        'Lines 16–22 call sceneAPI.syncDate(...) to update the 3D Timeline markers and Interactive Date Visualizer live.'
+      ],
+      km: [
+        'ជួរទី ២ បង្កើត eventDate ដោយ Date.UTC(2026, 5, 15, 12, 0, 0)។ ចងចាំថា monthIndex 5 គឺខែមិថុនា (ខែទី ៦)។',
+        'ជួរទី ៣ បង្កើត targetDate ដែលស្ថិតនៅ ៥ ថ្ងៃ ៦ ម៉ោង និង ៣០ នាទីខាងមុខក្នុង UTC។',
+        'ជួរទី ៥ ដក eventDate.getTime() ចេញពី targetDate.getTime() ដើម្បីបានគម្លាតគិតជាមិល្លីវិនាទី (diffMs)។',
+        'ជួរទី ៦–៨ បម្លែង diffMs ទៅជាចំនួនថ្ងៃពេញ (86,400,000 ms/ថ្ងៃ), ម៉ោងដែលសល់ និងនាទីដែលសល់។',
+        'ជួរទី ១០–១៣ log ទម្រង់ ISO-8601 UTC, ឆ្នាំ/ខែ+1/ថ្ងៃ, ការពិនិត្យសុពលភាពដោយ !Number.isNaN(eventDate.getTime()) និងគម្លាតពេលវេលា។',
+        'ជួរទី ១៦–២២ ហៅ sceneAPI.syncDate(...) ដើម្បីធ្វើបច្ចុប្បន្នភាពបន្ទាត់ពេលវេលា 3D និង Date Visualizer ផ្ទាល់។'
+      ]
+    },
+    mistakes: [
+      {
+        bad: `const d = new Date(2026, 1, 15); // Expecting January 15
+console.log(d.getMonth()); // 1 (Actually February!)`,
+        good: `const d = new Date(2026, 0, 15); // 0 = January
+console.log(d.getMonth() + 1); // 1 (January)`,
+        explanation: {
+          en: 'Months in JavaScript Date are 0-indexed (0 = Jan .. 11 = Dec). Always subtract 1 when passing a month number and add +1 when displaying getMonth().',
+          km: 'ខែក្នុង JavaScript Date រាប់ពី 0 ដល់ 11 (0 = មករា .. 11 = ធ្នូ)។ ត្រូវដក 1 ពេលបញ្ចូល និងបូក +1 ពេលបង្ហាញ getMonth()។'
+        }
+      },
+      {
+        bad: `const d = new Date(2026, 5, 15);
+console.log("Day of month:", d.getDay()); // 1 (Monday, NOT 15!)`,
+        good: `const d = new Date(2026, 5, 15);
+console.log("Day of month:", d.getDate()); // 15`,
+        explanation: {
+          en: 'getDay() returns the weekday (0 = Sunday .. 6 = Saturday). Use getDate() to get the calendar day of the month (1–31).',
+          km: 'getDay() ត្រឡប់ថ្ងៃក្នុងសប្តាហ៍ (0 = អាទិត្យ .. 6 = សៅរ៍)។ ត្រូវប្រើ getDate() ដើម្បីយកថ្ងៃក្នុងខែ (1–31)។'
+        }
+      },
+      {
+        bad: `const d = new Date("2026-06-15");
+// Parsed as UTC midnight — in negative UTC offsets it shows June 14 locally!`,
+        good: `const d = new Date(2026, 5, 15); // Explicit local midnight
+// Or use Date.UTC(2026, 5, 15) when you intentionally want UTC`,
+        explanation: {
+          en: 'Date-only ISO strings like "2026-06-15" are parsed as UTC midnight, which can shift backward by a day in timezones west of UTC. Use new Date(y, m - 1, d) for local calendar dates.',
+          km: 'String កាលបរិច្ឆេទតែឯងដូច "2026-06-15" ត្រូវបានអានជាម៉ោង 00:00 UTC ដែលអាចរំកិលថយក្រោយ ១ ថ្ងៃនៅតំបន់ម៉ោងខ្លះ។ ប្រើ new Date(y, m - 1, d) សម្រាប់កាលបរិច្ឆេទក្នុងតំបន់។'
+        }
+      },
+      {
+        bad: `const d = new Date("invalid");
+if (d === NaN) { console.log("Bad"); } // Never runs!`,
+        good: `const d = new Date("invalid");
+if (Number.isNaN(d.getTime())) { console.log("Invalid Date"); }`,
+        explanation: {
+          en: 'An Invalid Date is still an object, and NaN never equals itself. Always check Number.isNaN(date.getTime()) before using a Date.',
+          km: 'Invalid Date នៅតែជា Object ហើយ NaN មិនស្មើនឹងខ្លួនឯងទេ។ ត្រូវពិនិត្យ Number.isNaN(date.getTime()) ជានិច្ចមុនប្រើ Date។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Create two UTC dates: start = new Date(Date.UTC(2026, 0, 1)) and end = new Date(Date.UTC(2026, 0, 11, 12, 0)). Compute whole days and remaining hours between them, log both, and call sceneAPI.syncDate({ mode: "difference", startIso: start.toISOString(), endIso: end.toISOString(), selectedIso: end.toISOString() }).',
+        km: 'បង្កើតកាលបរិច្ឆេទ UTC ពីរ៖ start = new Date(Date.UTC(2026, 0, 1)) និង end = new Date(Date.UTC(2026, 0, 11, 12, 0))។ គណនាចំនួនថ្ងៃពេញ និងម៉ោងដែលសល់រវាងទាំងពីរ, log លទ្ធផល រួចហៅ sceneAPI.syncDate({ mode: "difference", startIso: start.toISOString(), endIso: end.toISOString(), selectedIso: end.toISOString() })។'
+      },
+      hint: {
+        en: 'const diffMs = end.getTime() - start.getTime(); const days = Math.floor(diffMs / 86400000); const hours = Math.floor((diffMs % 86400000) / 3600000);',
+        km: 'const diffMs = end.getTime() - start.getTime(); const days = Math.floor(diffMs / 86400000); const hours = Math.floor((diffMs % 86400000) / 3600000);'
+      },
+      starterCode: `const start = new Date(Date.UTC(2026, 0, 1, 0, 0));
+const end = new Date(Date.UTC(2026, 0, 11, 12, 0));
+
+// TODO 1: calculate diffMs using getTime()
+const diffMs = 0;
+
+// TODO 2: convert diffMs to whole days and remaining hours
+const days = 0;
+const hours = 0;
+
+console.log("Days:", days, "| Hours:", hours);
+sceneAPI.syncDate({
+  mode: "difference",
+  startIso: start.toISOString(),
+  endIso: end.toISOString(),
+  selectedIso: end.toISOString()
+});`,
+      modelSolution: {
+        code: `const start = new Date(Date.UTC(2026, 0, 1, 0, 0));
+const end = new Date(Date.UTC(2026, 0, 11, 12, 0));
+
+const diffMs = end.getTime() - start.getTime();
+const days = Math.floor(diffMs / 86400000);
+const hours = Math.floor((diffMs % 86400000) / 3600000);
+
+console.log("Days:", days, "| Hours:", hours);
+sceneAPI.syncDate({
+  mode: "difference",
+  startIso: start.toISOString(),
+  endIso: end.toISOString(),
+  selectedIso: end.toISOString()
+});`,
+        explanation: {
+          en: 'Subtracting start.getTime() from end.getTime() yields 907,200,000 ms, which equals 10 whole days and 12 remaining hours.',
+          km: 'ការដក start.getTime() ចេញពី end.getTime() បាន 907,200,000 ms ដែលស្មើនឹង ១០ ថ្ងៃពេញ និង ១២ ម៉ោងដែលសល់។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'date-timeline',
+      title: {
+        en: '3D Interactive Timeline (Past · Now · Selected · Future)',
+        km: 'បន្ទាត់ពេលវេលា 3D អន្តរកម្ម (អតីតកាល · បច្ចុប្បន្ន · ជ្រើសរើស · អនាគត)'
+      },
+      caption: {
+        en: 'Explore time spatially along the 3D rail: emerald marks Now, indigo/amber tracks your Selected date, cyan marks the Future countdown target, and the progress bar updates live.',
+        km: 'ស្វែងយល់ពីពេលវេលាលើបន្ទាត់ 3D៖ ពណ៌បៃតងជាបច្ចុប្បន្ន (Now), ពណ៌ខៀវ/ទឹកក្រូចជាកាលបរិច្ឆេទដែលជ្រើស, ពណ៌ផ្ទៃមេឃជាគោលដៅអនាគត ហើយរបារវឌ្ឍនភាពប្តូរតាមផ្ទាល់។'
+      }
+    },
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'Date Object Fundamentals', km: '០១. មូលដ្ឋានគ្រឹះនៃ Date Object' },
+        terms: ['new Date()', 'Epoch', 'milliseconds'],
+        explanation: {
+          en: 'A JavaScript Date stores one exact instant as milliseconds since Jan 1, 1970 00:00:00 UTC (the Unix Epoch). Calling new Date() without arguments captures the current system time.',
+          km: 'Date ក្នុង JavaScript ផ្ទុកពេលវេលាជាក់លាក់មួយជាមិល្លីវិនាទីរាប់ចាប់ពីថ្ងៃទី ១ មករា ១៩៧០ ម៉ោង 00:00:00 UTC។ ការហៅ new Date() ទទេ នឹងយកម៉ោងបច្ចុប្បន្ន។'
+        },
+        useCase: {
+          en: 'Timestamping user actions, logging analytics events, and displaying current dates in dashboards.',
+          km: 'កត់ត្រាពេលវេលាសកម្មភាពអ្នកប្រើ និងបង្ហាញកាលបរិច្ឆេទបច្ចុប្បន្នលើផ្ទាំងគ្រប់គ្រង។'
+        },
+        syntax: `const now = new Date();
+console.log(typeof now, now instanceof Date);`,
+        output: `object true`,
+        mistake: {
+          bad: `const now = Date(); // Returns a String, NOT a Date object!`,
+          good: `const now = new Date(); // Returns a real Date instance`
+        },
+        exercise: {
+          en: 'Create a Date instance with new Date() and verify both typeof and instanceof Date.',
+          km: 'បង្កើត Date ដោយ new Date() រួចផ្ទៀងផ្ទាត់ typeof និង instanceof Date។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Creating Dates (4 Main Ways)', km: '០២. របៀបបង្កើតកាលបរិច្ឆេទ (៤ វិធីសំខាន់ៗ)' },
+        terms: ['new Date()', 'ms', 'ISO string', '(y, m, d)'],
+        explanation: {
+          en: 'You can create Dates from: (1) current time new Date(), (2) milliseconds new Date(0), (3) full ISO string new Date("2026-06-15T09:30:00Z"), or (4) local numeric parts new Date(2026, 5, 15) where monthIndex is 0–11.',
+          km: 'អ្នកអាចបង្កើត Date តាម ៤ វិធី៖ (1) new Date(), (2) មិល្លីវិនាទី new Date(0), (3) ISO String new Date("2026-06-15T09:30:00Z"), ឬ (4) តម្លៃលេខក្នុងតំបន់ new Date(2026, 5, 15) ដែលខែរាប់ពី 0–11។'
+        },
+        useCase: {
+          en: 'Parsing API timestamps, building calendar events, and initializing form date pickers safely.',
+          km: 'អាន Timestamp ពី API, បង្កើតព្រឹត្តិការណ៍ប្រតិទិន និងកំណត់តម្លៃដើមលើ Date Picker។'
+        },
+        syntax: `const epoch = new Date(0);
+const iso = new Date("2026-06-15T12:00:00Z");
+const local = new Date(2026, 5, 15, 9, 30);
+console.log(epoch.toISOString(), iso.getUTCFullYear(), local.getDate());`,
+        output: `1970-01-01T00:00:00.000Z 2026 15`,
+        mistake: {
+          bad: `new Date(2025, 1, 29); // Silent rollover to March 1, 2025!`,
+          good: `// Always verify y/m/d match after constructing local Dates (2025 is not a leap year)`
+        },
+        exercise: {
+          en: 'Create a Date for December 25, 2026 using numeric arguments (remember monthIndex 11).',
+          km: 'បង្កើត Date សម្រាប់ថ្ងៃទី ២៥ ធ្នូ ២០២៦ ដោយប្រើតម្លៃលេខ (ចងចាំថាខែធ្នូគឺលេខ 11)។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Date.now()', km: '០៣. វិធីសាស្ត្រ Date.now()' },
+        terms: ['Date.now()', 'performance', 'timestamp'],
+        explanation: {
+          en: 'Date.now() is a fast static method that returns the current Unix timestamp in milliseconds directly as a Number without allocating a new Date object.',
+          km: 'Date.now() ជា Static Method រហ័សដែលត្រឡប់ Timestamp បច្ចុប្បន្នគិតជាមិល្លីវិនាទីជា Number ផ្ទាល់ ដោយមិនបាច់បង្កើត Date Object ថ្មី។'
+        },
+        useCase: {
+          en: 'Measuring elapsed time, generating unique IDs, cache expiration checks, and countdown ticks.',
+          km: 'វាស់រយៈពេលដំណើរការកូដ បង្កើត ID ពិនិត្យផុតកំណត់ Cache និងគណនា Countdown។'
+        },
+        syntax: `const startMs = Date.now();
+console.log(typeof startMs, startMs > 1_700_000_000_000);`,
+        output: `number true`,
+        mistake: {
+          bad: `const ts = new Date().now(); // TypeError: now is not a function`,
+          good: `const ts = Date.now(); // Static method on Date constructor`
+        },
+        exercise: {
+          en: 'Store Date.now() in a variable and compute a timestamp 1 hour (3_600_000 ms) in the future.',
+          km: 'រក្សាទុក Date.now() ក្នុងអថេរ រួចគណនា Timestamp ១ ម៉ោង (3_600_000 ms) ខាងមុខ។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Getting Date Values', km: '០៤. ការទាញយកតម្លៃកាលបរិច្ឆេទ (Getters)' },
+        terms: ['getFullYear()', 'getMonth()', 'getDate()', 'getDay()'],
+        explanation: {
+          en: 'Use getFullYear() for the 4-digit year, getMonth() for 0–11 month index, getDate() for day of month (1–31), and getDay() for weekday (0 = Sunday .. 6 = Saturday).',
+          km: 'ប្រើ getFullYear() យកឆ្នាំ ៤ ខ្ទង់, getMonth() យកខែ (0–11), getDate() យកថ្ងៃក្នុងខែ (1–31) និង getDay() យកថ្ងៃក្នុងសប្តាហ៍ (0=អាទិត្យ .. 6=សៅរ៍)។'
+        },
+        useCase: {
+          en: 'Rendering custom calendars, birthday checks, and weekday badges (e.g. Weekend vs Weekday).',
+          km: 'បង្កើតប្រតិទិនផ្ទាល់ខ្លួន ពិនិត្យថ្ងៃខួបកំណើត និងបង្ហាញថ្ងៃក្នុងសប្តាហ៍។'
+        },
+        syntax: `const d = new Date(2026, 3, 14); // April 14, 2026 (Tuesday)
+console.log(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getDay());`,
+        output: `2026 4 14 2`,
+        mistake: {
+          bad: `d.getYear(); // Deprecated! Returns 126 instead of 2026`,
+          good: `d.getFullYear(); // Always returns full 4-digit year (2026)`
+        },
+        exercise: {
+          en: 'Create a Date for 2026-07-04 locally and log year, month (1–12), date, and weekday index.',
+          km: 'បង្កើត Date សម្រាប់ 2026-07-04 រួច log ឆ្នាំ ខែ (1–12) ថ្ងៃ និងលេខថ្ងៃក្នុងសប្តាហ៍។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'Getting Time Values', km: '០៥. ការទាញយកតម្លៃម៉ោង (Time Getters)' },
+        terms: ['getHours()', 'getMinutes()', 'getSeconds()', 'getMilliseconds()'],
+        explanation: {
+          en: 'Read clock components with getHours() (0–23), getMinutes() (0–59), getSeconds() (0–59), and getMilliseconds() (0–999). Pad single digits with String(n).padStart(2, "0") for HH:MM:SS clocks.',
+          km: 'អានផ្នែកម៉ោងដោយ getHours() (0–23), getMinutes() (0–59), getSeconds() (0–59) និង getMilliseconds() (0–999)។ ប្រើ padStart(2, "0") ដើម្បីបង្ហាញទម្រង់ 09:05:03។'
+        },
+        useCase: {
+          en: 'Building digital clocks, workout stopwatches, and timestamped chat message labels.',
+          km: 'បង្កើតនាឡិកាឌីជីថល កម្មវិធីចាប់ម៉ោង និងបង្ហាញម៉ោងផ្ញើសារក្នុងកម្មវិធីជជែក។'
+        },
+        syntax: `const t = new Date(2026, 0, 1, 8, 5, 9, 250);
+const hh = String(t.getHours()).padStart(2, "0");
+const mm = String(t.getMinutes()).padStart(2, "0");
+console.log(\`\${hh}:\${mm} (\${t.getMilliseconds()}ms)\`);`,
+        output: `08:05 (250ms)`,
+        mistake: {
+          bad: `\`\${t.getHours()}:\${t.getMinutes()}\` // "8:5" (missing leading zero)`,
+          good: `\`\${String(t.getHours()).padStart(2, "0")}:\${String(t.getMinutes()).padStart(2, "0")}\` // "08:05"`
+        },
+        exercise: {
+          en: 'Format 7 hours, 4 minutes, 2 seconds as "07:04:02" using padStart(2, "0").',
+          km: 'រៀបចំម៉ោង 7 នាទី 4 វិនាទី 2 ទៅជា "07:04:02" ដោយប្រើ padStart(2, "0")។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Setting Date Values & Month Rollover', km: '០៦. ការកែប្រែតម្លៃកាលបរិច្ឆេទ (Setters & Rollover)' },
+        terms: ['setFullYear()', 'setMonth()', 'setDate()', 'setHours()'],
+        explanation: {
+          en: 'Setter methods mutate a Date in place (e.g. d.setDate(d.getDate() + 7) adds 7 days). Watch out for month rollover: calling setMonth(1) on Jan 31 rolls over into March because Feb has no 31st day!',
+          km: 'Setter Methods កែប្រែ Date ដោយផ្ទាល់ (ឧ. d.setDate(d.getDate() + 7) បូក ៧ ថ្ងៃ)។ ប្រយ័ត្នការលើសថ្ងៃខែ៖ ការហៅ setMonth(1) លើថ្ងៃ ៣១ មករា នឹងរំកិលទៅខែមីនា ព្រោះខែកុម្ភៈគ្មានថ្ងៃ ៣១ ទេ!'
+        },
+        useCase: {
+          en: 'Calculating invoice due dates (+30 days), rescheduling meetings, and resetting time to midnight.',
+          km: 'គណនាថ្ងៃផុតកំណត់វិក្កយបត្រ (+៣០ ថ្ងៃ) និងកែម៉ោងប្រជុំ។'
+        },
+        syntax: `const d = new Date(2026, 0, 28); // Jan 28, 2026
+d.setDate(d.getDate() + 5);      // Safely rolls into Feb 2!
+console.log(d.getFullYear(), d.getMonth() + 1, d.getDate());`,
+        output: `2026 2 2`,
+        mistake: {
+          bad: `const d = new Date(2026, 0, 31); d.setMonth(1); // Rolls to March 3!`,
+          good: `const d = new Date(2026, 0, 31); d.setDate(1); d.setMonth(1); // Feb 1`
+        },
+        exercise: {
+          en: 'Clone a Date with new Date(orig.getTime()) and add 10 days using setDate() without mutating orig.',
+          km: 'ចម្លង Date ដោយ new Date(orig.getTime()) រួចបូក ១០ ថ្ងៃដោយ setDate() ដោយមិនកែប្រែ Date ដើម។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Date Formatting Methods', km: '០៧. ការរៀបចំទម្រង់បង្ហាញកាលបរិច្ឆេទ (Formatting)' },
+        terms: ['toDateString()', 'toTimeString()', 'toISOString()', 'toLocaleDateString()'],
+        explanation: {
+          en: 'Use toISOString() for databases and APIs (always UTC, sortable). Use toLocaleDateString() and toLocaleTimeString() for user-friendly local display, or toDateString()/toTimeString() for quick English readable strings.',
+          km: 'ប្រើ toISOString() សម្រាប់ Database និង API (ជា UTC ជានិច្ច)។ ប្រើ toLocaleDateString() និង toLocaleTimeString() សម្រាប់បង្ហាញដល់អ្នកប្រើតាមតំបន់ ឬ toDateString()/toTimeString()។'
+        },
+        useCase: {
+          en: 'Sending ISO-8601 strings to backend APIs while rendering localized dates in the browser UI.',
+          km: 'ផ្ញើទម្រង់ ISO-8601 ទៅកាន់ Server ខណៈបង្ហាញកាលបរិច្ឆេទងាយអានដល់អ្នកប្រើ។'
+        },
+        syntax: `const d = new Date(Date.UTC(2026, 5, 15, 14, 30));
+console.log(d.toISOString());
+console.log(d.toLocaleDateString("en-US", { timeZone: "UTC", dateStyle: "medium" }));`,
+        output: `2026-06-15T14:30:00.000Z
+Jun 15, 2026`,
+        mistake: {
+          bad: `new Date("invalid").toISOString(); // Throws RangeError!`,
+          good: `if (!Number.isNaN(d.getTime())) console.log(d.toISOString());`
+        },
+        exercise: {
+          en: 'Call toDateString(), toISOString(), and toLocaleDateString() on a valid Date and compare outputs.',
+          km: 'ហៅ toDateString(), toISOString() និង toLocaleDateString() លើ Date មួយ រួចប្រៀបធៀបលទ្ធផល។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'Date Comparison', km: '០៨. ការប្រៀបធៀបកាលបរិច្ឆេទ (Date Comparison)' },
+        terms: ['>', '<', 'getTime()', '=== pitfall'],
+        explanation: {
+          en: 'Operators < and > compare Dates by timestamp automatically, but === checks object reference — two separate Date objects with the exact same instant are NOT ===! Always compare equality with a.getTime() === b.getTime().',
+          km: 'សញ្ញា < និង > ប្រៀបធៀប Date តាម Timestamp ដោយស្វ័យប្រវត្តិ ប៉ុន្តែ === ប្រៀបធៀបទីតាំងអង្គចងចាំ (Object Reference)! ដូច្នេះត្រូវប្រៀបធៀបភាពស្មើគ្នាដោយ a.getTime() === b.getTime() ជានិច្ច។'
+        },
+        useCase: {
+          en: 'Checking whether a coupon is expired, sorting events chronologically, or testing equal timestamps.',
+          km: 'ពិនិត្យថាគូប៉ុងផុតកំណត់ឬនៅ និងតម្រៀបព្រឹត្តិការណ៍តាមលំដាប់ពេលវេលា។'
+        },
+        syntax: `const a = new Date("2026-06-15T00:00:00Z");
+const b = new Date("2026-06-15T00:00:00Z");
+console.log("Object ===:", a === b, "| Timestamp ===:", a.getTime() === b.getTime());`,
+        output: `Object ===: false | Timestamp ===: true`,
+        mistake: {
+          bad: `if (dateA === dateB) { /* Always false for two instances! */ }`,
+          good: `if (dateA.getTime() === dateB.getTime()) { /* Accurate! */ }`
+        },
+        exercise: {
+          en: 'Sort an array of 3 Date objects from earliest to latest using (a, b) => a.getTime() - b.getTime().',
+          km: 'តម្រៀប Array នៃ Date ៣ ពីមុនទៅក្រោយដោយប្រើ (a, b) => a.getTime() - b.getTime()។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'Timestamps & Unix Seconds', km: '០៩. Timestamp និង Unix Seconds' },
+        terms: ['getTime()', 'Date.now()', 'Unix seconds'],
+        explanation: {
+          en: 'JavaScript timestamps are in milliseconds (13 digits), whereas many backend APIs (JWT exp, Stripe, SQL) use Unix seconds (10 digits). Convert between them by dividing or multiplying by 1000.',
+          km: 'Timestamp ក្នុង JavaScript គិតជាមិល្លីវិនាទី (១៣ ខ្ទង់) ចំណែក API ខ្លះប្រើ Unix Seconds (១០ ខ្ទង់)។ បម្លែងរវាងទាំងពីរដោយចែក ឬគុណនឹង 1000។'
+        },
+        useCase: {
+          en: 'Validating JWT token expiration (exp * 1000) and computing exact durations between two moments.',
+          km: 'ផ្ទៀងផ្ទាត់ការផុតកំណត់ Token (exp * 1000) និងគណនារយៈពេលរវាងពេលវេលាពីរ។'
+        },
+        syntax: `const d = new Date("2026-01-01T00:00:00Z");
+const ms = d.getTime();
+const unixSeconds = Math.floor(ms / 1000);
+console.log(ms, unixSeconds);`,
+        output: `1767225600000 1767225600`,
+        mistake: {
+          bad: `new Date(1767225600); // Treated as ms -> Jan 21, 1970!`,
+          good: `new Date(1767225600 * 1000); // Correctly Jan 1, 2026`
+        },
+        exercise: {
+          en: 'Convert Unix timestamp 1767225600 (seconds) into a Date and log its ISO string.',
+          km: 'បម្លែង Unix Timestamp 1767225600 (វិនាទី) ទៅជា Date រួច log ជា ISO String។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'UTC vs Local Time & DST-Safe Days', km: '១០. ម៉ោង UTC ធៀបនឹង Local និងការគណនាថ្ងៃសុវត្ថិភាព DST' },
+        terms: ['Date.UTC()', 'getUTCHours()', 'DST'],
+        explanation: {
+          en: 'Local time changes by timezone and Daylight Saving Time (DST can make a day 23 or 25 hours!). For pure calendar-day differences, normalize both dates with Date.UTC(y, m, d) and divide by 86,400,000.',
+          km: 'ម៉ោង Local ប្រែប្រួលតាមតំបន់ និង Daylight Saving Time (ថ្ងៃខ្លះមាន ២៣ ឬ ២៥ ម៉ោង)។ ដើម្បីគណនាចំនួនថ្ងៃប្រតិទិនឱ្យត្រឹមត្រូវ ត្រូវប្រើ Date.UTC(y, m, d) រួចចែកនឹង 86,400,000។'
+        },
+        useCase: {
+          en: 'Global flight schedules, hotel night counts, and birthday countdowns that stay accurate in every timezone.',
+          km: 'កាលវិភាគជើងហោះហើរ ចំនួនយប់ស្នាក់នៅសណ្ឋាគារ និងការរាប់ថ្ងៃខួបកំណើតត្រឹមត្រូវគ្រប់តំបន់។'
+        },
+        syntax: `const utc1 = Date.UTC(2026, 2, 1);  // March 1, 2026
+const utc2 = Date.UTC(2026, 2, 15); // March 15, 2026
+console.log("DST-safe calendar days:", (utc2 - utc1) / 86400000);`,
+        output: `DST-safe calendar days: 14`,
+        mistake: {
+          bad: `Math.floor((localEnd - localStart) / 86400000); // Off by 1 across DST spring-forward!`,
+          good: `Math.round((Date.UTC(y2, m2, d2) - Date.UTC(y1, m1, d1)) / 86400000);`
+        },
+        exercise: {
+          en: 'Use Date.UTC() to compute exact calendar days between 2024-02-28 and 2024-03-01 (leap year!).',
+          km: 'ប្រើ Date.UTC() គណនាចំនួនថ្ងៃរវាង 2024-02-28 និង 2024-03-01 (ឆ្នាំបង្គ្រប់ ២៩ កុម្ភៈ)។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'Countdown Timer (Drift-Free)', km: '១១. កម្មវិធីរាប់ថយក្រោយ (Drift-Free Countdown)' },
+        terms: ['target - Date.now()', 'days/hours/min/sec', 'expired'],
+        explanation: {
+          en: 'Never decrement a counter variable (seconds--) in setInterval — browser tabs throttle timers and drift! Always recompute remainingMs = targetTimestamp - Date.now() on every tick, and stop when remainingMs <= 0.',
+          km: 'កុំដក seconds-- ក្នុង setInterval ព្រោះ Browser អាចពន្យឺត Timer ធ្វើឱ្យម៉ោងខុស! ត្រូវគណនា remainingMs = targetTimestamp - Date.now() ឡើងវិញរាល់វិនាទី ហើយឈប់ពេល remainingMs <= 0។'
+        },
+        useCase: {
+          en: 'Flash sales, exam timers, rocket launch countdowns, and event start banners.',
+          km: 'ការបញ្ចុះតម្លៃកំណត់ម៉ោង កម្មវិធីកំណត់ម៉ោងប្រឡង និងផ្ទាំងរាប់ថយក្រោយព្រឹត្តិការណ៍។'
+        },
+        syntax: `const remainingMs = 93_784_000; // 1d 2h 3m 4s
+const d = Math.floor(remainingMs / 86400000);
+const h = Math.floor((remainingMs % 86400000) / 3600000);
+const m = Math.floor((remainingMs % 3600000) / 60000);
+const s = Math.floor((remainingMs % 60000) / 1000);
+console.log(\`\${d}d \${h}h \${m}m \${s}s\`);`,
+        output: `1d 2h 3m 4s`,
+        mistake: {
+          bad: `let sec = 60; setInterval(() => sec--, 1000); // Drifts & goes negative!`,
+          good: `const rem = Math.max(0, targetMs - Date.now()); // Accurate & clamped at 0`
+        },
+        exercise: {
+          en: 'Break down 100_000_000 milliseconds into days, hours, minutes, and seconds.',
+          km: 'បំបែក 100_000_000 មិល្លីវិនាទីទៅជា ថ្ងៃ ម៉ោង នាទី និងវិនាទី។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'Practical HTML/DOM Date Applications', km: '១២. ការអនុវត្ត Date ជាមួយ HTML/DOM ក្នុងកម្មវិធីពិត' },
+        terms: ['setInterval()', 'clearInterval()', 'input[type=date]'],
+        explanation: {
+          en: 'In real UIs, HTML <input type="date"> returns a "YYYY-MM-DD" string — split it into numbers for new Date(y, m - 1, d) to avoid UTC shift. For live clocks or countdowns, always store the interval ID and call clearInterval(id) on cleanup to prevent memory leaks.',
+          km: 'ក្នុង UI ពិត <input type="date"> ត្រឡប់ String "YYYY-MM-DD" — បំបែកវាជាលេខសម្រាប់ new Date(y, m - 1, d) ដើម្បីជៀសវាងការខុសតំបន់ម៉ោង។ សម្រាប់នាឡិកាផ្ទាល់ ត្រូវហៅ clearInterval(id) ពេលបិទ ដើម្បីការពារការលេចធ្លាយអង្គចងចាំ។'
+        },
+        useCase: {
+          en: 'Live header clocks, booking date forms, and reusable countdown widgets in web apps.',
+          km: 'នាឡិកាផ្ទាល់លើគេហទំព័រ ទម្រង់កក់កាលបរិច្ឆេទ និងផ្ទាំងរាប់ថយក្រោយ។'
+        },
+        syntax: `// Safe local parse from HTML <input type="date"> value
+const inputVal = "2026-08-20";
+const [y, m, d] = inputVal.split("-").map(Number);
+const localDate = new Date(y, m - 1, d);
+console.log(localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate());`,
+        output: `2026 8 20`,
+        mistake: {
+          bad: `setInterval(updateClock, 1000); // Never cleared -> leaks timers on view switch!`,
+          good: `const id = setInterval(updateClock, 1000); // Later: clearInterval(id);`
+        },
+        exercise: {
+          en: 'Parse "2026-12-31" into a local Date without UTC shifting and log its month (1–12) and day.',
+          km: 'បម្លែង "2026-12-31" ទៅជា Local Date ដោយមិនខុសតំបន់ម៉ោង រួច log ខែ (1–12) និងថ្ងៃ។'
+        }
+      }
+    ]
   }
 };
 
@@ -1584,6 +2111,51 @@ export const VISUAL_STEPS = {
       vars: { '3D primary': '25', '3D secondary': '12.68' },
       en: 'syncNumber() renders side-by-side 3D comparison pillars for 12.68 (before) and 25 (after)!',
       km: 'syncNumber() បង្ហាញសសរ 3D ប្រៀបធៀបគ្នារវាង 12.68 (មុន) និង 25 (ក្រោយ)!'
+    }
+  ],
+
+  'stage-10': [
+    {
+      line: 2,
+      code: 'const eventDate = new Date(Date.UTC(2026, 5, 15, 12, 0, 0));',
+      vars: { eventDate: '"2026-06-15T12:00:00.000Z"', monthIndex: '5 (June)' },
+      en: 'Create eventDate in UTC. Notice monthIndex 5 represents June (month 6) because JavaScript months are 0-indexed.',
+      km: 'បង្កើត eventDate ក្នុង UTC។ សូមចំណាំថា monthIndex 5 តំណាងឱ្យខែមិថុនា (ខែទី ៦) ព្រោះខែក្នុង JS រាប់ពី 0។'
+    },
+    {
+      line: 3,
+      code: 'const targetDate = new Date(Date.UTC(2026, 5, 20, 18, 30, 0));',
+      vars: { targetDate: '"2026-06-20T18:30:00.000Z"' },
+      en: 'Create a future targetDate 5 days, 6 hours, and 30 minutes ahead of eventDate.',
+      km: 'បង្កើត targetDate នៅអនាគត ៥ ថ្ងៃ ៦ ម៉ោង និង ៣០ នាទីបន្ទាប់ពី eventDate។'
+    },
+    {
+      line: 5,
+      code: 'const diffMs = targetDate.getTime() - eventDate.getTime();',
+      vars: { diffMs: '455400000' },
+      en: 'Subtract Unix timestamps in milliseconds with getTime() to compute the exact elapsed gap.',
+      km: 'ដក Unix Timestamp គិតជាមិល្លីវិនាទីដោយ getTime() ដើម្បីរកគម្លាតពេលវេលាជាក់លាក់។'
+    },
+    {
+      line: 6,
+      code: 'const totalDays = Math.floor(diffMs / 86400000);',
+      vars: { totalDays: '5', remHours: '6', remMinutes: '30' },
+      en: 'Divide diffMs by 86,400,000 ms/day for whole days, then use modulo (%) for remaining hours and minutes.',
+      km: 'ចែក diffMs នឹង 86,400,000 ms/ថ្ងៃ ដើម្បីបានចំនួនថ្ងៃពេញ រួចប្រើសំណល់ (%) រកម៉ោង និងនាទីដែលសល់។'
+    },
+    {
+      line: 12,
+      code: 'console.log("Valid Date:", !Number.isNaN(eventDate.getTime()));',
+      vars: { valid: 'true', iso: '"2026-06-15T12:00:00.000Z"' },
+      en: 'Validate Date objects safely with !Number.isNaN(d.getTime()) before formatting or running calculations.',
+      km: 'ផ្ទៀងផ្ទាត់សុពលភាព Date ដោយ !Number.isNaN(d.getTime()) មុនរៀបចំទម្រង់ ឬគណនា។'
+    },
+    {
+      line: 16,
+      code: 'sceneAPI.syncDate({ mode: "difference", startIso, endIso, targetIso });',
+      vars: { '3D Timeline': 'Synced', gap: '5d 6h 30m' },
+      en: 'syncDate() positions the 3D Timeline markers (Past, Now, Selected, Target) and updates the Date Visualizer!',
+      km: 'syncDate() រៀបចំចំណុចលើបន្ទាត់ពេលវេលា 3D (អតីតកាល បច្ចុប្បន្ន ជ្រើសរើស គោលដៅ) និងធ្វើបច្ចុប្បន្នភាព Date Visualizer!'
     }
   ]
 };

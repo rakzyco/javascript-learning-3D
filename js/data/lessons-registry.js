@@ -60,9 +60,16 @@ export const LESSON_MODULE_MANIFEST = {
   },
   'stage-11-15': {
     stages: ['stage-11', 'stage-12', 'stage-13', 'stage-14', 'stage-15'],
-    implemented: false,
+    implemented: true,
     plannedPath: './modules/lessons-stage-11-15.js',
-    load: null
+    load: async ({ forceRetry = false } = {}) => {
+      const suffix = forceRetry ? `?retry=${Date.now()}` : '';
+      const mod = await import(`./modules/lessons-stage-11-15.js${suffix}`);
+      return {
+        lessons: mod.LESSONS_STAGE_11_15 || mod.LESSONS || {},
+        visualSteps: mod.VISUAL_STEPS_STAGE_11_15 || mod.VISUAL_STEPS || {}
+      };
+    }
   },
   'stage-16-20': {
     stages: ['stage-16', 'stage-17', 'stage-18', 'stage-19', 'stage-20'],

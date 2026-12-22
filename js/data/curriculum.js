@@ -146,35 +146,44 @@ export const CURRICULUM_STAGES = [
   {
     id: 'stage-10',
     number: '10',
-    category: 'dom',
+    category: 'data',
     moduleKey: 'stage-08-10',
-    available: false,
+    available: true,
     has3D: true,
-    duration: { en: '20 min', km: '២០ នាទី' },
-    title: { en: 'Events and Event Listeners', km: 'Events និង Event Listeners' },
-    summary: { en: 'Respond to clicks, keyboard input, and pointer actions.', km: 'ឆ្លើយតបនឹងការចុចម៉ៅស៍ និងក្តារចុច។' }
+    duration: { en: '30 min', km: '៣០ នាទី' },
+    title: { en: 'Dates & Time', km: 'កាលបរិច្ឆេទ និងពេលវេលា (Dates & Time)' },
+    summary: {
+      en: 'Create, format, and compare dates, use timestamps and UTC vs local time, and build countdowns with a 3D timeline.',
+      km: 'បង្កើត រៀបចំទម្រង់ និងប្រៀបធៀបកាលបរិច្ឆេទ ប្រើ Timestamp, UTC ធៀបនឹង Local និងបង្កើតកម្មវិធីរាប់ថយក្រោយជាមួយបន្ទាត់ពេលវេលា 3D។'
+    }
   },
   {
     id: 'stage-11',
     number: '11',
-    category: 'dom',
+    category: 'data',
     moduleKey: 'stage-11-15',
-    available: false,
-    has3D: false,
-    duration: { en: '18 min', km: '១៨ នាទី' },
-    title: { en: 'Browser APIs (Window, Screen, Location, History)', km: 'Browser APIs (Window, Screen, Location, History)' },
-    summary: { en: 'Work with viewport size, URLs, and browser state.', km: 'ប្រើប្រាស់ទំហំអេក្រង់ URL និងស្ថានភាព Browser។' }
+    available: true,
+    has3D: true,
+    duration: { en: '32 min', km: '៣២ នាទី' },
+    title: { en: 'Regular Expressions (RegExp)', km: 'កន្សោមធម្មតា (Regular Expressions / RegExp)' },
+    summary: {
+      en: 'Match, search, extract, and replace text patterns with RegExp flags, classes, quantifiers, groups, anchors, and a 3D Match Explorer.',
+      km: 'ផ្គូផ្គង ស្វែងរក ដកស្រង់ និងជំនួសអក្សរដោយ RegExp Flags, Character Classes, Quantifiers, Groups, Anchors និង 3D Match Explorer។'
+    }
   },
   {
     id: 'stage-12',
     number: '12',
-    category: 'motion',
+    category: 'data',
     moduleKey: 'stage-11-15',
-    available: false,
+    available: true,
     has3D: true,
-    duration: { en: '22 min', km: '២២ នាទី' },
-    title: { en: 'Math and Coordinates (X, Y, Z)', km: 'គណិតវិទ្យា និងកូអរដោនេ (X, Y, Z)' },
-    summary: { en: 'Use Math functions and 3D axes to position objects.', km: 'ប្រើអនុគមន៍ Math និងអ័ក្ស 3D ដើម្បីកំណត់ទីតាំង។' }
+    duration: { en: '32 min', km: '៣២ នាទី' },
+    title: { en: 'JSON (JavaScript Object Notation)', km: 'ទិន្នន័យ JSON (JavaScript Object Notation)' },
+    summary: {
+      en: 'Serialize and parse structured data with JSON.stringify(), JSON.parse(), nested trees, localStorage, API responses, and a 3D JSON Explorer.',
+      km: 'បម្លែង និងអានទិន្នន័យជាមួយ JSON.stringify(), JSON.parse(), ទិន្នន័យជាន់គ្នា, localStorage, ទិន្នន័យ API និង 3D JSON Explorer។'
+    }
   },
   {
     id: 'stage-13',
