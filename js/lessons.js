@@ -372,9 +372,9 @@ async function mountDataVisualizer(lesson) {
       if (seq !== visualizerMountSeq) return;
       activeVisualizer = mod.mountNumberVisualizer(host, {
         getLang: getCurrentLanguage,
-        onStateChange: ({ value, secondary, label }) => {
+        onStateChange: ({ value, secondary, label, bars }) => {
           if (threeStage && typeof threeStage.renderNumberScene === 'function') {
-            threeStage.renderNumberScene({ value, secondary, label });
+            threeStage.renderNumberScene({ value, secondary, label, bars });
           }
         }
       });

@@ -1428,6 +1428,69 @@ console.log("$" + total.toFixed(2), total.toLocaleString("en-US"));`,
           en: 'Format 9.4 as "$9.40" using toFixed(2) and Template Literals.',
           km: 'រៀបចំលេខ 9.4 ឱ្យចេញជា "$9.40" ដោយប្រើ toFixed(2) និង Template Literals។'
         }
+      },
+      {
+        num: '22',
+        title: {
+          en: 'Floating-Point Precision & Number Properties',
+          km: '២២. កំហុសទសភាគ (0.1 + 0.2) និង Number Properties'
+        },
+        terms: ['0.1 + 0.2', 'Number.MAX_SAFE_INTEGER', 'Number.isInteger()'],
+        explanation: {
+          en: 'JavaScript stores all numbers in 64-bit binary floating-point format (IEEE 754), so 0.1 + 0.2 equals 0.30000000000000004. For money or exact decimals, scale to integer cents or round with Math.round(n * 100) / 100. Use Number.MAX_SAFE_INTEGER (9007199254740991) and Number.isInteger() to check safe integer limits.',
+          km: 'JavaScript រក្សាទុកលេខជាទម្រង់ Binary 64-bit (IEEE 754) ដូច្នេះ 0.1 + 0.2 ស្មើ 0.30000000000000004។ សម្រាប់លុយ ឬទសភាគជាក់លាក់ សូមគណនាជាសេន (ចំនួនគត់) ឬបង្គត់ដោយ Math.round(n * 100) / 100 និងប្រើ Number.MAX_SAFE_INTEGER ឬ Number.isInteger() ដើម្បីពិនិត្យព្រំដែនចំនួនគត់។'
+        },
+        useCase: {
+          en: 'Preventing $0.30000000000000004 bugs in shopping carts, invoices, and high-ID database keys.',
+          km: 'ការពារកំហុស $0.30000000000000004 ក្នុងកន្ត្រកទំនិញ វិក្កយបត្រ និងលេខ ID ធំៗក្នុង Database។'
+        },
+        syntax: `const raw = 0.1 + 0.2;
+const fixed = Math.round(raw * 100) / 100;
+console.log(raw, fixed);
+console.log(Number.isInteger(42), Number.MAX_SAFE_INTEGER);`,
+        output: `0.30000000000000004 0.3
+true 9007199254740991`,
+        mistake: {
+          bad: `if (0.1 + 0.2 === 0.3) { /* false! */ }`,
+          good: `if (Math.round((0.1 + 0.2) * 100) / 100 === 0.3) { /* true */ }`
+        },
+        exercise: {
+          en: 'Add 0.1 + 0.2 and round it safely to 0.3 as a Number.',
+          km: 'បូក 0.1 + 0.2 ហើយបង្គត់ដោយសុវត្ថិភាពទៅជា 0.3 ជាប្រភេទ Number។'
+        }
+      },
+      {
+        num: '23',
+        title: {
+          en: 'Practical Number Examples (HTML/DOM & UI)',
+          km: '២៣. ឧទាហរណ៍លេខជាក់ស្តែងជាមួយ HTML/DOM និង UI'
+        },
+        terms: ['input.value', 'parseFloat()', 'clamp', 'progress %'],
+        explanation: {
+          en: 'In real web apps, values read from HTML <input> elements (input.value) are always Strings—even for <input type="number">. Always convert with Number() or parseFloat(), validate with Number.isFinite(), clamp to valid min/max ranges, and format cleanly for UI labels.',
+          km: 'ក្នុងគេហទំព័រពិត តម្លៃដែលអានពី HTML <input> (input.value) តែងតែជា String ទោះជា <input type="number"> ក៏ដោយ។ ត្រូវបម្លែងជាលេខដោយ Number() ឬ parseFloat(), ពិនិត្យដោយ Number.isFinite(), កំណត់ព្រំដែន min/max និងរៀបចំទម្រង់មុនបង្ហាញលើ UI។'
+        },
+        useCase: {
+          en: 'Reading HTML quantity/price inputs, calculating completion percentages, and clamping 3D slider controls.',
+          km: 'អានតម្លៃចំនួនទំនិញពី HTML Form គណនាភាគរយវឌ្ឍនភាព និងកំណត់ព្រំដែន Slider សម្រាប់វត្ថុ 3D។'
+        },
+        syntax: `// Simulated HTML <input> value (always a String!)
+const qtyInput = "3";
+const unitPrice = 14.5;
+const qty = Math.max(1, parseInt(qtyInput, 10) || 1);
+const total = Math.round(qty * unitPrice * 100) / 100;
+console.log(\`Qty: \${qty}, Total: $\${total.toFixed(2)}\`);`,
+        output: `Qty: 3, Total: $43.50`,
+        mistake: {
+          bad: `const qty = "3";
+console.log(qty + 1); // "31" (string concatenation!)`,
+          good: `const qty = Number("3");
+console.log(qty + 1); // 4`
+        },
+        exercise: {
+          en: 'Convert input string "5" to a number, clamp it between 1 and 10, and multiply by 12.5.',
+          km: 'បម្លែង String "5" ទៅជាលេខ កំណត់ព្រំដែនចន្លោះ 1 ដល់ 10 រួចគុណនឹង 12.5។'
+        }
       }
     ]
   }

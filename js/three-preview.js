@@ -492,19 +492,29 @@ export class LessonThreeStage {
     }
   }
 
-  renderNumberScene({ value = 0, secondary = null, label = 'value' } = {}) {
+  renderNumberScene({ value = 0, secondary = null, label = 'value', bars = null } = {}) {
     if (!THREE || !this.group) return;
     this.clearGroup();
     this.group.position.set(0, 0, 0);
     this.spinSpeed = 0.005;
 
     const entries = [];
-    if (secondary !== null && secondary !== undefined) {
-      entries.push({ tag: 'prev', val: Number(secondary), isPrimary: false });
+    if (Array.isArray(bars) && bars.length > 0) {
+      bars.slice(0, 5).forEach((b, idx) => {
+        entries.push({
+          tag: String(b.tag || `v${idx}`),
+          val: Number(b.val),
+          isPrimary: Boolean(b.isPrimary)
+        });
+      });
+    } else {
+      if (secondary !== null && secondary !== undefined) {
+        entries.push({ tag: 'prev', val: Number(secondary), isPrimary: false });
+      }
+      entries.push({ tag: label || 'value', val: Number(value), isPrimary: true });
     }
-    entries.push({ tag: label || 'value', val: Number(value), isPrimary: true });
 
-    const spacing = 1.65;
+    const spacing = entries.length >= 4 ? 1.28 : 1.65;
     const startX = -((entries.length - 1) * spacing) / 2;
 
     entries.forEach((entry, idx) => {

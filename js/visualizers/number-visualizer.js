@@ -177,6 +177,37 @@ export function createNumberVisualizerEngine(initialValue = DEFAULT_NUMBER_VALUE
               }
       });
     },
+    compareRounding() {
+      const before = value;
+      const floored = Math.floor(before);
+      const trunced = Math.trunc(before);
+      const rounded = Math.round(before);
+      const ceiled = Math.ceil(before);
+      const summary = `floor:${floored} | trunc:${trunced} | round:${rounded} | ceil:${ceiled}`;
+      const bars = [
+        { tag: 'floor', val: floored, isPrimary: false },
+        { tag: 'trunc', val: trunced, isPrimary: false },
+        { tag: 'round', val: rounded, isPrimary: true },
+        { tag: 'ceil', val: ceiled, isPrimary: false }
+      ];
+      const next = commit({
+        operation: 'compare_rounding',
+        before,
+        after: before,
+        returnValue: summary,
+        label: 'rounding',
+        code: `// n = ${formatNumberValue(before)}
+Math.floor(n); // ${floored} | Math.trunc(n); // ${trunced}
+Math.round(n); // ${rounded} | Math.ceil(n);  // ${ceiled}`,
+        explanation: {
+          en: `Compared all 4 rounding methods on ${formatNumberValue(before)}: floor=${floored}, trunc=${trunced}, round=${rounded}, ceil=${ceiled} (rendered as 4 side-by-side 3D pillars).`,
+          km: `ប្រៀបធៀបវិធីបង្គត់ទាំង ៤ លើ ${formatNumberValue(before)}៖ floor=${floored}, trunc=${trunced}, round=${rounded}, ceil=${ceiled} (បង្ហាញជាបង្គោល 3D ចំនួន ៤ ទន្ទឹមគ្នា)។`
+        }
+      });
+      next.bars = bars;
+      lastResult = next;
+      return next;
+    },
     applyRounding(method, digits = 2) {
       const before = value;
       if (method === 'toFixed') {
@@ -431,6 +462,7 @@ export function mountNumberVisualizer(container, { getLang, onStateChange } = {}
         value: res.after,
         secondary: res.secondary,
         label: res.label,
+        bars: res.bars || null,
         operation: res.operation
       });
     }
@@ -504,6 +536,7 @@ export function mountNumberVisualizer(container, { getLang, onStateChange } = {}
               <button type="button" class="btn btn-secondary btn-xs" id="num-viz-abs-btn">Math.abs()</button>
               <button type="button" class="btn btn-secondary btn-xs" id="num-viz-square-btn">Math.pow(n,2)</button>
               <button type="button" class="btn btn-secondary btn-xs" id="num-viz-sqrt-btn">Math.sqrt()</button>
+              <button type="button" class="btn btn-primary btn-xs" id="num-viz-compare-round-btn">${escapeHtml(t('numViz.compareRoundingBtn'))}</button>
             </div>
           </div>
 
@@ -625,6 +658,9 @@ export function mountNumberVisualizer(container, { getLang, onStateChange } = {}
     });
     container.querySelector('#num-viz-sqrt-btn')?.addEventListener('click', () => {
       runAndUpdate(() => engine.applySqrt());
+    });
+    container.querySelector('#num-viz-compare-round-btn')?.addEventListener('click', () => {
+      runAndUpdate(() => engine.compareRounding());
     });
 
     container.querySelectorAll('[data-num-op]').forEach((btn) => {
