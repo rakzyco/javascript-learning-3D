@@ -301,6 +301,38 @@ async function executeCurrentCode() {
     if (lastJsonCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
       activeVisualizer.syncFromCode(lastJsonCmd.payload);
     }
+    const lastMapSetCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncMapSet');
+    if (lastMapSetCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastMapSetCmd.payload);
+    }
+    const lastWeakCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncWeakCollection');
+    if (lastWeakCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastWeakCmd.payload);
+    }
+    const lastClassCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncClass');
+    if (lastClassCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastClassCmd.payload);
+    }
+    const lastProtoCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncPrototype');
+    if (lastProtoCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastProtoCmd.payload);
+    }
+    const lastProxyCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncProxy');
+    if (lastProxyCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastProxyCmd.payload);
+    }
+    const lastIterCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncIterator');
+    if (lastIterCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastIterCmd.payload);
+    }
+    const lastEvLoopCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncEventLoop');
+    if (lastEvLoopCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastEvLoopCmd.payload);
+    }
+    const lastWorkerCmd = [...result.sceneCommands].reverse().find((c) => c.action === 'syncWorker');
+    if (lastWorkerCmd && activeVisualizer && typeof activeVisualizer.syncFromCode === 'function') {
+      activeVisualizer.syncFromCode(lastWorkerCmd.payload);
+    }
   }
 }
 
@@ -419,6 +451,94 @@ async function mountDataVisualizer(lesson) {
         onStateChange: (payload) => {
           if (threeStage && typeof threeStage.renderJsonExplorer === 'function') {
             threeStage.renderJsonExplorer(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'map-set') {
+      const mod = await import('./visualizers/map-set-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountMapSetVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderMapSetScene === 'function') {
+            threeStage.renderMapSetScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'weak-collection') {
+      const mod = await import('./visualizers/weak-collection-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountWeakCollectionVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderWeakCollectionScene === 'function') {
+            threeStage.renderWeakCollectionScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'class') {
+      const mod = await import('./visualizers/class-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountClassVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderClassScene === 'function') {
+            threeStage.renderClassScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'prototype') {
+      const mod = await import('./visualizers/prototype-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountPrototypeVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderPrototypeScene === 'function') {
+            threeStage.renderPrototypeScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'proxy') {
+      const mod = await import('./visualizers/proxy-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountProxyVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderProxyScene === 'function') {
+            threeStage.renderProxyScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'iterator') {
+      const mod = await import('./visualizers/iterator-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountIteratorVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderIteratorScene === 'function') {
+            threeStage.renderIteratorScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'event-loop') {
+      const mod = await import('./visualizers/event-loop-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountEventLoopVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderEventLoopScene === 'function') {
+            threeStage.renderEventLoopScene(payload);
+          }
+        }
+      });
+    } else if (lesson.dataVisualizer === 'worker') {
+      const mod = await import('./visualizers/worker-visualizer.js');
+      if (seq !== visualizerMountSeq) return;
+      activeVisualizer = mod.mountWorkerVisualizer(host, {
+        getLang: getCurrentLanguage,
+        onStateChange: (payload) => {
+          if (threeStage && typeof threeStage.renderWorkerScene === 'function') {
+            threeStage.renderWorkerScene(payload);
           }
         }
       });

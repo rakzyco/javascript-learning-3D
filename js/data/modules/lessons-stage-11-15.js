@@ -1,7 +1,7 @@
 /**
  * Lesson Content Module — Stages 11 to 15 (Phase 3C.4+)
- * Currently implements Stage 11 (RegExp) and Stage 12 (JSON).
- * Stages 13–15 remain locked in curriculum.js until their respective milestones.
+ * Currently implements Stage 11 (RegExp), Stage 12 (JSON), and Stage 13 (Map & Set).
+ * Stages 14–15 remain locked in curriculum.js until their respective milestones.
  */
 
 export const LESSONS = {
@@ -1427,6 +1427,2385 @@ console.log(active);`,
         }
       }
     ]
+  },
+  'stage-13': {
+    id: 'stage-13',
+    stageNumber: '13',
+    category: 'data',
+    dataVisualizer: 'map-set',
+    duration: { en: '34 min', km: '៣៤ នាទី' },
+    title: {
+      en: 'Stage 13: JavaScript Map & Set',
+      km: 'ដំណាក់កាលទី ១៣៖ រចនាសម្ព័ន្ធ Map និង Set ក្នុង JavaScript'
+    },
+    objectives: {
+      en: [
+        'Store and manage ordered key-value pairs with Map (new Map(), set(), get(), has(), delete(), clear(), and .size).',
+        'Iterate over Maps cleanly with for...of, .keys(), .values(), .entries(), and .forEach(), and choose between Map and plain Object.',
+        'Store unique values with Set (new Set(), add(), has(), delete(), clear(), and .size) and deduplicate arrays in one line.',
+        'Implement practical Set operations (union, intersection, difference) and synchronize live Map/Set data with Three.js 3D nodes.'
+      ],
+      km: [
+        'រក្សាទុក និងគ្រប់គ្រងគូ Key-Value តាមលំដាប់ដោយ Map (new Map(), set(), get(), has(), delete(), clear() និង .size)។',
+        'រត់ Loop លើ Map ដោយ for...of, .keys(), .values(), .entries() និង .forEach() ព្រមទាំងដឹងពេលណាគួរប្រើ Map ឬ Object។',
+        'រក្សាទុកតម្លៃមិនស្ទួនដោយ Set (new Set(), add(), has(), delete(), clear() និង .size) និងលុបតម្លៃស្ទួនពី Array ក្នុងមួយជួរ។',
+        'អនុវត្តប្រមាណវិធី Set (Union, Intersection, Difference) និងភ្ជាប់ទិន្នន័យ Map/Set ផ្ទាល់ទៅឈុត 3D Three.js។'
+      ]
+    },
+    concept: {
+      en: 'Map and Set are built-in ES6 collection classes designed for fast O(1) lookups and clean data modeling. A Map stores key-value pairs where keys can be ANY type (strings, numbers, objects) while preserving insertion order and exposing .size. A Set stores unique values only — automatically ignoring duplicates — making deduplication, membership checks, and mathematical set operations effortless.',
+      km: 'Map និង Set គឺជា Collection ភ្ជាប់មកជាមួយ ES6 ដែលផ្តល់ការស្វែងរកលឿន (O(1)) និងស្អាត។ Map រក្សាទុកគូ Key-Value ដែល Key អាចជាប្រភេទអ្វីក៏បាន (String, Number, Object) ព្រមទាំងរក្សាលំដាប់បញ្ចូល និងមាន .size។ ចំណែក Set រក្សាទុកតែតម្លៃមិនស្ទួន (Unique Values) ដោយស្វ័យប្រវត្តិ ងាយស្រួលលុបតម្លៃស្ទួន និងពិនិត្យវត្តមានទិន្នន័យ។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Map ដូចជា «វចនានុក្រមឆ្លាតវៃ» ដែលភ្ជាប់ Key ទៅ Value ដោយប្រើ set(), get(), has(), delete() និងអានចំនួនធាតុតាម .size (មិនមែន .length ទេ!)។ ចំណែក Set ដូចជា «បញ្ជីភ្ញៀវ VIP មិនស្ទួនឈ្មោះ»៖ បើអ្នកបន្ថែមតម្លៃដដែលម្តងទៀតដោយ add() វានឹងមិនបង្កើតស្ទួនទេ ហើយអ្នកអាចលុបតម្លៃស្ទួនចេញពី Array ភ្លាមៗដោយ [...new Set(arr)]។',
+    terms: [
+      {
+        term: 'Map (Key-Value)',
+        en: 'Ordered collection of key-value pairs allowing any value type as a key, with fast set/get/has/delete and .size.',
+        km: 'បណ្តុំគូ Key-Value តាមលំដាប់ដែលអនុញ្ញាតឱ្យ Key ជាប្រភេទអ្វីក៏បាន ជាមួយ set/get/has/delete និង .size។'
+      },
+      {
+        term: 'Set (Unique Values)',
+        en: 'Ordered collection of unique values — duplicate add() calls are automatically ignored.',
+        km: 'បណ្តុំតម្លៃមិនស្ទួនតាមលំដាប់ — ការហៅ add() តម្លៃដដែលត្រូវបានរំលងដោយស្វ័យប្រវត្តិ។'
+      },
+      {
+        term: '.size Property',
+        en: 'Both Map and Set expose .size (not .length!) to return the exact count of stored entries or values.',
+        km: 'ទាំង Map និង Set ប្រើ .size (មិនមែន .length ទេ!) ដើម្បីប្រាប់ចំនួនធាតុដែលកំពុងផ្ទុក។'
+      },
+      {
+        term: 'Deduplication',
+        en: 'Removing duplicate items from an array in one readable expression: [...new Set(items)].',
+        km: 'ការលុបតម្លៃស្ទួនចេញពី Array ក្នុងមួយជួរខ្លី៖ [...new Set(items)]។'
+      },
+      {
+        term: 'Set Operations',
+        en: 'Combining two Sets to compute Union (all), Intersection (shared), and Difference (only in A).',
+        km: 'ការផ្សំ Set ពីរដើម្បីរក Union (សរុប), Intersection (ដូចគ្នា) និង Difference (មានតែក្នុង A)។'
+      },
+      {
+        term: 'SameValueZero',
+        en: 'Equality rule used by Map keys and Set values: works like === except NaN is treated as equal to NaN.',
+        km: 'ច្បាប់ប្រៀបធៀបភាពស្មើគ្នារបស់ Map និង Set៖ ដូច === លើកលែងតែ NaN ត្រូវចាត់ទុកថាស្មើ NaN។'
+      }
+    ],
+    syntax: `// 1. Map: Key-Value Collection
+const stock = new Map([["cube", 12], ["sphere", 8]]);
+stock.set("light", 5);
+console.log(stock.get("cube"), stock.has("light"), stock.size); // 12 true 3
+
+// 2. Set: Unique Values & Deduplication
+const tags = new Set(["js", "3d", "js", "map"]);
+tags.add("set");
+console.log([...tags], tags.has("3d"), tags.size); // ["js","3d","map","set"] true 4`,
+    starterCode: `// Stage 13: JavaScript Map & Set + Live 3D Node Sync
+const inventory = new Map([
+  ["cube", 12],
+  ["sphere", 8],
+  ["light", 5]
+]);
+
+// Update existing key & add a new key
+inventory.set("cube", 15);
+inventory.set("camera", 3);
+
+// Remove duplicates from a tag list using Set
+const rawTags = ["js", "3d", "js", "map", "3d", "set"];
+const uniqueTags = new Set(rawTags);
+
+console.log("Map size:", inventory.size);
+console.log("Cube stock:", inventory.get("cube"));
+console.log("Has camera:", inventory.has("camera"));
+console.log("Unique tags:", [...uniqueTags]);
+console.log("Set size:", uniqueTags.size);
+
+// Sync live Map entries & Set values to the 3D Scene and Visualizer!
+sceneAPI.syncMapSet({
+  mode: "map",
+  mapEntries: [...inventory.entries()],
+  setValues: [...uniqueTags],
+  highlightKey: "camera"
+});`,
+    expectedOutput: `Map size: 4
+Cube stock: 15
+Has camera: true
+Unique tags: ["js","3d","map","set"]
+Set size: 4`,
+    steps: {
+      en: [
+        'Lines 2–6 create a Map named inventory initialized with 3 key-value pairs (cube, sphere, light).',
+        'Line 9 calls inventory.set("cube", 15) to overwrite the existing "cube" value without increasing .size.',
+        'Line 10 calls inventory.set("camera", 3) to add a 4th key-value pair, increasing inventory.size to 4.',
+        'Lines 13–14 pass rawTags (with duplicate "js" and "3d") into new Set(rawTags), automatically keeping only 4 unique tags.',
+        'Lines 16–20 log Map size (4), cube stock (15), camera presence (true), deduplicated tags array, and Set size (4).',
+        'Lines 23–28 call sceneAPI.syncMapSet(...) to display connected 3D key-value nodes with "camera" highlighted in gold.'
+      ],
+      km: [
+        'ជួរទី ២–៦ បង្កើត Map ឈ្មោះ inventory ដែលមានគូ Key-Value ៣ គូ (cube, sphere, light)។',
+        'ជួរទី ៩ ហៅ inventory.set("cube", 15) ដើម្បីកែតម្លៃ "cube" ដោយមិនបង្កើន .size។',
+        'ជួរទី ១០ ហៅ inventory.set("camera", 3) ដើម្បីបន្ថែមធាតុទី ៤ ធ្វើឱ្យ inventory.size ក្លាយជា 4។',
+        'ជួរទី ១៣–១៤ បញ្ជូន rawTags (ដែលមាន "js" និង "3d" ស្ទួន) ទៅ new Set(rawTags) ដើម្បីរក្សាតែតម្លៃមិនស្ទួន ៤ ធាតុ។',
+        'ជួរទី ១៦–២០ log ទំហំ Map (4), ចំនួន cube (15), វត្តមាន camera (true), បញ្ជី Tag មិនស្ទួន និងទំហំ Set (4)។',
+        'ជួរទី ២៣–២៨ ហៅ sceneAPI.syncMapSet(...) ដើម្បីបង្ហាញ Node 3D ភ្ជាប់គ្នា និងបំភ្លឺ "camera" ពណ៌មាស។'
+      ]
+    },
+    mistakes: [
+      {
+        bad: `const m = new Map();
+m["score"] = 100; // WRONG! Sets a plain object property, not a Map entry!
+console.log(m.size); // 0!`,
+        good: `const m = new Map();
+m.set("score", 100);
+console.log(m.get("score"), m.size); // 100 1`,
+        explanation: {
+          en: 'Never use bracket notation (m["key"] = val) on a Map — it bypasses Map internals so .size stays 0 and .get() returns undefined. Always use .set() and .get().',
+          km: 'កុំប្រើវង់ក្រចកជ្រុង (m["key"] = val) លើ Map ព្រោះវាមិនបន្ថែមចូល Map ទេ (.size នៅតែ 0)។ ត្រូវប្រើ .set() និង .get() ជានិច្ច។'
+        }
+      },
+      {
+        bad: `const s = new Set([1, 2, 3]);
+console.log(s.length); // undefined!`,
+        good: `const s = new Set([1, 2, 3]);
+console.log(s.size); // 3`,
+        explanation: {
+          en: 'Arrays use .length, while both Map and Set use .size. Reading .length on a Map or Set always returns undefined.',
+          km: 'Array ប្រើ .length ប៉ុន្តែ Map និង Set ប្រើ .size។ ការអាន .length លើ Map ឬ Set នឹងត្រឡប់ undefined។'
+        }
+      },
+      {
+        bad: `const s = new Set();
+s.add({ id: 1 });
+s.add({ id: 1 }); // Two DIFFERENT object references!
+console.log(s.size); // 2 (not 1!)`,
+        good: `// Track unique entities by a primitive ID (string/number)
+const ids = new Set();
+ids.add(1); ids.add(1);
+console.log(ids.size); // 1`,
+        explanation: {
+          en: 'Set compares objects by memory reference, so two separate { id: 1 } literals are treated as distinct items. Deduplicate objects by a primitive key or ID.',
+          km: 'Set ប្រៀបធៀប Object តាមអាសយដ្ឋានអង្គចងចាំ ដូច្នេះ { id: 1 } ពីរដាច់ដោយឡែកត្រូវចាត់ទុកថាខុសគ្នា។ គួរប្រើ ID ជាលេខ ឬ String។'
+        }
+      },
+      {
+        bad: `const s = new Set(["a", "b"]);
+console.log(s[0]); // undefined! Sets are not index-accessible`,
+        good: `const s = new Set(["a", "b"]);
+console.log([...s][0]); // "a"`,
+        explanation: {
+          en: 'Set does not support numeric indexing (s[0]). Convert to an array with [...s] or iterate with for (const item of s).',
+          km: 'Set មិនអាចចូលអានតាមលេខរៀង s[0] បានទេ។ ត្រូវបម្លែងជា Array ដោយ [...s] ឬប្រើ for (const item of s)។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Create a Map from [["apple", 4], ["banana", 2]], add "mango" => 6, delete "banana", create a Set deduplicating ["ui", "3d", "ui", "map"], log map.size and [...uniqueSet], and call sceneAPI.syncMapSet({ mode: "set", mapEntries: [...m.entries()], setValues: [...uniqueSet], highlightValue: "3d" }).',
+        km: 'បង្កើត Map ពី [["apple", 4], ["banana", 2]], បន្ថែម "mango" => 6, លុប "banana", បង្កើត Set លុបស្ទួន ["ui", "3d", "ui", "map"], log map.size និង [...uniqueSet] រួចហៅ sceneAPI.syncMapSet({ mode: "set", mapEntries: [...m.entries()], setValues: [...uniqueSet], highlightValue: "3d" })។'
+      },
+      hint: {
+        en: 'm.set("mango", 6); m.delete("banana"); const uniqueSet = new Set(["ui", "3d", "ui", "map"]);',
+        km: 'm.set("mango", 6); m.delete("banana"); const uniqueSet = new Set(["ui", "3d", "ui", "map"]);'
+      },
+      starterCode: `const m = new Map([["apple", 4], ["banana", 2]]);
+const raw = ["ui", "3d", "ui", "map"];
+
+// TODO 1: add "mango" => 6 and delete "banana" from Map m
+
+// TODO 2: create a Set from raw to remove duplicates
+const uniqueSet = new Set();
+
+console.log("Map size:", m.size);
+console.log("Unique Set:", [...uniqueSet]);`,
+      modelSolution: {
+        code: `const m = new Map([["apple", 4], ["banana", 2]]);
+const raw = ["ui", "3d", "ui", "map"];
+
+m.set("mango", 6);
+m.delete("banana");
+
+const uniqueSet = new Set(raw);
+
+console.log("Map size:", m.size);
+console.log("Unique Set:", [...uniqueSet]);
+
+sceneAPI.syncMapSet({
+  mode: "set",
+  mapEntries: [...m.entries()],
+  setValues: [...uniqueSet],
+  highlightValue: "3d"
+});`,
+        explanation: {
+          en: 'Map.set() adds "mango", Map.delete() removes "banana" (leaving size 2), new Set(raw) deduplicates to ["ui", "3d", "map"], and syncMapSet() switches the 3D scene to Set blocks with "3d" highlighted.',
+          km: 'Map.set() បន្ថែម "mango", Map.delete() លុប "banana" (សល់ size 2), new Set(raw) លុបស្ទួនសល់ ["ui", "3d", "map"] ហើយ syncMapSet() បង្ហាញដុំ Set 3D ដោយបំភ្លឺ "3d"។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'map-set-explorer',
+      title: {
+        en: '3D Map & Set Explorer (Live Nodes & Blocks)',
+        km: '3D Map & Set Explorer (Node និងដុំ 3D ផ្ទាល់)'
+      },
+      caption: {
+        en: 'In Map mode, indigo key cubes connect to emerald value spheres. In Set mode, unique values appear as ordered cyan 3D blocks. Selected items lift and glow in gold.',
+        km: 'ក្នុងទម្រង់ Map គូ Key (ដុំពណ៌ស្វាយ) ភ្ជាប់ទៅ Value (ស្វ៊ែរពណ៌បៃតង)។ ក្នុងទម្រង់ Set តម្លៃមិនស្ទួនបង្ហាញជាដុំ 3D ពណ៌ផ្ទៃមេឃ។ ធាតុដែលជ្រើសរើសនឹងលើកឡើងពណ៌មាស។'
+      }
+    },
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'Creating a Map with new Map()', km: '០១. ការបង្កើត Map ដោយ new Map()' },
+        terms: ['new Map()', 'entries array'],
+        explanation: {
+          en: 'Create an empty Map with new Map(), or initialize it immediately with an array of [key, value] pairs.',
+          km: 'បង្កើត Map ទទេដោយ new Map() ឬដាក់ទិន្នន័យដំបូងភ្លាមៗជា Array នៃគូ [key, value]។'
+        },
+        useCase: {
+          en: 'Initializing lookup tables, caches, or inventory catalogs cleanly.',
+          km: 'បង្កើតតារាងស្វែងរក (Lookup Table), Cache ឬបញ្ជីស្តុកទំនិញ។'
+        },
+        syntax: `const m = new Map([["a", 1], ["b", 2]]);
+console.log(m instanceof Map, m.size);`,
+        output: `true 2`,
+        mistake: {
+          bad: `new Map({ a: 1 }); // TypeError! Plain object is not iterable`,
+          good: `new Map(Object.entries({ a: 1 })); // Convert object to [k, v] pairs`
+        },
+        exercise: {
+          en: 'Create a Map with two country codes ("KH" => "Cambodia", "JP" => "Japan").',
+          km: 'បង្កើត Map មានលេខកូដប្រទេសពីរ ("KH" => "Cambodia", "JP" => "Japan")។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Adding & Updating with map.set()', km: '០២. បន្ថែម និងកែប្រែដោយ map.set()' },
+        terms: ['set(key, value)', 'chaining'],
+        explanation: {
+          en: 'map.set(key, value) inserts a new entry or updates an existing key in place. Because set() returns the Map itself, calls can be chained.',
+          km: 'map.set(key, value) បន្ថែមធាតុថ្មី ឬកែតម្លៃ Key ដែលមានស្រាប់ ហើយអាចភ្ជាប់គ្នា (Chain) បានព្រោះវាត្រឡប់ Map ខ្លួនឯង។'
+        },
+        useCase: {
+          en: 'Updating live stock counts or chaining configuration entries.',
+          km: 'កែសម្រួលចំនួនស្តុកទំនិញផ្ទាល់ ឬកំណត់តម្លៃការកំណត់ជាបន្តបន្ទាប់។'
+        },
+        syntax: `const scores = new Map();
+scores.set("Dara", 90).set("Sok", 95).set("Dara", 98);
+console.log(scores.get("Dara"), scores.size);`,
+        output: `98 2`,
+        mistake: {
+          bad: `scores["Dara"] = 98; // Does NOT add to Map!`,
+          good: `scores.set("Dara", 98);`
+        },
+        exercise: {
+          en: 'Chain two .set() calls to store "x" => 10 and "y" => 20.',
+          km: 'ភ្ជាប់ .set() ពីរដងដើម្បីរក្សាទុក "x" => 10 និង "y" => 20។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Reading Values with map.get()', km: '០៣. អានតម្លៃដោយ map.get()' },
+        terms: ['get(key)', 'undefined fallback'],
+        explanation: {
+          en: 'map.get(key) returns the stored value in O(1) time, or undefined if the key does not exist. Combine with ?? for clean defaults.',
+          km: 'map.get(key) ត្រឡប់តម្លៃយ៉ាងលឿន (O(1)) ឬ undefined បើគ្មាន Key។ ប្រើជាមួយ ?? ដើម្បីកំណត់តម្លៃលំនាំដើម។'
+        },
+        useCase: {
+          en: 'Fetching a product price or user role by ID with a safe fallback.',
+          km: 'ទាញយកតម្លៃទំនិញ ឬតួនាទីអ្នកប្រើតាម ID ដោយមានតម្លៃជំនួស។'
+        },
+        syntax: `const prices = new Map([["coffee", 2.5]]);
+console.log(prices.get("coffee"), prices.get("tea") ?? 0);`,
+        output: `2.5 0`,
+        mistake: {
+          bad: `prices.get("tea") + 1; // NaN because undefined + 1 is NaN!`,
+          good: `(prices.get("tea") ?? 0) + 1; // 1`
+        },
+        exercise: {
+          en: 'Read key "missing" from a Map with fallback "N/A".',
+          km: 'អាន Key "missing" ពី Map ដោយប្រើតម្លៃជំនួស "N/A"។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Checking Keys with map.has()', km: '០៤. ពិនិត្យវត្តមាន Key ដោយ map.has()' },
+        terms: ['has(key)', 'boolean'],
+        explanation: {
+          en: 'map.has(key) returns true if the key exists — even when its stored value is 0, "", false, or undefined!',
+          km: 'map.has(key) ត្រឡប់ true បើមាន Key នោះ ទោះបីតម្លៃវាជា 0, "", false ឬ undefined ក៏ដោយ!'
+        },
+        useCase: {
+          en: 'Distinguishing between a missing cache entry and a cached value of 0 or false.',
+          km: 'បែងចែករវាង Cache ដែលគ្មានទិន្នន័យ និង Cache ដែលផ្ទុកតម្លៃ 0 ឬ false។'
+        },
+        syntax: `const cache = new Map([["count", 0]]);
+console.log(cache.has("count"), cache.has("other"));`,
+        output: `true false`,
+        mistake: {
+          bad: `if (cache.get("count")) { /* skipped because 0 is falsy! */ }`,
+          good: `if (cache.has("count")) { /* runs cleanly even for 0 */ }`
+        },
+        exercise: {
+          en: 'Check whether a Map contains key "active" whose value is false.',
+          km: 'ពិនិត្យថា Map មាន Key "active" ដែលមានតម្លៃ false ឬទេ។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'Removing Entries with map.delete() & map.clear()', km: '០៥. លុបធាតុដោយ map.delete() និង map.clear()' },
+        terms: ['delete(key)', 'clear()'],
+        explanation: {
+          en: 'map.delete(key) removes a single entry and returns true if it existed (false otherwise). map.clear() removes all entries at once.',
+          km: 'map.delete(key) លុបធាតុមួយហើយត្រឡប់ true បើមាន Key នោះ។ map.clear() លុបធាតុទាំងអស់ចេញពី Map។'
+        },
+        useCase: {
+          en: 'Removing out-of-stock items from a cart or resetting a session cache on logout.',
+          km: 'លុបទំនិញអស់ពីស្តុកក្នុងកន្ត្រក ឬសម្អាត Cache ពេលអ្នកប្រើ Logout។'
+        },
+        syntax: `const m = new Map([["a", 1], ["b", 2]]);
+console.log(m.delete("a"), m.delete("z"), m.size);
+m.clear();
+console.log(m.size);`,
+        output: `true false 1
+0`,
+        mistake: {
+          bad: `delete m["a"]; // Does NOT delete from Map!`,
+          good: `m.delete("a");`
+        },
+        exercise: {
+          en: 'Delete key "temp" from a Map and log the boolean return value.',
+          km: 'លុប Key "temp" ពី Map រួច log តម្លៃ Boolean ដែលត្រឡប់មក។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Counting Entries with map.size', km: '០៦. រាប់ចំនួនធាតុដោយ map.size' },
+        terms: ['.size', 'O(1) count'],
+        explanation: {
+          en: 'Unlike plain objects (which require Object.keys(obj).length), Map maintains its count directly in map.size in O(1) constant time.',
+          km: 'ខុសពី Object ធម្មតាដែលត្រូវហៅ Object.keys(obj).length, Map ផ្តល់ចំនួនធាតុភ្លាមៗតាម map.size។'
+        },
+        useCase: {
+          en: 'Displaying live cart item counts or checking if a Map is empty (map.size === 0).',
+          km: 'បង្ហាញចំនួនទំនិញក្នុងកន្ត្រកផ្ទាល់ ឬពិនិត្យថា Map ទទេឬអត់ (map.size === 0)។'
+        },
+        syntax: `const m = new Map([["x", 1], ["y", 2]]);
+console.log(m.size, m.size === 0);`,
+        output: `2 false`,
+        mistake: {
+          bad: `m.size(); // TypeError: size is a property, not a method!`,
+          good: `m.size; // Property without parentheses`
+        },
+        exercise: {
+          en: 'Log map.size before and after calling map.clear().',
+          km: 'log map.size មុន និងក្រោយហៅ map.clear()។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Iterating Maps (for...of, keys, values, entries)', km: '០៧. ការរត់ Loop លើ Map (for...of, keys, values, entries)' },
+        terms: ['for...of', '.keys()', '.values()', '.entries()'],
+        explanation: {
+          en: 'Maps are directly iterable in insertion order! Destructure [key, val] in for (const [k, v] of map), or iterate .keys(), .values(), or .forEach((val, key) => ...).',
+          km: 'Map អាចរត់ Loop ផ្ទាល់តាមលំដាប់បញ្ចូល! ប្រើ for (const [k, v] of map) ឬ .keys(), .values() និង .forEach((val, key) => ...)។'
+        },
+        useCase: {
+          en: 'Rendering all inventory rows or summing every item quantity in a Map.',
+          km: 'បង្ហាញជួរស្តុកទំនិញទាំងអស់ ឬបូកសរុបចំនួនទំនិញក្នុង Map។'
+        },
+        syntax: `const m = new Map([["a", 10], ["b", 20]]);
+let total = 0;
+for (const [k, v] of m) total += v;
+console.log([...m.keys()], total);`,
+        output: `["a","b"] 30`,
+        mistake: {
+          bad: `m.forEach((key, val) => ...); // Swapped! Value comes FIRST in forEach!`,
+          good: `m.forEach((val, key) => ...); // (value, key, map)`
+        },
+        exercise: {
+          en: 'Use for (const [k, v] of m) to collect keys whose value is > 5.',
+          km: 'ប្រើ for (const [k, v] of m) ដើម្បីប្រមូល Key ដែលមានតម្លៃ > 5។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'Any Data Type as a Map Key', km: '០៨. ប្រើប្រភេទទិន្នន័យណាក៏បានជា Key ក្នុង Map' },
+        terms: ['number key', 'object key', 'no coercion'],
+        explanation: {
+          en: 'Plain objects force every key into a string (1 becomes "1"). Map keeps exact types — so 1 and "1" are distinct keys, and even DOM elements or objects can be keys!',
+          km: 'Object ធម្មតាបម្លែងគ្រប់ Key ជា String (1 ក្លាយជា "1")។ Map រក្សាប្រភេទដើម ដូច្នេះ 1 និង "1" ខុសគ្នា ហើយ Object ក៏អាចធ្វើជា Key បានដែរ!'
+        },
+        useCase: {
+          en: 'Attaching metadata to Three.js mesh objects or DOM nodes without mutating them.',
+          km: 'ភ្ជាប់ទិន្នន័យបន្ថែមទៅ Three.js Mesh ឬ DOM Element ដោយមិនកែប្រែវាផ្ទាល់។'
+        },
+        syntax: `const meta = new Map();
+const cube = { name: "HeroCube" };
+meta.set(cube, "selected").set(1, "num").set("1", "str");
+console.log(meta.get(cube), meta.get(1), meta.get("1"));`,
+        output: `selected num str`,
+        mistake: {
+          bad: `meta.set({ a: 1 }, "v"); meta.get({ a: 1 }); // undefined (new ref!)`,
+          good: `const keyObj = { a: 1 }; meta.set(keyObj, "v"); meta.get(keyObj); // "v"`
+        },
+        exercise: {
+          en: 'Store both 42 and "42" in the same Map and verify map.size === 2.',
+          km: 'រក្សាទុកទាំង 42 និង "42" ក្នុង Map តែមួយ ហើយផ្ទៀងផ្ទាត់ថា map.size === 2។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'Converting Between Map, Array, and Object', km: '០៩. ការបម្លែងរវាង Map, Array និង Object' },
+        terms: ['Object.entries()', 'Object.fromEntries()', '[...map]'],
+        explanation: {
+          en: 'Convert an object to a Map with new Map(Object.entries(obj)), a Map to an array with [...map.entries()], and a Map back to a plain object (e.g. for JSON.stringify) with Object.fromEntries(map).',
+          km: 'បម្លែង Object ទៅ Map ដោយ new Map(Object.entries(obj)), Map ទៅ Array ដោយ [...map.entries()] និង Map ទៅ Object វិញដោយ Object.fromEntries(map)។'
+        },
+        useCase: {
+          en: 'Serializing a Map to JSON by converting it with Object.fromEntries(map) first.',
+          km: 'រក្សាទុក Map ជា JSON ដោយបម្លែងតាម Object.fromEntries(map) ជាមុនសិន។'
+        },
+        syntax: `const m = new Map([["a", 1], ["b", 2]]);
+const plain = Object.fromEntries(m);
+console.log(JSON.stringify(plain));`,
+        output: `{"a":1,"b":2}`,
+        mistake: {
+          bad: `JSON.stringify(new Map([["a", 1]])); // "{}"! Map serializes to empty object!`,
+          good: `JSON.stringify(Object.fromEntries(m)); // '{"a":1}'`
+        },
+        exercise: {
+          en: 'Convert a Map into a JSON string using Object.fromEntries().',
+          km: 'បម្លែង Map ទៅជាអក្សរ JSON ដោយប្រើ Object.fromEntries()។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'When to Use Map vs Plain Object', km: '១០. ពេលណាគួរប្រើ Map ធៀបនឹង Object ធម្មតា' },
+        terms: ['Map vs Object', 'frequency counter'],
+        explanation: {
+          en: 'Use Map for dynamic key-value collections with frequent additions/deletions, non-string keys, or unknown user keys (no prototype key collisions!). Use plain Objects for fixed-schema records and JSON payloads.',
+          km: 'ប្រើ Map សម្រាប់ទិន្នន័យដែលបន្ថែម/លុបញឹកញាប់ មាន Key មិនមែន String ឬ Key ពីអ្នកប្រើ។ ប្រើ Object ធម្មតាសម្រាប់ទិន្នន័យមានរចនាសម្ព័ន្ធថេរ និង JSON។'
+        },
+        useCase: {
+          en: 'Counting word frequencies or tracking user scores without colliding with "toString" or "constructor".',
+          km: 'រាប់ប្រេកង់ពាក្យ ឬពិន្ទុអ្នកប្រើដោយមិនជាន់ឈ្មោះជាមួយ Prototype របស់ Object។'
+        },
+        syntax: `const counts = new Map();
+for (const w of ["js", "3d", "js"]) counts.set(w, (counts.get(w) || 0) + 1);
+console.log(counts.get("js"), counts.get("3d"));`,
+        output: `2 1`,
+        mistake: {
+          bad: `// Using plain {} with arbitrary user keys like "constructor" can cause subtle bugs`,
+          good: `// Map has no inherited keys — safe for any dynamic key`
+        },
+        exercise: {
+          en: 'Count how many times each letter appears in "banana" using a Map.',
+          km: 'រាប់ចំនួនតួអក្សរនីមួយៗក្នុង "banana" ដោយប្រើ Map។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'Creating a Set with new Set()', km: '១១. ការបង្កើត Set ដោយ new Set()' },
+        terms: ['new Set()', 'unique collection'],
+        explanation: {
+          en: 'Create an empty Set with new Set() or pass any iterable (Array or String) to store only its unique values in first-seen order.',
+          km: 'បង្កើត Set ទទេដោយ new Set() ឬផ្ញើ Array/String ចូលដើម្បីរក្សាទុកតែតម្លៃមិនស្ទួនតាមលំដាប់ឃើញដំបូង។'
+        },
+        useCase: {
+          en: 'Collecting unique characters, tags, permissions, or visited node IDs.',
+          km: 'ប្រមូលតួអក្សរមិនស្ទួន, Tags, សិទ្ធិប្រើប្រាស់ ឬ ID ដែលបានចូលមើល។'
+        },
+        syntax: `const s = new Set([10, 20, 10, 30]);
+console.log([...s], s.size);`,
+        output: `[10,20,30] 3`,
+        mistake: {
+          bad: `new Set("abc"); // Stores "a", "b", "c" (3 chars!), NOT ["abc"]!`,
+          good: `new Set(["abc"]); // Wrap single string in an array`
+        },
+        exercise: {
+          en: 'Create a Set from ["red", "blue", "red"] and log its .size.',
+          km: 'បង្កើត Set ពី ["red", "blue", "red"] រួច log .size។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'Adding Values with set.add()', km: '១២. បន្ថែមតម្លៃដោយ set.add()' },
+        terms: ['add(value)', 'chaining', 'dedupe'],
+        explanation: {
+          en: 'set.add(value) inserts value only if it is not already in the Set, and returns the Set for chaining. Duplicates are silently ignored.',
+          km: 'set.add(value) បន្ថែមតម្លៃលុះត្រាតែវាមិនទាន់មានក្នុង Set ហើយត្រឡប់ Set វិញសម្រាប់ភ្ជាប់គ្នា។ តម្លៃស្ទួនត្រូវបានរំលង។'
+        },
+        useCase: {
+          en: 'Tracking unique active user IDs or selected checkboxes.',
+          km: 'តាមដាន ID អ្នកប្រើសកម្មមិនស្ទួន ឬប្រអប់ Checkbox ដែលបានធីក។'
+        },
+        syntax: `const roles = new Set();
+roles.add("admin").add("editor").add("admin");
+console.log([...roles], roles.size);`,
+        output: `["admin","editor"] 2`,
+        mistake: {
+          bad: `roles.push("viewer"); // TypeError: Set uses .add(), not .push()!`,
+          good: `roles.add("viewer");`
+        },
+        exercise: {
+          en: 'Add "js", "json", and "js" to a new Set and verify size is 2.',
+          km: 'បន្ថែម "js", "json" និង "js" ទៅ Set ថ្មី រួចផ្ទៀងផ្ទាត់ថា size ជា 2។'
+        }
+      },
+      {
+        num: '13',
+        title: { en: 'Fast Membership Checks with set.has()', km: '១៣. ពិនិត្យវត្តមានលឿនដោយ set.has()' },
+        terms: ['has(value)', 'O(1) lookup'],
+        explanation: {
+          en: 'set.has(value) checks whether value exists in O(1) constant time — dramatically faster than Array.prototype.includes() on large lists!',
+          km: 'set.has(value) ពិនិត្យវត្តមានក្នុងល្បឿន O(1) — លឿនជាង Array.includes() ឆ្ងាយណាស់សម្រាប់បញ្ជីធំៗ!'
+        },
+        useCase: {
+          en: 'Checking allowed file types, banned words, or solved challenge IDs.',
+          km: 'ពិនិត្យប្រភេទឯកសារអនុញ្ញាត, ពាក្យហាមឃាត់ ឬលំហាត់ដែលបានដោះស្រាយ។'
+        },
+        syntax: `const allowed = new Set(["png", "jpg", "webp"]);
+console.log(allowed.has("webp"), allowed.has("exe"));`,
+        output: `true false`,
+        mistake: {
+          bad: `allowed.includes("png"); // TypeError: Set uses .has(), not .includes()!`,
+          good: `allowed.has("png");`
+        },
+        exercise: {
+          en: 'Check if a Set of vowels contains "e" and "z".',
+          km: 'ពិនិត្យថា Set នៃស្រៈមាន "e" និង "z" ឬទេ។'
+        }
+      },
+      {
+        num: '14',
+        title: { en: 'Deleting & Clearing with set.delete() and set.clear()', km: '១៤. លុបតម្លៃដោយ set.delete() និង set.clear()' },
+        terms: ['delete(value)', 'clear()', 'boolean return'],
+        explanation: {
+          en: 'set.delete(value) removes value and returns true if it was present (false if not found). set.clear() empties the entire Set.',
+          km: 'set.delete(value) លុបតម្លៃហើយត្រឡប់ true បើមាន។ set.clear() សម្អាតតម្លៃទាំងអស់ក្នុង Set។'
+        },
+        useCase: {
+          en: 'Toggling a bookmark/favorite on and off or clearing all active filters.',
+          km: 'បិទ/បើក Bookmark ឬសម្អាតតម្រង Filter ទាំងអស់។'
+        },
+        syntax: `const favs = new Set(["s1", "s2"]);
+console.log(favs.delete("s1"), favs.size);
+favs.clear();
+console.log(favs.size);`,
+        output: `true 1
+0`,
+        mistake: {
+          bad: `favs.splice(0, 1); // TypeError: Sets do not have splice()`,
+          good: `favs.delete("s1");`
+        },
+        exercise: {
+          en: 'Write a toggle(set, item) helper using has(), delete(), and add().',
+          km: 'សរសេរ Function toggle(set, item) ដោយប្រើ has(), delete() និង add()។'
+        }
+      },
+      {
+        num: '15',
+        title: { en: 'Removing Duplicates from Arrays with Set', km: '១៥. លុបតម្លៃស្ទួនពី Array ដោយ Set' },
+        terms: ['[...new Set(arr)]', 'Array.from()'],
+        explanation: {
+          en: 'Spread a Set back into an array with [...new Set(arr)] (or Array.from(new Set(arr))) to deduplicate primitives cleanly while keeping first-seen order.',
+          km: 'ប្រើ [...new Set(arr)] ឬ Array.from(new Set(arr)) ដើម្បីលុបតម្លៃស្ទួនចេញពី Array ដោយរក្សាលំដាប់ដើម។'
+        },
+        useCase: {
+          en: 'Cleaning duplicate search tags, email recipients, or category lists.',
+          km: 'សម្អាត Tag ស្ទួន, អ៊ីមែលអ្នកទទួលស្ទួន ឬបញ្ជីប្រភេទទំនិញ។'
+        },
+        syntax: `const nums = [3, 1, 2, 3, 2, 4];
+const unique = [...new Set(nums)];
+console.log(unique);`,
+        output: `[3,1,2,4]`,
+        mistake: {
+          bad: `const unique = new Set(nums); unique.map(...); // Set has no .map()!`,
+          good: `const unique = [...new Set(nums)]; unique.map(...);`
+        },
+        exercise: {
+          en: 'Deduplicate ["a", "b", "a", "c", "b"] into a clean array.',
+          km: 'លុបតម្លៃស្ទួនពី ["a", "b", "a", "c", "b"] ទៅជា Array ស្អាត។'
+        }
+      },
+      {
+        num: '16',
+        title: { en: 'Iterating Over a Set', km: '១៦. ការរត់ Loop លើ Set' },
+        terms: ['for...of', 'forEach()', 'insertion order'],
+        explanation: {
+          en: 'Sets preserve insertion order and support for (const val of set) and set.forEach((val) => ...).',
+          km: 'Set រក្សាលំដាប់បញ្ចូល ហើយគាំទ្រ for (const val of set) និង set.forEach((val) => ...)។'
+        },
+        useCase: {
+          en: 'Rendering unique filter badges in the exact order the user added them.',
+          km: 'បង្ហាញ Badge តម្រងមិនស្ទួនតាមលំដាប់ដែលអ្នកប្រើបានបន្ថែម។'
+        },
+        syntax: `const s = new Set(["A", "B", "C"]);
+const out = [];
+for (const item of s) out.push(item.toLowerCase());
+console.log(out);`,
+        output: `["a","b","c"]`,
+        mistake: {
+          bad: `for (let i = 0; i < s.size; i++) console.log(s[i]); // undefined!`,
+          good: `for (const v of s) console.log(v);`
+        },
+        exercise: {
+          en: 'Loop over new Set([2, 4, 6]) and sum all values.',
+          km: 'រត់ Loop លើ new Set([2, 4, 6]) ហើយបូកសរុបតម្លៃទាំងអស់។'
+        }
+      },
+      {
+        num: '17',
+        title: { en: 'Set Operation: Union (A ∪ B)', km: '១៧. ប្រមាណវិធី Set៖ Union (A ∪ B)' },
+        terms: ['union', 'combine sets'],
+        explanation: {
+          en: 'The Union of Set A and Set B contains every unique element present in either A or B: new Set([...a, ...b]).',
+          km: 'Union នៃ Set A និង Set B ផ្ទុកគ្រប់ធាតុមិនស្ទួនដែលមានក្នុង A ឬ B៖ new Set([...a, ...b])។'
+        },
+        useCase: {
+          en: 'Merging user permissions from two roles without duplicating any permission.',
+          km: 'បញ្ចូលសិទ្ធិអ្នកប្រើពីតួនាទីពីរចូលគ្នាដោយមិនឱ្យមានសិទ្ធិស្ទួន។'
+        },
+        syntax: `const a = new Set(["js", "css"]);
+const b = new Set(["css", "3d"]);
+const union = new Set([...a, ...b]);
+console.log([...union]);`,
+        output: `["js","css","3d"]`,
+        mistake: {
+          bad: `[...a, ...b]; // Keeps duplicate "css"!`,
+          good: `new Set([...a, ...b]);`
+        },
+        exercise: {
+          en: 'Compute the union of new Set([1, 2]) and new Set([2, 3]).',
+          km: 'រក Union នៃ new Set([1, 2]) និង new Set([2, 3])។'
+        }
+      },
+      {
+        num: '18',
+        title: { en: 'Set Operation: Intersection (A ∩ B)', km: '១៨. ប្រមាណវិធី Set៖ Intersection (A ∩ B)' },
+        terms: ['intersection', 'shared items'],
+        explanation: {
+          en: 'The Intersection contains only elements present in BOTH A and B: new Set([...a].filter((x) => b.has(x))).',
+          km: 'Intersection ផ្ទុកតែធាតុដែលមាននៅក្នុងទាំង A និង B៖ new Set([...a].filter((x) => b.has(x)))។'
+        },
+        useCase: {
+          en: 'Finding mutual friends, shared skills, or common tags between two lessons.',
+          km: 'រកមិត្តភក្តិរួមគ្នា ជំនាញដូចគ្នា ឬ Tag រួមគ្នារវាងមេរៀនពីរ។'
+        },
+        syntax: `const a = new Set(["js", "css", "3d"]);
+const b = new Set(["3d", "python", "js"]);
+const shared = new Set([...a].filter((x) => b.has(x)));
+console.log([...shared]);`,
+        output: `["js","3d"]`,
+        mistake: {
+          bad: `// Checking b.includes(x) instead of b.has(x) throws TypeError`,
+          good: `[...a].filter((x) => b.has(x))`
+        },
+        exercise: {
+          en: 'Find the common numbers between new Set([1, 2, 3]) and new Set([2, 3, 4]).',
+          km: 'រកលេខដូចគ្នារវាង new Set([1, 2, 3]) និង new Set([2, 3, 4])។'
+        }
+      },
+      {
+        num: '19',
+        title: { en: 'Set Operation: Difference (A − B)', km: '១៩. ប្រមាណវិធី Set៖ Difference (A − B)' },
+        terms: ['difference', 'remaining items'],
+        explanation: {
+          en: 'The Difference A − B keeps elements in A that are NOT in B: new Set([...a].filter((x) => !b.has(x))).',
+          km: 'Difference A − B រក្សាតែធាតុក្នុង A ដែលមិនមានក្នុង B៖ new Set([...a].filter((x) => !b.has(x)))។'
+        },
+        useCase: {
+          en: 'Finding remaining uncompleted lessons by subtracting completedIds from allLessonIds.',
+          km: 'រកមេរៀនដែលនៅសល់មិនទាន់រៀន ដោយដក completedIds ចេញពី allLessonIds។'
+        },
+        syntax: `const all = new Set(["s1", "s2", "s3"]);
+const done = new Set(["s1"]);
+const todo = new Set([...all].filter((id) => !done.has(id)));
+console.log([...todo]);`,
+        output: `["s2","s3"]`,
+        mistake: {
+          bad: `// A - B is NOT the same as B - A (order matters!)`,
+          good: `// Always filter the base set A by !b.has(x)`
+        },
+        exercise: {
+          en: 'Find items in new Set(["a", "b", "c"]) that are not in new Set(["b"]).',
+          km: 'រកធាតុក្នុង new Set(["a", "b", "c"]) ដែលគ្មានក្នុង new Set(["b"])។'
+        }
+      },
+      {
+        num: '20',
+        title: { en: 'NaN Equality & Converting Set to JSON', km: '២០. ភាពស្មើគ្នានៃ NaN និងការរក្សាទុក Set ជា JSON' },
+        terms: ['SameValueZero', 'JSON serialization'],
+        explanation: {
+          en: 'Set treats NaN as equal to NaN (only one NaN is stored). Because JSON.stringify(set) outputs "{}", always convert a Set to an array ([...set]) before saving to JSON or localStorage.',
+          km: 'Set ចាត់ទុក NaN ស្មើ NaN (ផ្ទុកតែមួយ)។ ដោយសារ JSON.stringify(set) ចេញ "{}" ត្រូវបម្លែងជា Array ([...set]) មុនរក្សាទុកជា JSON ឬ localStorage។'
+        },
+        useCase: {
+          en: 'Persisting a Set of bookmarked stage IDs cleanly in localStorage.',
+          km: 'រក្សាទុក Set នៃមេរៀន Bookmark ក្នុង localStorage ដោយមិនឱ្យបាត់ទិន្នន័យ។'
+        },
+        syntax: `const s = new Set([NaN, NaN, "ok"]);
+const saved = JSON.stringify([...s]);
+console.log(s.size, saved);`,
+        output: `2 [null,"ok"]`,
+        mistake: {
+          bad: `JSON.stringify(new Set(["a", "b"])); // "{}"! Lost all data!`,
+          good: `JSON.stringify([...new Set(["a", "b"])]); // '["a","b"]'`
+        },
+        exercise: {
+          en: 'Serialize new Set(["s12", "s13"]) to JSON and restore it back into a Set.',
+          km: 'បម្លែង new Set(["s12", "s13"]) ជា JSON រួច Parse មកជា Set វិញ។'
+        }
+      }
+    ]
+  },
+  'stage-14': {
+    id: 'stage-14',
+    stageNumber: '14',
+    category: 'data',
+    dataVisualizer: 'weak-collection',
+    duration: { en: '34 min', km: '៣៤ នាទី' },
+    title: {
+      en: 'Stage 14: JavaScript WeakMap & WeakSet',
+      km: 'ដំណាក់កាលទី ១៤៖ រចនាសម្ព័ន្ធ WeakMap និង WeakSet ក្នុង JavaScript'
+    },
+    objectives: {
+      en: [
+        'Use WeakMap (new WeakMap(), set(), get(), has(), delete()) to attach private metadata to live JavaScript objects without mutating them.',
+        'Use WeakSet (new WeakSet(), add(), has(), delete()) to track object membership (e.g. visited or initialized objects) without preventing Garbage Collection.',
+        'Understand object-only constraints (primitive keys/values throw TypeError), weak references, and why Garbage Collection timing is nondeterministic.',
+        'Compare WeakMap vs Map and WeakSet vs Set (why .size, .clear(), and iteration are intentionally absent) and explore 3D object reference nodes.'
+      ],
+      km: [
+        'ប្រើ WeakMap (new WeakMap(), set(), get(), has(), delete()) ដើម្បីភ្ជាប់ Metadata ឯកជនទៅ Object ដោយមិនកែប្រែ Object ដើម។',
+        'ប្រើ WeakSet (new WeakSet(), add(), has(), delete()) ដើម្បីតាមដាន Object ដែលបានដំណើរការ ឬទស្សនា ដោយមិនរារាំង Garbage Collection។',
+        'យល់ពីលក្ខខណ្ឌ Object-only (ការប្រើ Primitive នឹងបង្ក TypeError), ឯកសារយោងខ្សោយ (Weak References) និងមូលហេតុដែល Garbage Collection មិនអាចកំណត់ពេលជាក់លាក់បាន។',
+        'ប្រៀបធៀប WeakMap vs Map និង WeakSet vs Set (មូលហេតុដែលគ្មាន .size, .clear() ឬ Loop) ព្រមទាំងស្វែងយល់ Node 3D នៃ Object References។'
+      ]
+    },
+    concept: {
+      en: 'WeakMap and WeakSet are specialized ES6 collections that hold weak references to objects. A WeakMap maps object keys to arbitrary values (set/get/has/delete), while a WeakSet tracks unique object membership (add/has/delete). Unlike Map and Set, their keys/values MUST be objects (primitives throw TypeError), and they are non-iterable with no .size property. When no strong references remain to an object elsewhere in your program, it becomes eligible for Garbage Collection automatically—preventing memory leaks. Note: Garbage Collection is nondeterministic; JavaScript engines decide when to reclaim unreachable memory, and your code cannot reliably trigger or observe exact GC timing.',
+      km: 'WeakMap និង WeakSet គឺជា Collection ពិសេសក្នុង ES6 ដែលរក្សាឯកសារយោងខ្សោយ (Weak References) ទៅកាន់ Object។ WeakMap ភ្ជាប់ Object Key ទៅតម្លៃណាមួយ (set/get/has/delete) ចំណែក WeakSet តាមដាន Object មិនស្ទួន (add/has/delete)។ ខុសពី Map និង Set គឺ Key/Value ត្រូវតែជា Object (ប្រើ Primitive នឹងបង្ក TypeError) ហើយមិនអាចរត់ Loop ឬអាន .size បានទេ។ ពេលគ្មាន Strong Reference ណាចង្អុលទៅ Object នោះទៀត វានឹងក្លាយជា Eligible សម្រាប់ Garbage Collection ដោយស្វ័យប្រវត្តិ ជួយការពារ Memory Leak។ ចំណាំ៖ ពេលវេលា Garbage Collection មិនអាចកំណត់ជាក់លាក់ (Nondeterministic) ឬបញ្ជាឱ្យដំណើរការដោយផ្ទាល់បានទេ។'
+    },
+    khmerExplanation:
+      'សូមគិតថា Map ដូចជា «ការចងខ្សែដែក» (Strong Reference) ទៅលើ Object ធ្វើឱ្យ Object នោះមិនអាចលុបចេញពីអង្គចងចាំបានទេ បើអ្នកភ្លេចលុបចេញពី Map។ ចំណែក WeakMap និង WeakSet ដូចជា «ស្លាកស្ទីកឃ័រ» (Weak Reference) ដែលបិទជាប់លើ Object៖ ពេល Object នោះលែងត្រូវបានប្រើនៅកន្លែងណាផ្សេងទៀត (ឧ. obj = null) នោះ JavaScript Engine អាចសម្អាតវាដោយស្វ័យប្រវត្តិ (Garbage Collection) នៅពេលសមស្រប ដើម្បីកុំឱ្យលេចធ្លាយអង្គចងចាំ (Memory Leak)។ ដោយសារ GC កើតឡើងដោយមិនអាចទាយទុកជាមុន ទើប WeakMap និង WeakSet មិនមាន .size ឬ for...of ឡើយ។',
+    terms: [
+      {
+        term: 'WeakMap',
+        en: 'Key-value collection where keys MUST be objects (or non-registered symbols) held weakly; exposes only set(), get(), has(), and delete().',
+        km: 'Collection គូ Key-Value ដែល Key ត្រូវតែជា Object និងរក្សាដោយ Weak Reference; មានតែ set(), get(), has() និង delete()។'
+      },
+      {
+        term: 'WeakSet',
+        en: 'Collection of unique objects held weakly; exposes only add(), has(), and delete() — ideal for tagging processed objects.',
+        km: 'Collection នៃ Object មិនស្ទួនដែលរក្សាដោយ Weak Reference; មានតែ add(), has() និង delete() សម្រាប់សម្គាល់ Object។'
+      },
+      {
+        term: 'Weak Reference',
+        en: 'A reference that does NOT prevent the JavaScript engine from reclaiming an object once all strong references are gone.',
+        km: 'ឯកសារយោងដែលមិនរារាំង JavaScript Engine ពីការសម្អាត Object ពេលគ្មាន Strong Reference សល់ទៀត។'
+      },
+      {
+        term: 'Garbage Collection (GC)',
+        en: 'Automatic, nondeterministic memory reclamation run by the JS engine when objects become unreachable. Cannot be deterministically triggered from standard JS.',
+        km: 'ការសម្អាតអង្គចងចាំដោយស្វ័យប្រវត្តិរបស់ JS Engine ពេល Object លែងអាចចូលប្រើបាន។ ពេលវេលា GC មិនអាចកំណត់ជាក់លាក់បានទេ។'
+      },
+      {
+        term: 'Non-Iterable / No .size',
+        en: 'WeakMap and WeakSet intentionally omit .size, .clear(), and iteration so program output never depends on nondeterministic GC timing.',
+        km: 'WeakMap និង WeakSet មិនមាន .size, .clear() ឬ Loop ដោយចេតនា ដើម្បីកុំឱ្យលទ្ធផលកូដពឹងផ្អែកលើពេលវេលា GC។'
+      },
+      {
+        term: 'Object-Only Constraint',
+        en: 'Passing a primitive (string, number, boolean, null, undefined) as a WeakMap key or WeakSet value immediately throws a TypeError.',
+        km: 'ការបញ្ជូន Primitive (string, number, boolean, null, undefined) ជា Key របស់ WeakMap ឬតម្លៃ WeakSet នឹងបង្ក TypeError ភ្លាមៗ។'
+      }
+    ],
+    syntax: `// 1. WeakMap: Attach private metadata to an object key
+const meta = new WeakMap();
+let cubeObj = { id: "cube" };
+meta.set(cubeObj, { owner: "Dara", clicks: 3 });
+console.log(meta.has(cubeObj), meta.get(cubeObj).owner); // true "Dara"
+
+// 2. WeakSet: Track unique object membership
+const visited = new WeakSet();
+visited.add(cubeObj);
+console.log(visited.has(cubeObj)); // true
+cubeObj = null; // Object is now unreachable -> eligible for GC (nondeterministic timing)`,
+    starterCode: `// Stage 14: WeakMap & WeakSet + Live 3D Reference Sync
+let cubeObj = { id: "cubeObj" };
+let sphereObj = { id: "sphereObj" };
+let lightObj = { id: "lightObj" };
+
+// WeakMap attaches private metadata without mutating the objects
+const metadata = new WeakMap();
+metadata.set(cubeObj, "owner: Dara");
+metadata.set(sphereObj, "clicks: 5");
+metadata.set(lightObj, "intensity: 1.2");
+
+// WeakSet tracks which scene objects have been initialized
+const initialized = new WeakSet();
+initialized.add(cubeObj);
+initialized.add(sphereObj);
+
+console.log("Has cubeObj meta:", metadata.has(cubeObj));
+console.log("cubeObj meta:", metadata.get(cubeObj));
+console.log("sphereObj initialized:", initialized.has(sphereObj));
+console.log("lightObj initialized:", initialized.has(lightObj));
+
+// Release strong reference to lightObj -> eligible for GC (engine decides when)
+lightObj = null;
+console.log("lightObj strong ref released (GC-eligible)");
+
+// Sync live object reference states to the 3D Reference Explorer!
+sceneAPI.syncWeakCollection({
+  mode: "weakmap",
+  items: [
+    { name: "cubeObj", reachable: true, hasMapEntry: metadata.has(cubeObj), mapValue: metadata.get(cubeObj), inWeakSet: initialized.has(cubeObj) },
+    { name: "sphereObj", reachable: true, hasMapEntry: metadata.has(sphereObj), mapValue: metadata.get(sphereObj), inWeakSet: initialized.has(sphereObj) },
+    { name: "lightObj", reachable: false, hasMapEntry: false, mapValue: null, inWeakSet: false }
+  ],
+  highlightName: "cubeObj"
+});`,
+    expectedOutput: `Has cubeObj meta: true
+cubeObj meta: owner: Dara
+sphereObj initialized: true
+lightObj initialized: false
+lightObj strong ref released (GC-eligible)`,
+    steps: {
+      en: [
+        'Lines 2–4 create three distinct JavaScript objects (cubeObj, sphereObj, lightObj) held by strong local variables.',
+        'Lines 7–10 create a WeakMap and attach private metadata strings to each object key without adding properties to the objects themselves.',
+        'Lines 13–15 create a WeakSet and mark cubeObj and sphereObj as initialized (leaving lightObj untracked).',
+        'Lines 17–20 verify WeakMap lookup (has/get) and WeakSet membership (has) using the live object references.',
+        'Lines 23–24 set lightObj = null, removing the last strong reference so the object becomes eligible for nondeterministic Garbage Collection.',
+        'Lines 27–35 call sceneAPI.syncWeakCollection(...) to render live 3D object nodes, WeakMap metadata links, and the fading GC-eligible lightObj node.'
+      ],
+      km: [
+        'ជួរទី ២–៤ បង្កើត Object ចំនួន ៣ (cubeObj, sphereObj, lightObj) ដែលត្រូវបានកាន់ដោយអថេរ Strong Reference។',
+        'ជួរទី ៧–១០ បង្កើត WeakMap និងភ្ជាប់ Metadata ឯកជនទៅ Object នីមួយៗដោយមិនបន្ថែម Property លើ Object ដើម។',
+        'ជួរទី ១៣–១៥ បង្កើត WeakSet និងសម្គាល់ cubeObj ជាមួយ sphereObj ថាបានចាប់ផ្តើម (lightObj មិនទាន់សម្គាល់)។',
+        'ជួរទី ១៧–២០ ផ្ទៀងផ្ទាត់ការអាន WeakMap (has/get) និងពិនិត្យសមាជិកភាព WeakSet (has)។',
+        'ជួរទី ២៣–២៤ កំណត់ lightObj = null ដើម្បីដក Strong Reference ចុងក្រោយ ធ្វើឱ្យវាក្លាយជា GC-eligible (ពេលវេលា GC មិនអាចកំណត់ជាក់លាក់)។',
+        'ជួរទី ២៧–៣៥ ហៅ sceneAPI.syncWeakCollection(...) ដើម្បីបង្ហាញ Node 3D នៃ Object References និង Node lightObj ដែលកំពុងរសាយ។'
+      ]
+    },
+    mistakes: [
+      {
+        bad: `const wm = new WeakMap();
+wm.set("user-1", { score: 10 }); // TypeError: Invalid value used as weak map key!`,
+        good: `const wm = new WeakMap();
+const userObj = { id: "user-1" };
+wm.set(userObj, { score: 10 });`,
+        explanation: {
+          en: 'WeakMap keys (and WeakSet values) cannot be primitives like strings or numbers. Use a real object reference, or switch to a regular Map if you need string keys.',
+          km: 'Key របស់ WeakMap (និងតម្លៃ WeakSet) មិនអាចជា Primitive ដូច String ឬ Number ទេ។ ត្រូវប្រើ Object ពិត ឬប្តូរទៅប្រើ Map ធម្មតា។'
+        }
+      },
+      {
+        bad: `const wm = new WeakMap();
+console.log(wm.size); // undefined!
+for (const entry of wm) {} // TypeError: wm is not iterable!`,
+        good: `const wm = new WeakMap();
+const node = { id: 1 };
+wm.set(node, "active");
+console.log(wm.has(node), wm.get(node)); // true "active"`,
+        explanation: {
+          en: 'WeakMap and WeakSet intentionally have no .size and are not iterable because GC timing is nondeterministic. Use Map/Set when you need counts or loops.',
+          km: 'WeakMap និង WeakSet មិនមាន .size និងមិនអាចរត់ Loop បានទេ ព្រោះពេលវេលា GC មិនអាចកំណត់ជាក់លាក់។ ប្រើ Map/Set បើត្រូវការរាប់ ឬ Loop។'
+        }
+      },
+      {
+        bad: `const ws = new WeakSet();
+ws.add({ id: 1 });
+console.log(ws.has({ id: 1 })); // false! Different object reference!`,
+        good: `const ws = new WeakSet();
+const item = { id: 1 };
+ws.add(item);
+console.log(ws.has(item)); // true`,
+        explanation: {
+          en: 'Two separate { id: 1 } literals are different objects in memory. Always store and pass the exact same object reference.',
+          km: 'Object literal { id: 1 } ពីរដាច់ដោយឡែកគឺជា Object ពីរផ្សេងគ្នាក្នុងអង្គចងចាំ។ ត្រូវប្រើ Reference របស់ Object ដដែលជានិច្ច។'
+        }
+      },
+      {
+        bad: `// Myth: "Setting obj = null immediately runs Garbage Collection!"
+let obj = { data: 123 };
+obj = null; // GC has NOT necessarily run yet!`,
+        good: `// Accurate: obj = null only makes the object ELIGIBLE for GC.
+// The JS engine reclaims unreachable memory nondeterministically.`,
+        explanation: {
+          en: 'Setting a variable to null removes a strong reference and makes the object eligible for GC if no other references exist, but GC timing is managed nondeterministically by the JS engine.',
+          km: 'ការកំណត់អថេរជា null គ្រាន់តែដក Strong Reference និងធ្វើឱ្យ Object ក្លាយជា Eligible សម្រាប់ GC ប៉ុណ្ណោះ — JS Engine ជាអ្នកសម្រេចពេលសម្អាតដោយស្វ័យប្រវត្តិ។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Create two objects (meshA and meshB), store private labels in a WeakMap, add meshA to a WeakSet, log wm.get(meshA) and ws.has(meshB), release meshB = null, and call sceneAPI.syncWeakCollection(...) with mode: "weakset" and meshB marked reachable: false.',
+        km: 'បង្កើត Object ពីរ (meshA និង meshB), រក្សាស្លាកឯកជនក្នុង WeakMap, បន្ថែម meshA ចូល WeakSet, log wm.get(meshA) និង ws.has(meshB), កំណត់ meshB = null រួចហៅ sceneAPI.syncWeakCollection(...) ជាមួយ mode: "weakset" និង meshB មាន reachable: false។'
+      },
+      hint: {
+        en: 'const wm = new WeakMap(); wm.set(meshA, "Hero"); const ws = new WeakSet(); ws.add(meshA); meshB = null;',
+        km: 'const wm = new WeakMap(); wm.set(meshA, "Hero"); const ws = new WeakSet(); ws.add(meshA); meshB = null;'
+      },
+      starterCode: `let meshA = { id: "meshA" };
+let meshB = { id: "meshB" };
+
+// TODO 1: Create a WeakMap and attach "Hero" to meshA, "Temp" to meshB
+const wm = new WeakMap();
+
+// TODO 2: Create a WeakSet and add meshA
+const ws = new WeakSet();
+
+console.log("meshA label:", wm.get(meshA));
+console.log("meshB in WeakSet:", ws.has(meshB));`,
+      modelSolution: {
+        code: `let meshA = { id: "meshA" };
+let meshB = { id: "meshB" };
+
+const wm = new WeakMap();
+wm.set(meshA, "Hero");
+wm.set(meshB, "Temp");
+
+const ws = new WeakSet();
+ws.add(meshA);
+
+console.log("meshA label:", wm.get(meshA));
+console.log("meshB in WeakSet:", ws.has(meshB));
+
+meshB = null;
+
+sceneAPI.syncWeakCollection({
+  mode: "weakset",
+  items: [
+    { name: "meshA", reachable: true, hasMapEntry: wm.has(meshA), mapValue: wm.get(meshA), inWeakSet: ws.has(meshA) },
+    { name: "meshB", reachable: false, hasMapEntry: false, mapValue: null, inWeakSet: false }
+  ],
+  highlightName: "meshA"
+});`,
+        explanation: {
+          en: 'WeakMap attaches metadata to meshA and meshB, WeakSet tracks meshA, setting meshB = null makes meshB eligible for GC, and syncWeakCollection() visualizes meshA as tracked and meshB as fading GC-eligible.',
+          km: 'WeakMap ភ្ជាប់ Metadata ទៅ meshA និង meshB, WeakSet តាមដាន meshA, ការកំណត់ meshB = null ធ្វើឱ្យ meshB ក្លាយជា GC-eligible ហើយ syncWeakCollection() បង្ហាញក្នុងឈុត 3D។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'weak-collection-explorer',
+      title: {
+        en: '3D Weak Reference Explorer (Live Nodes & GC Eligibility)',
+        km: '3D Weak Reference Explorer (Node ឯកសារយោង និង GC Eligibility)'
+      },
+      caption: {
+        en: 'Live objects appear as solid 3D cubes; WeakMap links connect to emerald metadata spheres, WeakSet membership shows cyan tracking rings, and objects with released strong references fade and shrink as GC-eligible.',
+        km: 'Object សកម្មបង្ហាញជាគូប 3D រឹង; តំណ WeakMap ភ្ជាប់ទៅស្វ៊ែរ Metadata ពណ៌បៃតង; សមាជិក WeakSet មានរង្វង់ពណ៌ផ្ទៃមេឃ ហើយ Object ដែលដក Strong Reference នឹងរួមតូច និងរសាយពណ៌ (GC-eligible)។'
+      }
+    },
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'Creating a WeakMap with new WeakMap()', km: '០១. ការបង្កើត WeakMap ដោយ new WeakMap()' },
+        terms: ['new WeakMap()', 'object keys'],
+        explanation: {
+          en: 'Create a WeakMap with new WeakMap(). You can also pass an array of [objectKey, value] pairs to initialize it immediately.',
+          km: 'បង្កើត WeakMap ដោយ new WeakMap() ឬបញ្ជូន Array នៃគូ [objectKey, value] ដើម្បីកំណត់ទិន្នន័យដំបូង។'
+        },
+        useCase: {
+          en: 'Storing private helper state for objects without exposing public properties.',
+          km: 'រក្សាទុកទិន្នន័យឯកជនសម្រាប់ Object ដោយមិនបង្ហាញ Property សាធារណៈ។'
+        },
+        syntax: `const user = { name: "Dara" };
+const wm = new WeakMap([[user, "admin"]]);
+console.log(wm instanceof WeakMap, wm.get(user));`,
+        output: `true admin`,
+        mistake: {
+          bad: `WeakMap(); // TypeError: Constructor WeakMap requires 'new'`,
+          good: `new WeakMap(); // Always use the 'new' keyword`
+        },
+        exercise: {
+          en: 'Initialize a WeakMap with one object key { id: 1 } mapped to "ready".',
+          km: 'បង្កើត WeakMap ដំបូងដែលភ្ជាប់ Object { id: 1 } ទៅ "ready"។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'WeakMap.prototype.set()', km: '០២. ការប្រើ WeakMap.set()' },
+        terms: ['set(obj, val)', 'chaining'],
+        explanation: {
+          en: 'set(keyObj, value) associates value with keyObj (updating it if already present) and returns the WeakMap itself so calls can be chained.',
+          km: 'set(keyObj, value) ភ្ជាប់ value ទៅ keyObj (ឬកែតម្លៃបើមានស្រាប់) ហើយត្រឡប់ WeakMap វិញដើម្បីអាចតភ្ជាប់ (Chain) បាន។'
+        },
+        useCase: {
+          en: 'Attaching or updating metadata on multiple scene objects in one chained expression.',
+          km: 'ភ្ជាប់ ឬកែ Metadata លើ Object ច្រើនក្នុងកន្សោមតភ្ជាប់តែមួយ។'
+        },
+        syntax: `const a = { id: "a" };
+const b = { id: "b" };
+const wm = new WeakMap().set(a, 10).set(b, 20);
+console.log(wm.get(a), wm.get(b));`,
+        output: `10 20`,
+        mistake: {
+          bad: `wm.set("a", 10); // TypeError: string primitive is not allowed`,
+          good: `wm.set(a, 10); // Key must be an object reference`
+        },
+        exercise: {
+          en: 'Use chained set() calls to attach scores 50 and 80 to two objects.',
+          km: 'ប្រើ set() តភ្ជាប់គ្នាដើម្បីភ្ជាប់ពិន្ទុ 50 និង 80 ទៅ Object ពីរ។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'WeakMap.prototype.get()', km: '០៣. ការប្រើ WeakMap.get()' },
+        terms: ['get(obj)', 'undefined'],
+        explanation: {
+          en: 'get(keyObj) returns the value associated with keyObj, or undefined if the key is not stored (or if a primitive is passed).',
+          km: 'get(keyObj) ត្រឡប់តម្លៃដែលភ្ជាប់ជាមួយ keyObj ឬត្រឡប់ undefined បើមិនមាន Key នោះ។'
+        },
+        useCase: {
+          en: 'Reading cached computation results or private object settings on demand.',
+          km: 'អានលទ្ធផល Cache ឬការកំណត់ឯកជនរបស់ Object ពេលត្រូវការ។'
+        },
+        syntax: `const cfg = { theme: "dark" };
+const wm = new WeakMap([[cfg, 42]]);
+console.log(wm.get(cfg), wm.get({}));`,
+        output: `42 undefined`,
+        mistake: {
+          bad: `wm.get({ theme: "dark" }); // undefined! New object != cfg`,
+          good: `wm.get(cfg); // Pass the exact same reference`
+        },
+        exercise: {
+          en: 'Read a missing key from a WeakMap and provide a default value with ?? "none".',
+          km: 'អាន Key ដែលមិនមានពី WeakMap និងដាក់តម្លៃលំនាំដើមដោយ ?? "none"។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'WeakMap.prototype.has()', km: '០៤. ការប្រើ WeakMap.has()' },
+        terms: ['has(obj)', 'boolean'],
+        explanation: {
+          en: 'has(keyObj) returns true if keyObj exists in the WeakMap and false otherwise — essential when stored values might be undefined or false.',
+          km: 'has(keyObj) ត្រឡប់ true បើមាន keyObj ក្នុង WeakMap និង false បើគ្មាន — សំខាន់ពេលតម្លៃដែលរក្សាអាចជា undefined ឬ false។'
+        },
+        useCase: {
+          en: 'Checking whether an expensive computation is already cached for an object.',
+          km: 'ពិនិត្យថាតើលទ្ធផលគណនាត្រូវបាន Cache សម្រាប់ Object នោះរួចហើយឬនៅ។'
+        },
+        syntax: `const item = {};
+const wm = new WeakMap([[item, undefined]]);
+console.log(wm.has(item), wm.get(item));`,
+        output: `true undefined`,
+        mistake: {
+          bad: `if (wm.get(item)) { /* misses falsy values like 0 or false */ }`,
+          good: `if (wm.has(item)) { /* accurate presence check */ }`
+        },
+        exercise: {
+          en: 'Store 0 for an object key and confirm wm.has(obj) is true.',
+          km: 'រក្សាទុកលេខ 0 សម្រាប់ Object Key និងបញ្ជាក់ថា wm.has(obj) ជា true។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'WeakMap.prototype.delete()', km: '០៥. ការប្រើ WeakMap.delete()' },
+        terms: ['delete(obj)', 'explicit removal'],
+        explanation: {
+          en: 'delete(keyObj) removes the entry for keyObj immediately and returns true if it existed, or false if it was not found.',
+          km: 'delete(keyObj) លុបធាតុសម្រាប់ keyObj ភ្លាមៗ ហើយត្រឡប់ true បើមាន និង false បើរកមិនឃើញ។'
+        },
+        useCase: {
+          en: 'Invalidating cached metadata for an object that is still alive.',
+          km: 'លុប Metadata Cache របស់ Object ដែលនៅតែសកម្ម។'
+        },
+        syntax: `const box = { id: 1 };
+const wm = new WeakMap([[box, "cached"]]);
+console.log(wm.delete(box), wm.has(box));`,
+        output: `true false`,
+        mistake: {
+          bad: `wm.clear(); // TypeError: wm.clear is not a function!`,
+          good: `wm.delete(box); // Delete individual keys, or create a new WeakMap()`
+        },
+        exercise: {
+          en: 'Delete a key twice from a WeakMap and verify the second call returns false.',
+          km: 'ហៅ delete() ពីរដងលើ Key ដដែល ហើយផ្ទៀងផ្ទាត់ថាដងទី ២ ត្រឡប់ false។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Object-Only Keys & TypeError Enforcement', km: '០៦. លក្ខខណ្ឌ Object-Only និង TypeError' },
+        terms: ['object-only', 'TypeError'],
+        explanation: {
+          en: 'WeakMap keys must be garbage-collectable references (objects, arrays, functions, or non-registered symbols). Primitives like strings, numbers, booleans, null, or undefined throw a TypeError on set().',
+          km: 'Key របស់ WeakMap ត្រូវតែជា Reference ដែលអាច GC បាន (Object, Array, Function)។ Primitive ដូច String, Number, Boolean, null ឬ undefined នឹងបង្ក TypeError។'
+        },
+        useCase: {
+          en: 'Writing defensive helper wrappers that validate typeof key === "object" && key !== null before calling weakMap.set().',
+          km: 'សរសេរលក្ខខណ្ឌការពារ typeof key === "object" && key !== null មុនហៅ weakMap.set()។'
+        },
+        syntax: `const wm = new WeakMap();
+try {
+  wm.set("stringKey", 1);
+} catch (err) {
+  console.log(err.name);
+}`,
+        output: `TypeError`,
+        mistake: {
+          bad: `if (typeof key === "object") wm.set(key, 1); // typeof null === "object"!`,
+          good: `if (key !== null && (typeof key === "object" || typeof key === "function")) wm.set(key, 1);`
+        },
+        exercise: {
+          en: 'Wrap wm.set(123, "test") in try/catch and log err.name.',
+          km: 'ដាក់ wm.set(123, "test") ក្នុង try/catch រួច log err.name។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Strong vs Weak References', km: '០៧. ឯកសារយោងខ្លាំង (Strong) ធៀបនឹងខ្សោយ (Weak)' },
+        terms: ['strong reference', 'weak reference', 'reachability'],
+        explanation: {
+          en: 'A strong reference (variable, array element, or regular Map key) keeps an object alive in memory. A weak reference (WeakMap key or WeakSet value) does NOT keep the object alive on its own.',
+          km: 'Strong Reference (អថេរ, ធាតុ Array ឬ Key ក្នុង Map ធម្មតា) រក្សា Object ឱ្យនៅរស់ក្នុងអង្គចងចាំ។ ចំណែក Weak Reference មិនរក្សា Object ឱ្យនៅរស់ដោយខ្លួនឯងទេ។'
+        },
+        useCase: {
+          en: 'Preventing long-lived caches or registries from retaining deleted UI components forever.',
+          km: 'ការពារ Cache ឬ Registry រយៈពេលវែងកុំឱ្យចងជាប់ UI Component ដែលបានលុបរួច។'
+        },
+        syntax: `let obj = { label: "Temp" };
+const wm = new WeakMap([[obj, "meta"]]);
+console.log("Before null:", wm.has(obj));
+obj = null;
+console.log("After null: obj is unreachable (GC-eligible)");`,
+        output: `Before null: true
+After null: obj is unreachable (GC-eligible)`,
+        mistake: {
+          bad: `const strongCache = new Map(); strongCache.set(tempObj, data); // Leaks if never deleted!`,
+          good: `const weakCache = new WeakMap(); weakCache.set(tempObj, data); // Auto GC-eligible when tempObj dies`
+        },
+        exercise: {
+          en: 'Explain why a regular Map keeps a key alive even after setting let k = null.',
+          km: 'ពន្យល់មូលហេតុដែល Map ធម្មតានៅតែរក្សា Key ទោះបីកំណត់ let k = null ក៏ដោយ។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'Nondeterministic Garbage Collection Concepts', km: '០៨. គោលគំនិត Garbage Collection (Nondeterministic)' },
+        terms: ['GC eligibility', 'nondeterministic', 'memory safety'],
+        explanation: {
+          en: 'Garbage Collection (GC) is automatic and nondeterministic: the JS engine decides when to scan and free unreachable objects based on memory pressure. Standard JavaScript cannot force GC or guarantee the exact millisecond an object is collected.',
+          km: 'Garbage Collection (GC) ដំណើរការដោយស្វ័យប្រវត្តិ និងមិនអាចកំណត់ពេលជាក់លាក់ (Nondeterministic)៖ JS Engine ជាអ្នកសម្រេចពេលសម្អាតអង្គចងចាំ។ JavaScript ធម្មតាមិនអាចបង្ខំឱ្យ GC ដំណើរការភ្លាមៗបានទេ។'
+        },
+        useCase: {
+          en: 'Designing clean memory-safe architectures without relying on synchronous cleanup hooks.',
+          km: 'រចនាកម្មវិធីសុវត្ថិភាពអង្គចងចាំដោយមិនពឹងផ្អែកលើពេលវេលា GC ជាក់លាក់។'
+        },
+        syntax: `// Correct mental model:
+let temp = { bytes: [1, 2, 3] };
+const meta = new WeakMap([[temp, "transient"]]);
+temp = null; // Eligible for GC — engine reclaims memory when appropriate
+console.log("Eligible for GC:", temp === null);`,
+        output: `Eligible for GC: true`,
+        mistake: {
+          bad: `// Never write tests assuming GC ran synchronously on the very next line!`,
+          good: `// Treat obj = null as "no longer reachable / GC-eligible", not instant collection.`
+        },
+        exercise: {
+          en: 'State in one sentence why WeakMap does not expose a .size property.',
+          km: 'ពន្យល់ក្នុងមួយប្រយោគថាហេតុអ្វី WeakMap មិនមាន Property .size។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'WeakMap vs Map Comparison', km: '០៩. ការប្រៀបធៀប WeakMap ធៀបនឹង Map' },
+        terms: ['WeakMap vs Map', 'iteration', '.size'],
+        explanation: {
+          en: 'Map accepts any key type, exposes .size, .clear(), and iteration (for...of, keys, values, entries), and holds strong references. WeakMap accepts only object keys, omits .size/.clear()/iteration, and holds weak references.',
+          km: 'Map ទទួល Key គ្រប់ប្រភេទ មាន .size, .clear(), Loop និងរក្សា Strong Reference។ WeakMap ទទួលតែ Object Key គ្មាន .size/.clear()/Loop និងរក្សា Weak Reference។'
+        },
+        useCase: {
+          en: 'Choosing Map for general dictionaries/inventories vs WeakMap for per-object private metadata.',
+          km: 'ជ្រើស Map សម្រាប់តារាងទិន្នន័យទូទៅ និង WeakMap សម្រាប់ Metadata ឯកជនលើ Object។'
+        },
+        syntax: `const m = new Map([["k", 1]]);
+const wm = new WeakMap();
+console.log("Map size:", m.size, "WeakMap size:", wm.size);`,
+        output: `Map size: 1 WeakMap size: undefined`,
+        mistake: {
+          bad: `// Using WeakMap when you need to display a list of all stored entries in the UI`,
+          good: `// Use Map when you need iteration or counts; use WeakMap for hidden per-object data`
+        },
+        exercise: {
+          en: 'Check typeof new Map().clear vs typeof new WeakMap().clear.',
+          km: 'ពិនិត្យ typeof new Map().clear ធៀបនឹង typeof new WeakMap().clear។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'Use Case: Private Instance Data with WeakMap', km: '១០. ការប្រើប្រាស់៖ ទិន្នន័យឯកជនសម្រាប់ Class/Object' },
+        terms: ['encapsulation', 'private state'],
+        explanation: {
+          en: 'A module-scoped WeakMap lets a class or factory store truly private state keyed by `this` (the instance). External code cannot see the data with Object.keys() or JSON.stringify().',
+          km: 'WeakMap ក្នុង Module អនុញ្ញាតឱ្យ Class ឬ Factory រក្សាទិន្នន័យឯកជនពិតប្រាកដដោយប្រើ `this` ជា Key ដែល Object.keys() ឬ JSON.stringify() មិនអាចមើលឃើញ។'
+        },
+        useCase: {
+          en: 'Hiding API tokens, internal counters, or secret credentials attached to user objects.',
+          km: 'លាក់ API Token, លេខរាប់ខាងក្នុង ឬព័ត៌មានសម្ងាត់ដែលភ្ជាប់នឹង Object អ្នកប្រើ។'
+        },
+        syntax: `const secrets = new WeakMap();
+function createAccount(name, pin) {
+  const acc = { name };
+  secrets.set(acc, pin);
+  return acc;
+}
+const a = createAccount("Sokha", "9090");
+console.log(Object.keys(a), secrets.get(a));`,
+        output: `["name"] 9090`,
+        mistake: {
+          bad: `const acc = { name, _pin: "9090" }; // Still visible in Object.keys() and JSON.stringify()`,
+          good: `secrets.set(acc, "9090"); // Hidden from enumeration and serialization`
+        },
+        exercise: {
+          en: 'Verify JSON.stringify(a) only outputs {"name":"Sokha"} without the private pin.',
+          km: 'ផ្ទៀងផ្ទាត់ថា JSON.stringify(a) បង្ហាញតែ {"name":"Sokha"} ដោយគ្មាន PIN។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'Use Case: Object Computation Caching (Memoization)', km: '១១. ការប្រើប្រាស់៖ ការរក្សាទុក Cache លើ Object' },
+        terms: ['memoization', 'cache'],
+        explanation: {
+          en: 'Cache expensive derived results for an object inside a WeakMap. If the same object is queried again, return the cached value in O(1); if the object is discarded, its cache entry becomes GC-eligible.',
+          km: 'រក្សាទុកលទ្ធផលគណនាធ្ងន់សម្រាប់ Object ក្នុង WeakMap។ បើសួរ Object ដដែលម្តងទៀត វាត្រឡប់លទ្ធផល Cache ភ្លាមៗ ហើយពេល Object ឈប់ប្រើ Cache ក៏ក្លាយជា GC-eligible។'
+        },
+        useCase: {
+          en: 'Caching bounding-box calculations or summary totals for large immutable data objects.',
+          km: 'រក្សា Cache ការគណនាទំហំ Bounding Box ឬផលបូកលើ Object ទិន្នន័យធំៗ។'
+        },
+        syntax: `const sumCache = new WeakMap();
+function sumScores(record) {
+  if (sumCache.has(record)) return sumCache.get(record);
+  const total = record.scores.reduce((a, b) => a + b, 0);
+  sumCache.set(record, total);
+  return total;
+}
+const rec = { scores: [10, 20, 30] };
+console.log(sumScores(rec), sumScores(rec));`,
+        output: `60 60`,
+        mistake: {
+          bad: `// Mutating rec.scores.push(40) after caching without invalidating sumCache.delete(rec)`,
+          good: `// Cache derived values on immutable objects, or delete(rec) on mutation`
+        },
+        exercise: {
+          en: 'Add a counter to verify the reduce() loop runs only once when sumScores(rec) is called twice.',
+          km: 'បន្ថែមអថេររាប់ ដើម្បីផ្ទៀងផ្ទាត់ថា reduce() រត់តែម្តងគត់ពេលហៅ sumScores(rec) ពីរដង។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'Use Case: DOM / 3D Node Metadata Without Mutation', km: '១២. ការប្រើប្រាស់៖ Metadata សម្រាប់ DOM ឬ 3D Node' },
+        terms: ['DOM metadata', 'non-intrusive'],
+        explanation: {
+          en: 'Attach custom metadata (click counts, animation state, tooltips) to DOM elements or Three.js meshes using a WeakMap so you never pollute third-party objects with extra properties.',
+          km: 'ភ្ជាប់ Metadata ផ្ទាល់ខ្លួន (ចំនួនចុច, ស្ថានភាព Animation) ទៅ DOM Element ឬ Three.js Mesh ដោយប្រើ WeakMap ដើម្បីកុំឱ្យកែប្រែ Object របស់បណ្ណាល័យផ្សេង។'
+        },
+        useCase: {
+          en: 'Tracking click counts on UI cards or Three.js meshes without adding custom properties.',
+          km: 'រាប់ចំនួនចុចលើកាត UI ឬ Three.js Mesh ដោយមិនបន្ថែម Property លើវាផ្ទាល់។'
+        },
+        syntax: `const clicks = new WeakMap();
+const btn = { tag: "BUTTON" };
+clicks.set(btn, (clicks.get(btn) || 0) + 1);
+clicks.set(btn, (clicks.get(btn) || 0) + 1);
+console.log("Clicks:", clicks.get(btn));`,
+        output: `Clicks: 2`,
+        mistake: {
+          bad: `btn.myCustomClicks = 2; // Mutates DOM/library object & risks name collisions`,
+          good: `clicks.set(btn, 2); // Clean external association`
+        },
+        exercise: {
+          en: 'Write an incrementClicks(node) helper using a WeakMap.',
+          km: 'សរសេរអនុគមន៍ incrementClicks(node) ដោយប្រើ WeakMap។'
+        }
+      },
+      {
+        num: '13',
+        title: { en: 'Creating a WeakSet with new WeakSet()', km: '១៣. ការបង្កើត WeakSet ដោយ new WeakSet()' },
+        terms: ['new WeakSet()', 'object values'],
+        explanation: {
+          en: 'Create a WeakSet with new WeakSet(), optionally passing an iterable of objects (such as an array of object references).',
+          km: 'បង្កើត WeakSet ដោយ new WeakSet() ឬបញ្ជូន Array នៃ Object ដើម្បីបន្ថែមចូលភ្លាមៗ។'
+        },
+        useCase: {
+          en: 'Initializing a set of already-validated or active session objects.',
+          km: 'បង្កើតបណ្តុំ Object ដែលបានផ្ទៀងផ្ទាត់រួច ឬ Session សកម្ម។'
+        },
+        syntax: `const a = { id: 1 };
+const b = { id: 2 };
+const ws = new WeakSet([a, b]);
+console.log(ws instanceof WeakSet, ws.has(a));`,
+        output: `true true`,
+        mistake: {
+          bad: `new WeakSet(["a", "b"]); // TypeError: strings are primitives!`,
+          good: `new WeakSet([a, b]); // Every element must be an object`
+        },
+        exercise: {
+          en: 'Create a WeakSet initialized with two objects and check ws.has() on both.',
+          km: 'បង្កើត WeakSet ដែលមាន Object ពីរ និងពិនិត្យ ws.has() លើទាំងពីរ។'
+        }
+      },
+      {
+        num: '14',
+        title: { en: 'WeakSet.prototype.add()', km: '១៤. ការប្រើ WeakSet.add()' },
+        terms: ['add(obj)', 'unique objects'],
+        explanation: {
+          en: 'add(obj) inserts an object reference into the WeakSet (ignoring duplicates) and returns the WeakSet for chaining. Primitives throw TypeError.',
+          km: 'add(obj) បន្ថែម Object Reference ចូល WeakSet (រំលងបើមានស្រាប់) ហើយត្រឡប់ WeakSet វិញ។ ការបញ្ជូន Primitive នឹងបង្ក TypeError។'
+        },
+        useCase: {
+          en: 'Marking objects as processed or visited during a workflow.',
+          km: 'សម្គាល់ Object ថាបានដំណើរការរួចក្នុងលំហូរការងារ។'
+        },
+        syntax: `const node1 = { name: "N1" };
+const node2 = { name: "N2" };
+const ws = new WeakSet().add(node1).add(node2);
+console.log(ws.has(node1), ws.has(node2));`,
+        output: `true true`,
+        mistake: {
+          bad: `ws.add(42); // TypeError: Invalid value used in weak set`,
+          good: `ws.add(node1); // Only objects allowed`
+        },
+        exercise: {
+          en: 'Chain two add() calls on a WeakSet and verify both objects are tracked.',
+          km: 'តភ្ជាប់ add() ពីរដងលើ WeakSet ហើយផ្ទៀងផ្ទាត់ថា Object ទាំងពីរត្រូវបានតាមដាន។'
+        }
+      },
+      {
+        num: '15',
+        title: { en: 'WeakSet.prototype.has()', km: '១៥. ការប្រើ WeakSet.has()' },
+        terms: ['has(obj)', 'membership'],
+        explanation: {
+          en: 'has(obj) returns true if that exact object reference is currently in the WeakSet, and false otherwise (including for primitives or different object copies).',
+          km: 'has(obj) ត្រឡប់ true បើ Object Reference នោះមានក្នុង WeakSet និង false បើមិនមាន (រួមទាំង Primitive ឬ Object ផ្សេង)។'
+        },
+        useCase: {
+          en: 'Guarding against duplicate event listener registration on the same element object.',
+          km: 'ការពារកុំឱ្យចុះឈ្មោះ Event Listener ស្ទួនលើ Element Object ដដែល។'
+        },
+        syntax: `const el = { id: "card" };
+const bound = new WeakSet([el]);
+console.log(bound.has(el), bound.has({ id: "card" }));`,
+        output: `true false`,
+        mistake: {
+          bad: `bound.has({ id: "card" }); // false! Must be the exact same object`,
+          good: `bound.has(el); // true`
+        },
+        exercise: {
+          en: 'Check bound.has(null) and confirm it safely returns false instead of throwing.',
+          km: 'ពិនិត្យ bound.has(null) ហើយបញ្ជាក់ថាវាត្រឡប់ false ដោយមិនបង្ក Error។'
+        }
+      },
+      {
+        num: '16',
+        title: { en: 'WeakSet.prototype.delete()', km: '១៦. ការប្រើ WeakSet.delete()' },
+        terms: ['delete(obj)', 'untrack'],
+        explanation: {
+          en: 'delete(obj) removes obj from the WeakSet and returns true if it was present, or false if it was not in the WeakSet.',
+          km: 'delete(obj) លុប obj ចេញពី WeakSet ហើយត្រឡប់ true បើមាន និង false បើគ្មាន។'
+        },
+        useCase: {
+          en: 'Unmarking an object when its temporary lock or active status ends.',
+          km: 'ដកសញ្ញាសម្គាល់ចេញពី Object ពេលស្ថានភាពសកម្មត្រូវបានបញ្ចប់។'
+        },
+        syntax: `const task = { id: 7 };
+const active = new WeakSet([task]);
+console.log(active.delete(task), active.has(task));`,
+        output: `true false`,
+        mistake: {
+          bad: `active.clear(); // TypeError: active.clear is not a function`,
+          good: `active.delete(task); // Remove specific object reference`
+        },
+        exercise: {
+          en: 'Add an object to a WeakSet, delete it, and log both return values.',
+          km: 'បន្ថែម Object ចូល WeakSet លុបវាចេញ រួច log លទ្ធផល។'
+        }
+      },
+      {
+        num: '17',
+        title: { en: 'WeakSet vs Set Comparison', km: '១៧. ការប្រៀបធៀប WeakSet ធៀបនឹង Set' },
+        terms: ['WeakSet vs Set', 'deduplication'],
+        explanation: {
+          en: 'Set stores any value type (primitives + objects), supports .size, .clear(), and iteration (great for array deduplication). WeakSet stores only objects, omits .size/.clear()/iteration, and holds weak references.',
+          km: 'Set រក្សាតម្លៃគ្រប់ប្រភេទ មាន .size, .clear() និង Loop (ល្អសម្រាប់លុបស្ទួន Array)។ WeakSet រក្សាតែ Object គ្មាន .size/.clear()/Loop និងរក្សា Weak Reference។'
+        },
+        useCase: {
+          en: 'Using Set for unique string tags vs WeakSet for tracking visited object nodes.',
+          km: 'ប្រើ Set សម្រាប់ Tag ជា String មិនស្ទួន និង WeakSet សម្រាប់តាមដាន Object ដែលបានឆ្លងកាត់។'
+        },
+        syntax: `const s = new Set(["a", "b"]);
+const ws = new WeakSet();
+console.log("Set size:", s.size, "WeakSet size:", ws.size);`,
+        output: `Set size: 2 WeakSet size: undefined`,
+        mistake: {
+          bad: `[...ws]; // TypeError: ws is not iterable!`,
+          good: `[...s]; // Use Set if you need to convert to an array`
+        },
+        exercise: {
+          en: 'Decide: would you use Set or WeakSet to deduplicate an array of email strings?',
+          km: 'សម្រេចចិត្ត៖ តើអ្នកគួរប្រើ Set ឬ WeakSet ដើម្បីលុបស្ទួន Array នៃអ៊ីមែល (String)?'
+        }
+      },
+      {
+        num: '18',
+        title: { en: 'Use Case: Tracking Visited Objects & Circular References', km: '១៨. ការប្រើប្រាស់៖ ការពារ Circular Reference ដោយ WeakSet' },
+        terms: ['visited set', 'circular reference'],
+        explanation: {
+          en: 'When recursively traversing nested objects, a WeakSet of visited objects lets you detect circular references (an object pointing back to itself) and avoid infinite recursion.',
+          km: 'ពេលដើរពិនិត្យ Object ជាន់គ្នាដោយ Recursion, WeakSet នៃ Object ដែលបានឆ្លងកាត់ជួយចាប់ Circular Reference ដើម្បីកុំឱ្យកើត Infinite Loop។'
+        },
+        useCase: {
+          en: 'Safe deep-cloning, object inspectors, or graph traversal algorithms.',
+          km: 'ការចម្លង Object ជ្រៅ (Deep Clone), ឧបករណ៍ពិនិត្យ Object ឬ Graph Traversal។'
+        },
+        syntax: `function hasCycle(obj, seen = new WeakSet()) {
+  if (!obj || typeof obj !== "object") return false;
+  if (seen.has(obj)) return true;
+  seen.add(obj);
+  return Object.values(obj).some((v) => hasCycle(v, seen));
+}
+const loop = {}; loop.self = loop;
+console.log(hasCycle(loop), hasCycle({ a: 1 }));`,
+        output: `true false`,
+        mistake: {
+          bad: `// Recursing on nested objects without a seen WeakSet -> RangeError: Maximum call stack size exceeded`,
+          good: `// Always track visited objects in a WeakSet during arbitrary object traversal`
+        },
+        exercise: {
+          en: 'Test hasCycle() on a two-object cycle where a.next = b and b.next = a.',
+          km: 'សាកល្បង hasCycle() លើវដ្ត Object ពីរដែល a.next = b និង b.next = a។'
+        }
+      },
+      {
+        num: '19',
+        title: { en: 'Use Case: Brand Checking Valid Instances', km: '១៩. ការប្រើប្រាស់៖ ផ្ទៀងផ្ទាត់ Instance ពិតប្រាកដ' },
+        terms: ['brand check', 'security'],
+        explanation: {
+          en: 'Add every legitimately constructed object to a private WeakSet inside your factory or class. Later, methods can verify `validInstances.has(obj)` so forged plain objects are rejected.',
+          km: 'បន្ថែម Object ដែលបង្កើតត្រឹមត្រូវចូល WeakSet ឯកជនក្នុង Factory ឬ Class។ ក្រោយមក Method អាចផ្ទៀងផ្ទាត់ `validInstances.has(obj)` ដើម្បីបដិសេធ Object ក្លែងក្លាយ។'
+        },
+        useCase: {
+          en: 'Ensuring sensitive methods only execute on genuine session or token objects.',
+          km: 'ធានាថា Method សំខាន់ៗដំណើរការតែលើ Session ឬ Token Object ពិតប្រាកដ។'
+        },
+        syntax: `const validSessions = new WeakSet();
+function createSession(user) {
+  const s = { user };
+  validSessions.add(s);
+  return s;
+}
+const real = createSession("Dara");
+console.log(validSessions.has(real), validSessions.has({ user: "Dara" }));`,
+        output: `true false`,
+        mistake: {
+          bad: `if (s && s.user) // Easy to spoof with any plain { user: "Dara" }`,
+          good: `if (validSessions.has(s)) // Only genuine references created by createSession pass`
+        },
+        exercise: {
+          en: 'Write revokeSession(s) that deletes s from validSessions and returns boolean.',
+          km: 'សរសេរ revokeSession(s) ដែលលុប s ចេញពី validSessions និងត្រឡប់ Boolean។'
+        }
+      },
+      {
+        num: '20',
+        title: { en: 'Decision Guide: Map vs WeakMap vs Set vs WeakSet', km: '២០. មគ្គុទ្ទេសក៍ជ្រើសរើស Map / WeakMap / Set / WeakSet' },
+        terms: ['architecture', 'data structure choice'],
+        explanation: {
+          en: 'Use Map for general key-value data needing .size or iteration. Use WeakMap for per-object private metadata/caches that should not block GC. Use Set for unique values and deduplication. Use WeakSet for tagging live objects without memory leaks.',
+          km: 'ប្រើ Map សម្រាប់ Key-Value ទូទៅដែលត្រូវការ .size ឬ Loop។ ប្រើ WeakMap សម្រាប់ Metadata/Cache ឯកជនលើ Object។ ប្រើ Set សម្រាប់តម្លៃមិនស្ទួន និងប្រើ WeakSet សម្រាប់សម្គាល់ Object ដោយគ្មាន Memory Leak។'
+        },
+        useCase: {
+          en: 'Selecting the right ES6 collection during code reviews and system design.',
+          km: 'ជ្រើសរើស Collection ES6 ត្រឹមត្រូវក្នុងពេលរចនាប្រព័ន្ធ និង Code Review។'
+        },
+        syntax: `const obj = { id: "scene-1" };
+const wm = new WeakMap([[obj, "meta"]]);
+const ws = new WeakSet([obj]);
+console.log(wm.get(obj), ws.has(obj));`,
+        output: `meta true`,
+        mistake: {
+          bad: `// Reaching for WeakMap/WeakSet when keys are strings or you need .size`,
+          good: `// Match collection to lifecycle: strong+iterable -> Map/Set; object-tied+GC-safe -> WeakMap/WeakSet`
+        },
+        exercise: {
+          en: 'Pick the right collection for: (1) unique tags, (2) private DOM node data, (3) product price catalog.',
+          km: 'ជ្រើស Collection ត្រឹមត្រូវសម្រាប់៖ (១) Tag មិនស្ទួន, (២) ទិន្នន័យឯកជន DOM Node, (៣) តារាងតម្លៃទំនិញ។'
+        }
+      }
+    ]
+  },
+  'stage-15': {
+    id: 'stage-15',
+    stageNumber: '15',
+    category: 'data',
+    dataVisualizer: 'class',
+    duration: { en: '38 min', km: '៣៨ នាទី' },
+    title: {
+      en: 'Stage 15: JavaScript Classes',
+      km: 'ដំណាក់កាលទី ១៥៖ ថ្នាក់ក្នុង JavaScript (Classes)'
+    },
+    objectives: {
+      en: [
+        'Understand Classes as reusable object blueprints, declare classes (declaration & expression), and create instances with `new` and `constructor()`.',
+        'Work with instance properties, methods, the `this` keyword, getters/setters, public fields, private fields (`#`), private methods, and static members.',
+        'Build class hierarchies using `extends`, `super()`, method overriding, and check object types with `instanceof`.',
+        'Decide when to use Composition vs Inheritance and visualize Class-to-Instance 3D relationships live in Three.js.'
+      ],
+      km: [
+        'យល់ពី Class ជាគំរូប្លង់ (Blueprint) សម្រាប់បង្កើត Object ដោយ `new` និង `constructor()` ទាំងទម្រង់ Class Declaration និង Class Expression។',
+        'ប្រើ Instance Properties, Methods, ពាក្យគន្លឹះ `this`, Getters/Setters, Public Fields, Private Fields (`#`), Private Methods និង Static Members។',
+        'បង្កើតការបន្តពូជ (Inheritance) ដោយ `extends`, `super()`, Method Overriding និងពិនិត្យប្រភេទដោយ `instanceof`។',
+        'ដឹងពេលណាគួរប្រើ Composition ធៀបនឹង Inheritance និងមើលទំនាក់ទំនង Class និង Instance ក្នុងឈុត 3D Three.js។'
+      ]
+    },
+    concept: {
+      en: 'A JavaScript Class is a clean, readable blueprint for creating multiple objects that share the same structure and behavior. Think of a Class like an architectural house plan: the plan itself is not a house, but you can build many independent houses (instances) from it using the `new` keyword. Inside a class, `constructor()` initializes each new instance, methods define shared actions using `this`, getters/setters control property access, `#` private fields hide internal state, `static` members belong to the class itself, and `extends` + `super()` let a child class inherit and customize a parent class.',
+      km: 'Class ក្នុង JavaScript គឺជាប្លង់គំរូ (Blueprint) ស្អាត និងងាយអានសម្រាប់បង្កើត Object ជាច្រើនដែលមានរចនាសម្ព័ន្ធ និងមុខងារដូចគ្នា។ សូមគិតថា Class ដូចជាប្លង់ផ្ទះ៖ ប្លង់មិនមែនជាផ្ទះពិតទេ ប៉ុន្តែអ្នកអាចសង់ផ្ទះឯករាជ្យជាច្រើន (Instances) ចេញពីប្លង់តែមួយដោយពាក្យ `new`។ ក្នុង Class មាន `constructor()` សម្រាប់កំណត់តម្លៃដំបូង, Methods ប្រើ `this`, Getters/Setters, Private Fields (`#`), Static Members និង `extends` + `super()` សម្រាប់ទទួលមរតកលក្ខណៈពី Class មេ។'
+    },
+    khmerExplanation:
+      'បើអ្នកទើបរៀន OOP លើកដំបូង សូមគិតតាម ៣ ជំហានងាយៗ៖ (១) `class ShapeNode` គឺជា «ប្លង់មេ» មិនទាន់ជា Object ពិតទេ។ (២) ពេលអ្នកសរសេរ `new ShapeNode("cubeA", 1.2)` នោះ `constructor()` នឹងរត់ភ្លាម ដើម្បីបង្កើត Object ថ្មីមួយ ហើយ `this` ចង្អុលទៅ Object ថ្មីនោះ។ (៣) បើអ្នកចង់បង្កើត Class កូនដែលមានមុខងារបន្ថែម ត្រូវប្រើ `class AnimatedNode extends ShapeNode` និងហៅ `super(...)` មុនពេលប្រើ `this`។ ចំណែក `#secretKey` ជាទិន្នន័យសម្ងាត់ដែលក្រៅ Class មិនអាចចូលអានផ្ទាល់បានឡើយ។',
+    terms: [
+      {
+        term: 'Class & Instance',
+        en: 'A Class is the reusable blueprint; an Instance is an individual object created from that class using `new`.',
+        km: 'Class គឺជាប្លង់គំរូ; Instance គឺជា Object នីមួយៗដែលបង្កើតចេញពី Class ដោយប្រើ `new`។'
+      },
+      {
+        term: 'constructor() & this',
+        en: '`constructor()` runs automatically on `new` to initialize properties; `this` refers to the newly created or calling instance.',
+        km: '`constructor()` រត់ស្វ័យប្រវត្តិពេលហៅ `new` ដើម្បីកំណត់តម្លៃដំបូង; `this` ចង្អុលទៅ Instance ដែលកំពុងបង្កើត ឬហៅ Method។'
+      },
+      {
+        term: 'Getter & Setter',
+        en: 'Special `get` and `set` methods that look like normal properties while computing values or validating updates.',
+        km: 'Method ពិសេស `get` និង `set` ដែលប្រើដូច Property ធម្មតា ប៉ុន្តែអាចគណនាតម្លៃ ឬផ្ទៀងផ្ទាត់មុនកែប្រែ។'
+      },
+      {
+        term: 'Private Field (#)',
+        en: 'A `#`-prefixed field or method truly encapsulated inside the class — accessing it from outside throws a SyntaxError.',
+        km: 'Field ឬ Method ដែលផ្តើមដោយ `#` ត្រូវបានការពារក្នុង Class — ការចូលអានផ្ទាល់ពីក្រៅនឹងបង្ក SyntaxError។'
+      },
+      {
+        term: 'Static Member',
+        en: 'A property or method marked `static` that lives on the Class itself (e.g. `ShapeNode.totalCreated`), not on instances.',
+        km: 'Property ឬ Method ដែលមាន `static` ស្ថិតនៅលើ Class ផ្ទាល់ (ឧ. `ShapeNode.totalCreated`) មិនមែនលើ Instance ទេ។'
+      },
+      {
+        term: 'extends & super()',
+        en: '`extends` creates a child class inheriting from a parent; `super()` calls the parent constructor before `this` is used.',
+        km: '`extends` បង្កើត Class កូនទទួលមរតកពី Class មេ; `super()` ហៅ Constructor របស់ Class មេមុនពេលប្រើ `this`។'
+      }
+    ],
+    syntax: `class ShapeNode {
+  static totalCreated = 0;
+  #secretKey;
+  constructor(name, scale = 1) {
+    this.name = name;
+    this.scale = scale;
+    this.#secretKey = "KEY-" + (++ShapeNode.totalCreated);
+  }
+  get label() { return this.name + " (x" + this.scale + ")"; }
+  describe() { return this.name + " [" + this.#secretKey + "]"; }
+}
+
+class AnimatedNode extends ShapeNode {
+  constructor(name, scale, speed) {
+    super(name, scale);
+    this.speed = speed;
+  }
+  describe() { return super.describe() + " @ " + this.speed + "x"; }
+}`,
+    starterCode: `// Stage 15: JavaScript Classes + Live 3D Blueprint Sync
+class ShapeNode {
+  static totalCreated = 0;
+  #secretKey;
+
+  constructor(name, scale = 1) {
+    this.name = name;
+    this.scale = scale;
+    this.#secretKey = "KEY-" + String(++ShapeNode.totalCreated).padStart(3, "0");
+  }
+
+  get label() {
+    return this.name + " (x" + this.scale + ")";
+  }
+
+  describe() {
+    return "ShapeNode [" + this.#secretKey + "] " + this.name;
+  }
+}
+
+class AnimatedNode extends ShapeNode {
+  constructor(name, scale, speed) {
+    super(name, scale);
+    this.speed = speed;
+  }
+
+  describe() {
+    return super.describe() + " | spin " + this.speed + "x";
+  }
+}
+
+const cubeA = new ShapeNode("cubeA", 1.2);
+const orbB = new AnimatedNode("orbB", 1.0, 3);
+
+console.log(cubeA.label);
+console.log(cubeA.describe());
+console.log(orbB.describe());
+console.log("Total created:", ShapeNode.totalCreated);
+console.log("orbB instanceof ShapeNode:", orbB instanceof ShapeNode);
+
+// Sync class hierarchy & instances to the 3D Class Explorer!
+sceneAPI.syncClass({
+  baseClass: "ShapeNode",
+  childClass: "AnimatedNode",
+  staticTotalCreated: ShapeNode.totalCreated,
+  activeClassName: "AnimatedNode",
+  selectedName: "orbB",
+  lastAction: "create-child",
+  instances: [
+    { name: cubeA.name, className: "ShapeNode", isChild: false, scale: cubeA.scale, label: cubeA.label },
+    { name: orbB.name, className: "AnimatedNode", isChild: true, scale: orbB.scale, speed: orbB.speed, label: orbB.label }
+  ]
+});`,
+    expectedOutput: `cubeA (x1.2)
+ShapeNode [KEY-001] cubeA
+ShapeNode [KEY-002] orbB | spin 3x
+Total created: 2
+orbB instanceof ShapeNode: true`,
+    steps: {
+      en: [
+        'Lines 2–19 define the base class ShapeNode with static property totalCreated, private field #secretKey, constructor, getter label, and method describe().',
+        'Lines 21–30 define child class AnimatedNode extends ShapeNode, calling super(name, scale) in its constructor and overriding describe().',
+        'Line 32 runs new ShapeNode("cubeA", 1.2) — increments ShapeNode.totalCreated to 1 and stores private KEY-001.',
+        'Line 33 runs new AnimatedNode("orbB", 1.0, 3) — super() initializes ShapeNode state (KEY-002), then sets this.speed = 3.',
+        'Lines 35–39 log the getter, parent vs overridden describe() outputs, static counter (2), and instanceof check (true).',
+        'Lines 42–53 call sceneAPI.syncClass(...) to render the base/child blueprints, inheritance link, and 3D instances in the shared Three.js scene.'
+      ],
+      km: [
+        'ជួរទី ២–១៩ បង្កើត Class មេ ShapeNode ដែលមាន static totalCreated, private field #secretKey, constructor, getter label និង method describe()។',
+        'ជួរទី ២១–៣០ បង្កើត Class កូន AnimatedNode extends ShapeNode ដោយហៅ super(name, scale) និង Override method describe()។',
+        'ជួរទី ៣២ ហៅ new ShapeNode("cubeA", 1.2) — បង្កើន ShapeNode.totalCreated ជា 1 និងរក្សា KEY-001។',
+        'ជួរទី ៣៣ ហៅ new AnimatedNode("orbB", 1.0, 3) — super() កំណត់ទិន្នន័យ Class មេ (KEY-002) រួចកំណត់ this.speed = 3។',
+        'ជួរទី ៣៥–៣៩ log getter, លទ្ធផល describe() មេ និងកូន, តម្លៃ static (2) និង instanceof (true)។',
+        'ជួរទី ៤២–៥៣ ហៅ sceneAPI.syncClass(...) ដើម្បីបង្ហាញប្លង់ Class មេ/កូន តំណមរតក និង Instance 3D ក្នុងឈុត Three.js។'
+      ]
+    },
+    mistakes: [
+      {
+        bad: `class Dog { constructor(name) { this.name = name; } }
+const d = Dog("Lucky"); // TypeError: Class constructor Dog cannot be invoked without 'new'`,
+        good: `const d = new Dog("Lucky"); // Always instantiate classes with 'new'`,
+        explanation: {
+          en: 'Unlike regular functions, ES6 classes cannot be called without the `new` keyword — forgetting `new` immediately throws a TypeError.',
+          km: 'ខុសពី Function ធម្មតា Class មិនអាចហៅដោយគ្មានពាក្យ `new` បានទេ — ការភ្លេច `new` នឹងបង្ក TypeError ភ្លាមៗ។'
+        }
+      },
+      {
+        bad: `class Child extends Parent {
+  constructor(name, role) {
+    this.role = role; // ReferenceError! Must call super() BEFORE using 'this'!
+    super(name);
+  }
+}`,
+        good: `class Child extends Parent {
+  constructor(name, role) {
+    super(name);
+    this.role = role;
+  }
+}`,
+        explanation: {
+          en: 'In a derived class constructor, you MUST call `super(...)` before reading or assigning `this`, otherwise JavaScript throws a ReferenceError.',
+          km: 'ក្នុង Constructor របស់ Class កូន អ្នកត្រូវតែហៅ `super(...)` មុនពេលប្រើ `this` បើមិនដូច្នោះទេនឹងកើត ReferenceError។'
+        }
+      },
+      {
+        bad: `class User {
+  static count() { return 5; }
+}
+const u = new User();
+u.count(); // TypeError: u.count is not a function!`,
+        good: `User.count(); // 5 — Call static methods on the Class, not an instance`,
+        explanation: {
+          en: 'Static properties and methods belong to the Class itself (`User.count()`), not to individual instances (`u.count()`).',
+          km: 'Static Property និង Method ស្ថិតនៅលើ Class ផ្ទាល់ (`User.count()`) មិនមែននៅលើ Instance (`u.count()`) ទេ។'
+        }
+      },
+      {
+        bad: `class Vault {
+  #pin = 1234;
+}
+const v = new Vault();
+// console.log(v.#pin); // SyntaxError: Private field '#pin' must be declared in an enclosing class`,
+        good: `class Vault {
+  #pin = 1234;
+  verify(guess) { return guess === this.#pin; }
+}`,
+        explanation: {
+          en: 'Private fields (`#pin`) can only be accessed inside the class body where they are declared. Expose safe public methods instead.',
+          km: 'Private Field (`#pin`) អាចប្រើបានតែក្នុង Class ដែលប្រកាសវាប៉ុណ្ណោះ។ សូមបង្កើត Method សាធារណៈសុវត្ថិភាពជំនួសវិញ។'
+        }
+      }
+    ],
+    exercise: {
+      prompt: {
+        en: 'Create a class ShapeNode with constructor(name, scale) and describe(), then a child class AnimatedNode extends ShapeNode with super(name, scale), this.speed = speed, and an overridden describe(). Create two instances, log both descriptions, and call sceneAPI.syncClass(...).',
+        km: 'បង្កើត Class ShapeNode ដែលមាន constructor(name, scale) និង describe(), រួចបង្កើត Class កូន AnimatedNode extends ShapeNode ដោយប្រើ super(name, scale), this.speed = speed និង Override describe()។ បង្កើត Instance ពីរ log លទ្ធផល រួចហៅ sceneAPI.syncClass(...)។'
+      },
+      hint: {
+        en: 'In AnimatedNode constructor, call super(name, scale) first, then set this.speed = speed. In describe(), return super.describe() + " @ " + this.speed + "x".',
+        km: 'ក្នុង Constructor របស់ AnimatedNode ហៅ super(name, scale) មុន រួចកំណត់ this.speed = speed។ ក្នុង describe() ត្រឡប់ super.describe() + " @ " + this.speed + "x"។'
+      },
+      starterCode: `class ShapeNode {
+  constructor(name, scale = 1) {
+    this.name = name;
+    this.scale = scale;
+  }
+  describe() {
+    return this.name + " (x" + this.scale + ")";
+  }
+}
+
+// TODO: create class AnimatedNode extends ShapeNode with speed and overridden describe()
+
+const base = new ShapeNode("box1", 1.5);
+console.log(base.describe());`,
+      modelSolution: {
+        code: `class ShapeNode {
+  constructor(name, scale = 1) {
+    this.name = name;
+    this.scale = scale;
+  }
+  describe() {
+    return this.name + " (x" + this.scale + ")";
+  }
+}
+
+class AnimatedNode extends ShapeNode {
+  constructor(name, scale, speed) {
+    super(name, scale);
+    this.speed = speed;
+  }
+  describe() {
+    return super.describe() + " @ " + this.speed + "x";
+  }
+}
+
+const base = new ShapeNode("box1", 1.5);
+const mover = new AnimatedNode("orb2", 1.0, 4);
+console.log(base.describe());
+console.log(mover.describe());
+
+sceneAPI.syncClass({
+  baseClass: "ShapeNode",
+  childClass: "AnimatedNode",
+  staticTotalCreated: 2,
+  activeClassName: "AnimatedNode",
+  selectedName: "orb2",
+  lastAction: "create-child",
+  instances: [
+    { name: base.name, className: "ShapeNode", isChild: false, scale: base.scale, label: base.describe() },
+    { name: mover.name, className: "AnimatedNode", isChild: true, scale: mover.scale, speed: mover.speed, label: mover.describe() }
+  ]
+});`,
+        explanation: {
+          en: 'AnimatedNode inherits name and scale via super(name, scale), overrides describe() while reusing super.describe(), and syncs both instances to the 3D Class Explorer.',
+          km: 'AnimatedNode ទទួល name និង scale តាម super(name, scale), Override describe() ដោយប្រើ super.describe() និងបញ្ជូន Instance ទាំងពីរទៅ 3D Class Explorer។'
+        }
+      }
+    },
+    visual3d: {
+      mode: 'class-explorer',
+      title: {
+        en: '3D Class Blueprint & Instance Explorer',
+        km: '3D Class Blueprint & Instance Explorer (ប្លង់ Class និង Instance 3D)'
+      },
+      caption: {
+        en: 'Base and child classes appear as connected blueprint blocks with a static crystal above. Instances spawn below with private # shields, property labels, and emerald override halos on subclass objects.',
+        km: 'Class មេ និង Class កូនបង្ហាញជាប្លង់ភ្ជាប់គ្នាដោយមានគ្រីស្តាល់ Static ខាងលើ។ Instance នីមួយៗលេចឡើងខាងក្រោមជាមួយស្លាកទិន្នន័យ ប្រឡោះការពារ # និងរង្វង់ Override។'
+      }
+    },
+    topicGuide: [
+      {
+        num: '01',
+        title: { en: 'What is a Class?', km: '០១. តើ Class ជាអ្វី?' },
+        terms: ['blueprint', 'OOP', 'instance'],
+        explanation: {
+          en: 'A Class is a reusable template (blueprint) for creating objects with consistent properties and methods. Under the hood in JavaScript, classes are clean syntax over prototypes.',
+          km: 'Class គឺជាប្លង់គំរូប្រើឡើងវិញបានសម្រាប់បង្កើត Object ដែលមាន Property និង Method ដូចគ្នា។ នៅពីក្រោយឆាក JavaScript Class ប្រើ Prototype។'
+        },
+        useCase: {
+          en: 'Modeling users, products, game characters, or 3D scene nodes cleanly.',
+          km: 'បង្កើតគំរូអ្នកប្រើប្រាស់ ផលិតផល តួអង្គហ្គេម ឬ Node ក្នុងឈុត 3D។'
+        },
+        syntax: `class Car {
+  constructor(brand) { this.brand = brand; }
+}
+const c = new Car("Toyota");
+console.log(typeof Car, c.brand);`,
+        output: `function Toyota`,
+        mistake: {
+          bad: `// Thinking a class IS an object instance itself`,
+          good: `// A class is the blueprint; call new Car(...) to create actual object instances`
+        },
+        exercise: {
+          en: 'Create a Book class with a title property and instantiate one book.',
+          km: 'បង្កើត Class Book ដែលមាន Property title រួចបង្កើត Instance មួយ។'
+        }
+      },
+      {
+        num: '02',
+        title: { en: 'Class Declaration', km: '០២. ការប្រកាស Class (Class Declaration)' },
+        terms: ['class Name {}', 'not hoisted'],
+        explanation: {
+          en: 'A Class Declaration defines a named class using `class Name { ... }`. Unlike function declarations, classes are NOT hoisted for use before their definition (Temporal Dead Zone).',
+          km: 'Class Declaration ប្រកាសឈ្មោះ Class ដោយ `class Name { ... }`។ ខុសពី Function ធម្មតា អ្នកមិនអាចហៅ Class មុនជួរដែលបានប្រកាសវាបានទេ។'
+        },
+        useCase: {
+          en: 'The standard, most readable way to declare reusable classes in ES modules.',
+          km: 'វិធីស្តង់ដារ និងងាយអានបំផុតសម្រាប់ប្រកាស Class ក្នុង ES Modules។'
+        },
+        syntax: `class Player {
+  constructor(name) { this.name = name; }
+}
+console.log(new Player("Dara").name);`,
+        output: `Dara`,
+        mistake: {
+          bad: `const p = new Player("Dara"); // ReferenceError before declaration!
+class Player {}`,
+          good: `class Player {}
+const p = new Player("Dara");`
+        },
+        exercise: {
+          en: 'Declare a class Sensor with a constructor accepting id.',
+          km: 'ប្រកាស Class Sensor ដែលមាន Constructor ទទួល id។'
+        }
+      },
+      {
+        num: '03',
+        title: { en: 'Class Expression', km: '០៣. កន្សោម Class (Class Expression)' },
+        terms: ['const C = class {}', 'anonymous class'],
+        explanation: {
+          en: 'A Class Expression assigns a class to a variable (`const Box = class { ... }`). It can be unnamed or named and passed into functions dynamically.',
+          km: 'Class Expression ផ្តល់ Class ទៅឱ្យអថេរ (`const Box = class { ... }`) ហើយអាចបញ្ជូនចូល Function តាមតម្រូវការ។'
+        },
+        useCase: {
+          en: 'Creating dynamic factory helpers or mixins that return a customized class.',
+          km: 'បង្កើត Factory Function ឬ Mixin ដែលត្រឡប់ Class ថ្មីតាមលក្ខខណ្ឌ។'
+        },
+        syntax: `const Tag = class {
+  constructor(text) { this.text = text; }
+};
+console.log(new Tag("ES6").text);`,
+        output: `ES6`,
+        mistake: {
+          bad: `const T = class Inner {}; console.log(Inner); // ReferenceError: Inner is only visible inside the class`,
+          good: `const T = class Inner {}; console.log(T.name); // "Inner"`
+        },
+        exercise: {
+          en: 'Assign an unnamed class expression to const Greeter and instantiate it.',
+          km: 'បង្កើត Class Expression ដាក់ក្នុង const Greeter រួចបង្កើត Instance មួយ។'
+        }
+      },
+      {
+        num: '04',
+        title: { en: 'Creating Objects with new', km: '០៤. ការបង្កើត Object ដោយពាក្យ new' },
+        terms: ['new operator', 'independent instances'],
+        explanation: {
+          en: 'Each `new ClassName(...)` call creates a brand-new, independent object in memory, links its prototype to `ClassName.prototype`, runs `constructor()`, and returns the new object.',
+          km: 'ការហៅ `new ClassName(...)` នីមួយៗបង្កើត Object ថ្មីដាច់ដោយឡែកក្នុងអង្គចងចាំ ភ្ជាប់ Prototype រត់ `constructor()` និងត្រឡប់ Object នោះ។'
+        },
+        useCase: {
+          en: 'Spawning multiple independent enemies, UI cards, or 3D cubes from one class.',
+          km: 'បង្កើតតួអង្គហ្គេម កាត UI ឬគូប 3D ច្រើនដាច់ដោយឡែកពី Class តែមួយ។'
+        },
+        syntax: `class Point {
+  constructor(x, y) { this.x = x; this.y = y; }
+}
+const p1 = new Point(1, 2);
+const p2 = new Point(5, 8);
+console.log(p1 !== p2, p1.x, p2.x);`,
+        output: `true 1 5`,
+        mistake: {
+          bad: `const p1 = Point(1, 2); // TypeError: requires 'new'`,
+          good: `const p1 = new Point(1, 2);`
+        },
+        exercise: {
+          en: 'Create two Point instances and prove modifying p1.x does not change p2.x.',
+          km: 'បង្កើត Point ពីរ ហើយបង្ហាញថាការកែ p1.x មិនប៉ះពាល់ p2.x ទេ។'
+        }
+      },
+      {
+        num: '05',
+        title: { en: 'The constructor() Method', km: '០៥. វិធីសាស្ត្រ constructor()' },
+        terms: ['constructor()', 'initialization', 'default params'],
+        explanation: {
+          en: '`constructor()` is a special method that runs automatically when `new` creates an object. Use it to accept setup arguments and assign initial properties. A class can have at most one `constructor()`.',
+          km: '`constructor()` គឺជា Method ពិសេសដែលរត់ស្វ័យប្រវត្តិពេលប្រើ `new` ដើម្បីទទួលប៉ារ៉ាម៉ែត្រ និងកំណត់តម្លៃដំបូង។ Class មួយមាន `constructor()` តែមួយគត់។'
+        },
+        useCase: {
+          en: 'Validating required arguments and applying default values during object creation.',
+          km: 'ផ្ទៀងផ្ទាត់ប៉ារ៉ាម៉ែត្រចាំបាច់ និងដាក់តម្លៃលំនាំដើមពេលបង្កើត Object។'
+        },
+        syntax: `class Mesh {
+  constructor(name, size = 1) {
+    this.name = name;
+    this.size = size;
+  }
+}
+const m = new Mesh("Cube");
+console.log(m.name, m.size);`,
+        output: `Cube 1`,
+        mistake: {
+          bad: `class A { constructor() {} constructor(x) {} } // SyntaxError: only one constructor allowed`,
+          good: `class A { constructor(x = 0) { this.x = x; } }`
+        },
+        exercise: {
+          en: 'Add a default parameter color = "indigo" to a Mesh constructor.',
+          km: 'បន្ថែមប៉ារ៉ាម៉ែត្រលំនាំដើម color = "indigo" ក្នុង Constructor របស់ Mesh។'
+        }
+      },
+      {
+        num: '06',
+        title: { en: 'Instance Properties', km: '០៦. លក្ខណៈសម្បត្តិ Instance (Instance Properties)' },
+        terms: ['this.prop', 'own properties'],
+        explanation: {
+          en: 'Instance properties are data stored directly on each object (via `this.prop = value` or public fields). Each instance gets its own separate copy of these values.',
+          km: 'Instance Properties គឺជាទិន្នន័យដែលរក្សាផ្ទាល់លើ Object នីមួយៗ (`this.prop = value`)។ Instance នីមួយៗមានតម្លៃផ្ទាល់ខ្លួនដាច់ដោយឡែក។'
+        },
+        useCase: {
+          en: 'Giving each student their own name and score, or each 3D box its own position.',
+          km: 'ផ្តល់ឈ្មោះ និងពិន្ទុផ្ទាល់ខ្លួនឱ្យសិស្សម្នាក់ៗ ឬទីតាំងផ្ទាល់ខ្លួនឱ្យគូប 3D នីមួយៗ។'
+        },
+        syntax: `class Student {
+  constructor(name, score) {
+    this.name = name;
+    this.score = score;
+  }
+}
+const s = new Student("Sophea", 92);
+console.log(Object.keys(s), s.score);`,
+        output: `["name","score"] 92`,
+        mistake: {
+          bad: `constructor(name) { name = name; } // Forgot 'this.' so property is never saved!`,
+          good: `constructor(name) { this.name = name; }`
+        },
+        exercise: {
+          en: 'Create two Student instances with different scores and log both.',
+          km: 'បង្កើត Student ពីរដែលមានពិន្ទុខុសគ្នា រួច log ទាំងពីរ។'
+        }
+      },
+      {
+        num: '07',
+        title: { en: 'Instance Methods', km: '០៧. វិធីសាស្ត្រ Instance (Instance Methods)' },
+        terms: ['methods', 'prototype sharing'],
+        explanation: {
+          en: 'Instance methods are functions defined inside the class body (without the `function` keyword). They are shared on the class prototype so 1,000 instances reuse one copy of the method in memory.',
+          km: 'Instance Methods គឺជា Function ដែលសរសេរក្នុង Class (ដោយមិនបាច់សរសេរពាក្យ `function`) ហើយត្រូវបានចែករំលែកលើ Prototype ដើម្បីសន្សំអង្គចងចាំ។'
+        },
+        useCase: {
+          en: 'Adding reusable behaviors like `greet()`, `move()`, or `calculateTotal()`.',
+          km: 'បន្ថែមមុខងារប្រើឡើងវិញដូចជា `greet()`, `move()` ឬ `calculateTotal()`។'
+        },
+        syntax: `class Counter {
+  constructor(start = 0) { this.value = start; }
+  inc(step = 1) { this.value += step; return this.value; }
+}
+const c = new Counter(10);
+console.log(c.inc(), c.inc(5));`,
+        output: `11 16`,
+        mistake: {
+          bad: `class Counter { function inc() {} } // SyntaxError: do not write 'function' keyword`,
+          good: `class Counter { inc() {} }`
+        },
+        exercise: {
+          en: 'Add a dec() method to Counter that subtracts 1 from this.value.',
+          km: 'បន្ថែម Method dec() ទៅ Counter ដើម្បីដក 1 ចេញពី this.value។'
+        }
+      },
+      {
+        num: '08',
+        title: { en: 'The this Keyword in Classes', km: '០៨. ពាក្យគន្លឹះ this ក្នុង Class' },
+        terms: ['this', 'strict mode', 'binding'],
+        explanation: {
+          en: 'Inside a class method, `this` points to the object on the left side of the dot (`hero.speak()` -> `this` is `hero`). Class bodies always run in strict mode, so detaching a method leaves `this` as `undefined`.',
+          km: 'ក្នុង Class Method ពាក្យ `this` ចង្អុលទៅ Object ខាងឆ្វេងសញ្ញាចុច (`hero.speak()`)។ កូដក្នុង Class រត់ក្នុង Strict Mode ជានិច្ច ដូច្នេះបើដក Method ចេញដាច់ នោះ `this` នឹងក្លាយជា `undefined`។'
+        },
+        useCase: {
+          en: 'Understanding why callbacks need `.bind(this)` or arrow wrappers to keep `this` intact.',
+          km: 'យល់មូលហេតុដែល Callback ត្រូវការ `.bind(this)` ឬ Arrow Function ដើម្បីរក្សា `this`។'
+        },
+        syntax: `class Greeter {
+  constructor(who) { this.who = who; }
+  hi() { return "Hello " + this.who; }
+}
+const g = new Greeter("JS3D");
+const bound = g.hi.bind(g);
+console.log(g.hi(), "|", bound());`,
+        output: `Hello JS3D | Hello JS3D`,
+        mistake: {
+          bad: `const detached = g.hi; detached(); // TypeError: cannot read properties of undefined`,
+          good: `const bound = g.hi.bind(g); bound(); // Works cleanly`
+        },
+        exercise: {
+          en: 'Call g.hi() directly vs using an arrow wrapper () => g.hi().',
+          km: 'សាកល្បងហៅ g.hi() ផ្ទាល់ ធៀបនឹងការប្រើ () => g.hi()។'
+        }
+      },
+      {
+        num: '09',
+        title: { en: 'Getters (get)', km: '០៩. ការប្រើ Getters (get)' },
+        terms: ['get prop()', 'computed property'],
+        explanation: {
+          en: 'A getter (`get fullName()`) lets you read a computed value like a regular property (`user.fullName`, no parentheses!). It stays automatically up to date whenever underlying properties change.',
+          km: 'Getter (`get fullName()`) អនុញ្ញាតឱ្យអានតម្លៃគណនាដូច Property ធម្មតា (`user.fullName` ដោយគ្មានវង់ក្រចក) ហើយវាធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិ។'
+        },
+        useCase: {
+          en: 'Computing `fullName`, `area`, `formattedPrice`, or derived summaries on read.',
+          km: 'គណនា `fullName`, ផ្ទៃក្រឡា `area` ឬតម្លៃសរុបពេលអាន។'
+        },
+        syntax: `class Rect {
+  constructor(w, h) { this.w = w; this.h = h; }
+  get area() { return this.w * this.h; }
+}
+const r = new Rect(4, 5);
+console.log(r.area);`,
+        output: `20`,
+        mistake: {
+          bad: `console.log(r.area()); // TypeError: r.area is not a function!`,
+          good: `console.log(r.area); // Access getters without ()`
+        },
+        exercise: {
+          en: 'Add a `get perimeter()` getter to Rect returning 2 * (this.w + this.h).',
+          km: 'បន្ថែម `get perimeter()` ក្នុង Rect ដែលត្រឡប់ 2 * (this.w + this.h)។'
+        }
+      },
+      {
+        num: '10',
+        title: { en: 'Setters (set)', km: '១០. ការប្រើ Setters (set)' },
+        terms: ['set prop(val)', 'validation'],
+        explanation: {
+          en: 'A setter (`set price(val)`) intercepts property assignments (`item.price = 25`), allowing you to validate, clamp, or normalize values before storing them in a backing field (like `this._price` or `#price`).',
+          km: 'Setter (`set price(val)`) ចាប់យកការកំណត់តម្លៃ (`item.price = 25`) ដើម្បីផ្ទៀងផ្ទាត់ ឬកែសម្រួលមុនរក្សាទុកក្នុង Field ខាងក្នុង។'
+        },
+        useCase: {
+          en: 'Preventing negative prices, empty usernames, or out-of-range 3D scale values.',
+          km: 'ការពារកុំឱ្យតម្លៃទំនិញអវិជ្ជមាន ឈ្មោះទទេ ឬទំហំ 3D ខុសដែនកំណត់។'
+        },
+        syntax: `class Product {
+  constructor(price) { this._price = price; }
+  get price() { return this._price; }
+  set price(v) { if (v >= 0) this._price = v; }
+}
+const p = new Product(10);
+p.price = -5; // ignored
+p.price = 25;
+console.log(p.price);`,
+        output: `25`,
+        mistake: {
+          bad: `set price(v) { this.price = v; } // Infinite recursion (RangeError)!`,
+          good: `set price(v) { this._price = v; } // Store in a backing field or #price`
+        },
+        exercise: {
+          en: 'Write a setter `set age(v)` that only updates `this._age` when v >= 0 and v <= 150.',
+          km: 'សរសេរ Setter `set age(v)` ដែលកែ `this._age` តែពេល v >= 0 និង v <= 150។'
+        }
+      },
+      {
+        num: '11',
+        title: { en: 'Static Methods', km: '១១. វិធីសាស្ត្រ Static (Static Methods)' },
+        terms: ['static method()', 'utility helper'],
+        explanation: {
+          en: 'Static methods are attached to the Class itself (`MathUtils.clamp()`), not to instances. They are ideal for utility helpers or factory constructors like `User.fromJSON(str)`.',
+          km: 'Static Methods ភ្ជាប់ទៅ Class ផ្ទាល់ (`MathUtils.clamp()`) មិនមែន Instance ទេ — ល្អសម្រាប់អនុគមន៍ជំនួយ ឬ Factory ដូច `User.fromJSON(str)`។'
+        },
+        useCase: {
+          en: 'Parsing JSON into class instances or comparing two instances of the same class.',
+          km: 'បម្លែង JSON ទៅជា Class Instance ឬប្រៀបធៀប Instance ពីរនៃ Class ដដែល។'
+        },
+        syntax: `class Temp {
+  constructor(c) { this.c = c; }
+  static fromFahrenheit(f) { return new Temp((f - 32) * 5 / 9); }
+}
+console.log(Temp.fromFahrenheit(68).c);`,
+        output: `20`,
+        mistake: {
+          bad: `new Temp(0).fromFahrenheit(68); // TypeError: not on instance!`,
+          good: `Temp.fromFahrenheit(68); // Call on the Class`
+        },
+        exercise: {
+          en: 'Add a static method `isHot(temp)` returning temp.c >= 30.',
+          km: 'បន្ថែម Static Method `isHot(temp)` ដែលត្រឡប់ temp.c >= 30។'
+        }
+      },
+      {
+        num: '12',
+        title: { en: 'Static Properties', km: '១២. លក្ខណៈសម្បត្តិ Static (Static Properties)' },
+        terms: ['static prop = val', 'class-level state'],
+        explanation: {
+          en: 'Static properties (`static totalCreated = 0;`) store shared class-level constants or counters directly on the Class constructor rather than duplicating them on every instance.',
+          km: 'Static Properties (`static totalCreated = 0;`) រក្សាទុកតម្លៃថេរ ឬលេខរាប់រួមនៅលើ Class ផ្ទាល់ ជំនួសឱ្យការចម្លងលើគ្រប់ Instance។'
+        },
+        useCase: {
+          en: 'Counting total created instances, storing default config, or tracking version strings.',
+          km: 'រាប់ចំនួន Instance សរុបដែលបានបង្កើត ឬរក្សាការកំណត់លំនាំដើមរបស់ Class។'
+        },
+        syntax: `class Ticket {
+  static count = 0;
+  constructor() { this.id = ++Ticket.count; }
+}
+const t1 = new Ticket();
+const t2 = new Ticket();
+console.log(t1.id, t2.id, Ticket.count);`,
+        output: `1 2 2`,
+        mistake: {
+          bad: `console.log(t1.count); // undefined — static properties are on Ticket, not t1`,
+          good: `console.log(Ticket.count); // 2`
+        },
+        exercise: {
+          en: 'Add `static maxTickets = 100;` to Ticket and log Ticket.maxTickets.',
+          km: 'បន្ថែម `static maxTickets = 100;` ទៅ Ticket ហើយ log Ticket.maxTickets។'
+        }
+      },
+      {
+        num: '13',
+        title: { en: 'Public Class Fields', km: '១៣. Public Class Fields' },
+        terms: ['public field', 'declarative default'],
+        explanation: {
+          en: 'Public fields let you declare default instance properties directly at the top of the class body (`status = "active";`), making a class structure clear at a glance before `constructor()` runs.',
+          km: 'Public Fields អនុញ្ញាតឱ្យប្រកាស Property លំនាំដើមផ្ទាល់នៅផ្នែកខាងលើនៃ Class (`status = "active";`) ធ្វើឱ្យងាយមើលរចនាសម្ព័ន្ធ Class។'
+        },
+        useCase: {
+          en: 'Declaring default flags, empty arrays, or initial counters cleanly on every new instance.',
+          km: 'ប្រកាសតម្លៃលំនាំដើម Array ទទេ ឬលេខរាប់ដំបូងឱ្យស្អាតលើគ្រប់ Instance ថ្មី។'
+        },
+        syntax: `class Task {
+  done = false;
+  constructor(title) { this.title = title; }
+}
+const t = new Task("Learn Classes");
+console.log(t.title, t.done);`,
+        output: `Learn Classes false`,
+        mistake: {
+          bad: `// Putting let/const in front of a class field: let done = false; -> SyntaxError!`,
+          good: `done = false; // No let/const/var inside class body`
+        },
+        exercise: {
+          en: 'Add a public field `priority = "normal";` to class Task.',
+          km: 'បន្ថែម Public Field `priority = "normal";` ទៅ Class Task។'
+        }
+      },
+      {
+        num: '14',
+        title: { en: 'Private Fields (#)', km: '១៤. Private Fields (#)' },
+        terms: ['#field', 'true encapsulation'],
+        explanation: {
+          en: 'Prefixing a field with `#` (e.g. `#balance = 0;`) makes it truly private to the class body. External code cannot read, overwrite, or enumerate it via `Object.keys()` or `JSON.stringify()`.',
+          km: 'ការដាក់សញ្ញា `#` ពីមុខ Field (ឧ. `#balance = 0;`) ធ្វើឱ្យវាក្លាយជាឯកជនពិតប្រាកដក្នុង Class។ កូដខាងក្រៅមិនអាចអាន កែ ឬមើលឃើញតាម `Object.keys()` ឡើយ។'
+        },
+        useCase: {
+          en: 'Protecting bank account balances, secret API keys, or internal invariant state.',
+          km: 'ការពារសមតុល្យគណនីធនាគារ API Key សម្ងាត់ ឬទិន្នន័យស្នូលខាងក្នុង។'
+        },
+        syntax: `class Wallet {
+  #balance = 0;
+  deposit(n) { if (n > 0) this.#balance += n; }
+  getBalance() { return this.#balance; }
+}
+const w = new Wallet();
+w.deposit(50);
+console.log(w.getBalance(), Object.keys(w));`,
+        output: `50 []`,
+        mistake: {
+          bad: `class Wallet { constructor() { this.#balance = 0; } } // SyntaxError: must declare #balance at top of class!`,
+          good: `class Wallet { #balance = 0; constructor(init = 0) { this.#balance = init; } }`
+        },
+        exercise: {
+          en: 'Add a `withdraw(n)` method to Wallet that rejects amounts larger than #balance.',
+          km: 'បន្ថែម `withdraw(n)` ក្នុង Wallet ដែលបដិសេធចំនួនធំជាង #balance។'
+        }
+      },
+      {
+        num: '15',
+        title: { en: 'Private Methods (#method)', km: '១៥. Private Methods (#method)' },
+        terms: ['#helper()', 'internal logic'],
+        explanation: {
+          en: 'Just like private fields, methods starting with `#` (`#validate(amount)`) can only be called from inside the class. They keep internal helper logic hidden from your public API.',
+          km: 'ដូច Private Field ដែរ Method ដែលផ្តើមដោយ `#` (`#validate(amount)`) អាចហៅបានតែពីក្នុង Class ប៉ុណ្ណោះ ដើម្បីលាក់ Logic ជំនួយខាងក្នុង។'
+        },
+        useCase: {
+          en: 'Hiding internal validation, formatting, or checksum routines from outside callers.',
+          km: 'លាក់អនុគមន៍ផ្ទៀងផ្ទាត់ទិន្នន័យ ឬរៀបចំទម្រង់ខាងក្នុងពីអ្នកប្រើខាងក្រៅ។'
+        },
+        syntax: `class Badge {
+  #format(s) { return "[" + s.toUpperCase() + "]"; }
+  render(label) { return this.#format(label); }
+}
+console.log(new Badge().render("vip"));`,
+        output: `[VIP]`,
+        mistake: {
+          bad: `new Badge().#format("vip"); // SyntaxError: cannot call private method externally`,
+          good: `new Badge().render("vip"); // Call the public method instead`
+        },
+        exercise: {
+          en: 'Write a private `#isValidAmount(n)` helper inside a class and call it from a public method.',
+          km: 'សរសេរ Private Method `#isValidAmount(n)` ក្នុង Class រួចហៅវាពី Public Method។'
+        }
+      },
+      {
+        num: '16',
+        title: { en: 'Class Inheritance (extends)', km: '១៦. ការបន្តពូជ Class (extends)' },
+        terms: ['extends', 'parent & child class'],
+        explanation: {
+          en: 'The `extends` keyword lets a child class inherit all public properties, getters, setters, methods, and static members from a parent class — avoiding copy-pasted code.',
+          km: 'ពាក្យគន្លឹះ `extends` អនុញ្ញាតឱ្យ Class កូនទទួលមរតក Property, Getter, Setter, Method និង Static Member ពី Class មេ ដោយមិនបាច់សរសេរកូដដដែលៗ។'
+        },
+        useCase: {
+          en: 'Building specialized subclasses like `AdminUser extends User` or `ElectricCar extends Car`.',
+          km: 'បង្កើត Class កូនឯកទេសដូចជា `AdminUser extends User` ឬ `ElectricCar extends Car`។'
+        },
+        syntax: `class Animal {
+  constructor(name) { this.name = name; }
+  eat() { return this.name + " eats"; }
+}
+class Bird extends Animal {
+  fly() { return this.name + " flies"; }
+}
+const b = new Bird("Kite");
+console.log(b.eat(), "|", b.fly());`,
+        output: `Kite eats | Kite flies`,
+        mistake: {
+          bad: `// Trying to extend two classes at once: class C extends A, B {} -> SyntaxError!`,
+          good: `// JS supports single inheritance; use Composition for combining multiple behaviors`
+        },
+        exercise: {
+          en: 'Create class Fish extends Animal with a swim() method.',
+          km: 'បង្កើត Class Fish extends Animal ដែលមាន Method swim()។'
+        }
+      },
+      {
+        num: '17',
+        title: { en: 'Calling super() in Child Classes', km: '១៧. ការហៅ super() ក្នុង Class កូន' },
+        terms: ['super()', 'parent constructor'],
+        explanation: {
+          en: 'When a child class defines its own `constructor()`, it MUST call `super(...)` before touching `this`. `super(...)` runs the parent constructor to initialize inherited properties.',
+          km: 'ពេល Class កូនមាន `constructor()` ផ្ទាល់ខ្លួន វាត្រូវតែហៅ `super(...)` មុនពេលប្រើ `this` ដើម្បីរត់ Constructor របស់ Class មេ។'
+        },
+        useCase: {
+          en: 'Passing shared fields (name, id) up to the parent while adding subclass-specific fields.',
+          km: 'បញ្ជូន Field រួម (name, id) ទៅ Class មេ រួចបន្ថែម Field ពិសេសរបស់ Class កូន។'
+        },
+        syntax: `class User {
+  constructor(name) { this.name = name; }
+}
+class Admin extends User {
+  constructor(name, level) {
+    super(name);
+    this.level = level;
+  }
+}
+const a = new Admin("Bopha", 3);
+console.log(a.name, a.level);`,
+        output: `Bopha 3`,
+        mistake: {
+          bad: `constructor(name, level) { this.level = level; super(name); } // ReferenceError!`,
+          good: `constructor(name, level) { super(name); this.level = level; }`
+        },
+        exercise: {
+          en: 'Create class Guest extends User that passes "Guest" to super() by default.',
+          km: 'បង្កើត Class Guest extends User ដែលបញ្ជូន "Guest" ទៅ super() ជាលំនាំដើម។'
+        }
+      },
+      {
+        num: '18',
+        title: { en: 'Method Overriding & super.method()', km: '១៨. Method Overriding និង super.method()' },
+        terms: ['override', 'polymorphism', 'super.method()'],
+        explanation: {
+          en: 'A child class can redefine (override) a parent method with the same name to customize behavior. Inside the override, call `super.methodName()` to reuse and extend the parent logic.',
+          km: 'Class កូនអាចសរសេរជាន់ (Override) Method ឈ្មោះដូច Class មេដើម្បីប្តូរឥរិយាបថ ហើយអាចហៅ `super.methodName()` ដើម្បីប្រើលទ្ធផល Class មេបន្ថែម។'
+        },
+        useCase: {
+          en: 'Customizing `describe()`, `speak()`, or `render()` per subclass while sharing common logic.',
+          km: 'កែសម្រួល `describe()`, `speak()` ឬ `render()` តាម Class កូននីមួយៗ។'
+        },
+        syntax: `class Shape {
+  info() { return "Shape"; }
+}
+class Circle extends Shape {
+  info() { return super.info() + " -> Circle"; }
+}
+console.log(new Shape().info(), "|", new Circle().info());`,
+        output: `Shape | Shape -> Circle`,
+        mistake: {
+          bad: `info() { return this.info() + " -> Circle"; } // Infinite recursion!`,
+          good: `info() { return super.info() + " -> Circle"; }`
+        },
+        exercise: {
+          en: 'Override speak() in class Cat extends Animal to return this.name + " meows".',
+          km: 'Override speak() ក្នុង Class Cat extends Animal ដើម្បីត្រឡប់ this.name + " meows"។'
+        }
+      },
+      {
+        num: '19',
+        title: { en: 'Checking Types with instanceof', km: '១៩. ការពិនិត្យប្រភេទដោយ instanceof' },
+        terms: ['instanceof', 'prototype chain'],
+        explanation: {
+          en: '`obj instanceof ClassName` checks whether `ClassName.prototype` appears anywhere in `obj`\'s prototype chain. A child instance returns `true` for BOTH its child class and its parent class.',
+          km: '`obj instanceof ClassName` ពិនិត្យថា Object នោះជា Instance របស់ Class ឬ Class កូនរបស់វា។ Instance របស់ Class កូនត្រឡប់ `true` សម្រាប់ទាំង Class កូន និង Class មេ។'
+        },
+        useCase: {
+          en: 'Type-checking custom error subclasses or validating expected class instances at runtime.',
+          km: 'ពិនិត្យប្រភេទ Error Subclass ឬផ្ទៀងផ្ទាត់ថា Object ជា Instance ត្រឹមត្រូវ។'
+        },
+        syntax: `class Vehicle {}
+class Bike extends Vehicle {}
+const b = new Bike();
+console.log(b instanceof Bike, b instanceof Vehicle, new Vehicle() instanceof Bike);`,
+        output: `true true false`,
+        mistake: {
+          bad: `typeof b === "Bike" // Always false! typeof an instance is "object"`,
+          good: `b instanceof Bike // true`
+        },
+        exercise: {
+          en: 'Check whether `b instanceof Object` is true and explain why.',
+          km: 'ពិនិត្យថា `b instanceof Object` ជា true ឬទេ រួចពន្យល់មូលហេតុ។'
+        }
+      },
+      {
+        num: '20',
+        title: { en: 'Composition vs Inheritance', km: '២០. ការជ្រើសរើស Composition ធៀបនឹង Inheritance' },
+        terms: ['is-a vs has-a', 'composition', 'clean architecture'],
+        explanation: {
+          en: 'Use Inheritance (`extends`) for true "is-a" hierarchies (a Dog is an Animal, max 1–2 levels deep). Prefer Composition ("has-a") when combining flexible capabilities (a Robot HAS a Logger and HAS a Mover).',
+          km: 'ប្រើ Inheritance (`extends`) សម្រាប់ទំនាក់ទំនង "ជា" (is-a) ដែលសាមញ្ញ ១–២ ជាន់។ គួរប្រើ Composition ("មាន" / has-a) ពេលចង់ផ្សំមុខងារច្រើនបត់បែនដូចជា Robot មាន Mover និង Logger។'
+        },
+        useCase: {
+          en: 'Avoiding fragile deep inheritance trees in real-world apps and 3D entity systems.',
+          km: 'ជៀសវាងការបន្តពូជច្រើនជាន់ស្មុគស្មាញក្នុងកម្មវិធីពិត និងប្រព័ន្ធ 3D។'
+        },
+        syntax: `class Mover { move(name) { return name + " moves"; } }
+class Robot {
+  constructor(name, mover) { this.name = name; this.mover = mover; }
+  go() { return this.mover.move(this.name); }
+}
+const bot = new Robot("R2", new Mover());
+console.log(bot.go());`,
+        output: `R2 moves`,
+        mistake: {
+          bad: `// Creating 5-level deep chains: A -> B -> C -> D -> E where one parent change breaks everything`,
+          good: `// Keep inheritance shallow and inject small helper objects (Composition)`
+        },
+        exercise: {
+          en: 'Decide: is "Car has an Engine" better modeled with Composition or Inheritance?',
+          km: 'សម្រេចចិត្ត៖ តើ "រថយន្តមានម៉ាស៊ីន (Car has an Engine)" គួរប្រើ Composition ឬ Inheritance?'
+        }
+      }
+    ]
   }
 };
 
@@ -1517,6 +3896,138 @@ export const VISUAL_STEPS = {
       vars: { '3D Explorer': 'Synced', selectedPath: '"$.author"' },
       en: 'syncJson() builds the live 3D node hierarchy in the 3D JSON Explorer and highlights the $.author branch!',
       km: 'syncJson() បង្ហាញមែកធាង 3D ក្នុង 3D JSON Explorer និងបំភ្លឺមែកធាង $.author!'
+    }
+  ],
+  'stage-13': [
+    {
+      line: 2,
+      code: 'const inventory = new Map([["cube", 12], ["sphere", 8], ["light", 5]]);',
+      vars: { 'inventory.size': '3', 'inventory.get("cube")': '12' },
+      en: 'Initialize a Map with 3 ordered key-value pairs representing 3D scene items and their stock counts.',
+      km: 'បង្កើត Map ដំបូងដែលមានគូ Key-Value ៣ គូតំណាងឱ្យធាតុ 3D និងចំនួនស្តុក។'
+    },
+    {
+      line: 9,
+      code: 'inventory.set("cube", 15);',
+      vars: { 'inventory.get("cube")': '15', 'inventory.size': '3' },
+      en: 'Calling set() on an existing key updates its value in place (12 -> 15) without adding a duplicate entry.',
+      km: 'ការហៅ set() លើ Key ដែលមានស្រាប់នឹងកែតម្លៃ (12 -> 15) ដោយមិនបង្កើតធាតុស្ទួនទេ។'
+    },
+    {
+      line: 10,
+      code: 'inventory.set("camera", 3);',
+      vars: { 'inventory.has("camera")': 'true', 'inventory.size': '4' },
+      en: 'Calling set() with a new key appends "camera" => 3 and increments inventory.size to 4.',
+      km: 'ការហៅ set() ជាមួយ Key ថ្មីបន្ថែម "camera" => 3 ហើយបង្កើន inventory.size ដល់ 4។'
+    },
+    {
+      line: 14,
+      code: 'const uniqueTags = new Set(["js", "3d", "js", "map", "3d", "set"]);',
+      vars: { '[...uniqueTags]': '["js","3d","map","set"]', 'uniqueTags.size': '4' },
+      en: 'Passing an array with duplicates into new Set() keeps only unique values in first-seen order.',
+      km: 'ការបញ្ជូន Array មានតម្លៃស្ទួនចូល new Set() រក្សាទុកតែតម្លៃមិនស្ទួនតាមលំដាប់ឃើញដំបូង។'
+    },
+    {
+      line: 16,
+      code: 'console.log("Map size:", inventory.size);',
+      vars: { 'inventory.size': '4', 'uniqueTags.size': '4' },
+      en: 'Both Map and Set expose .size (not .length) for instant O(1) entry counts.',
+      km: 'ទាំង Map និង Set ប្រើ .size (មិនមែន .length) សម្រាប់អានចំនួនធាតុភ្លាមៗ។'
+    },
+    {
+      line: 23,
+      code: 'sceneAPI.syncMapSet({ mode: "map", mapEntries: [...inventory.entries()], setValues: [...uniqueTags], highlightKey: "camera" });',
+      vars: { '3D Explorer': 'Synced', highlightKey: '"camera"' },
+      en: 'syncMapSet() renders connected 3D key-value nodes in the shared Three.js scene and highlights "camera" in gold!',
+      km: 'syncMapSet() បង្ហាញ Node 3D ភ្ជាប់គ្នាក្នុងឈុត Three.js រួម ហើយបំភ្លឺ "camera" ពណ៌មាស!'
+    }
+  ],
+  'stage-14': [
+    {
+      line: 2,
+      code: 'let cubeObj = { id: "cubeObj" }; let sphereObj = { id: "sphereObj" }; let lightObj = { id: "lightObj" };',
+      vars: { cubeObj: '{ id: "cubeObj" }', sphereObj: '{ id: "sphereObj" }', lightObj: '{ id: "lightObj" }' },
+      en: 'Create three live JavaScript objects held by strong local variable references.',
+      km: 'បង្កើត Object សកម្មចំនួន ៣ ដែលកាន់ដោយ Strong Reference ក្នុងអថេរ។'
+    },
+    {
+      line: 7,
+      code: 'const metadata = new WeakMap(); metadata.set(cubeObj, "owner: Dara");',
+      vars: { 'metadata.has(cubeObj)': 'true', 'metadata.get(cubeObj)': '"owner: Dara"' },
+      en: 'WeakMap attaches private metadata to each object key without adding any properties to the objects themselves.',
+      km: 'WeakMap ភ្ជាប់ Metadata ឯកជនទៅ Object Key នីមួយៗដោយមិនបន្ថែម Property លើ Object ដើម។'
+    },
+    {
+      line: 13,
+      code: 'const initialized = new WeakSet(); initialized.add(cubeObj); initialized.add(sphereObj);',
+      vars: { 'initialized.has(cubeObj)': 'true', 'initialized.has(lightObj)': 'false' },
+      en: 'WeakSet tracks unique object membership (cubeObj and sphereObj) using weak references.',
+      km: 'WeakSet តាមដានសមាជិកភាព Object (cubeObj និង sphereObj) ដោយប្រើ Weak Reference។'
+    },
+    {
+      line: 17,
+      code: 'console.log("Has cubeObj meta:", metadata.has(cubeObj));',
+      vars: { 'metadata.has(cubeObj)': 'true', 'initialized.has(sphereObj)': 'true' },
+      en: 'Look up WeakMap entries and WeakSet membership directly using the exact object references (note: no .size or loop).',
+      km: 'ពិនិត្យទិន្នន័យ WeakMap និង WeakSet ផ្ទាល់តាម Object Reference (គ្មាន .size ឬ Loop ទេ)។'
+    },
+    {
+      line: 23,
+      code: 'lightObj = null;',
+      vars: { lightObj: 'null (GC-eligible)', GC: 'nondeterministic' },
+      en: 'Releasing the last strong reference makes the former lightObj eligible for Garbage Collection; the JS engine decides when to reclaim it.',
+      km: 'ការដក Strong Reference ចុងក្រោយធ្វើឱ្យ lightObj ក្លាយជា Eligible សម្រាប់ Garbage Collection ដែល JS Engine សម្រេចពេលសម្អាតដោយស្វ័យប្រវត្តិ។'
+    },
+    {
+      line: 27,
+      code: 'sceneAPI.syncWeakCollection({ mode: "weakmap", items: [...], highlightName: "cubeObj" });',
+      vars: { '3D Explorer': 'Synced', highlightName: '"cubeObj"' },
+      en: 'syncWeakCollection() renders live 3D object nodes, WeakMap links, and fades the GC-eligible lightObj node in the shared Three.js scene!',
+      km: 'syncWeakCollection() បង្ហាញ Node 3D នៃ Object References, តំណ WeakMap និងធ្វើឱ្យ Node lightObj រសាយពណ៌ក្នុងឈុត Three.js!'
+    }
+  ],
+  'stage-15': [
+    {
+      line: 2,
+      code: 'class ShapeNode { static totalCreated = 0; #secretKey; ... }',
+      vars: { 'ShapeNode.totalCreated': '0', '#secretKey': 'private field' },
+      en: 'Define the base class blueprint ShapeNode with a static counter, private #secretKey, constructor, getter, and describe() method.',
+      km: 'បង្កើតប្លង់ Class មេ ShapeNode ដែលមាន static counter, private #secretKey, constructor, getter និង describe()។'
+    },
+    {
+      line: 21,
+      code: 'class AnimatedNode extends ShapeNode { constructor(name, scale, speed) { super(name, scale); this.speed = speed; } }',
+      vars: { inheritance: 'AnimatedNode -> ShapeNode', override: 'describe()' },
+      en: 'Define child class AnimatedNode extending ShapeNode, delegating shared setup to super(name, scale) and overriding describe().',
+      km: 'បង្កើត Class កូន AnimatedNode extends ShapeNode ដោយហៅ super(name, scale) និង Override describe()។'
+    },
+    {
+      line: 32,
+      code: 'const cubeA = new ShapeNode("cubeA", 1.2);',
+      vars: { 'cubeA.label': '"cubeA (x1.2)"', 'ShapeNode.totalCreated': '1' },
+      en: 'Instantiate cubeA with `new`: constructor binds `this`, assigns #secretKey = "KEY-001", and increments ShapeNode.totalCreated to 1.',
+      km: 'បង្កើត cubeA ដោយ `new`៖ constructor កំណត់ `this`, រក្សា #secretKey = "KEY-001" និងបង្កើន ShapeNode.totalCreated ជា 1។'
+    },
+    {
+      line: 33,
+      code: 'const orbB = new AnimatedNode("orbB", 1.0, 3);',
+      vars: { 'orbB.speed': '3', 'ShapeNode.totalCreated': '2' },
+      en: 'Instantiate orbB: super("orbB", 1.0) runs ShapeNode constructor first (KEY-002), then child sets this.speed = 3.',
+      km: 'បង្កើត orbB៖ super("orbB", 1.0) រត់ Constructor មេមុន (KEY-002) រួច Class កូនកំណត់ this.speed = 3។'
+    },
+    {
+      line: 37,
+      code: 'console.log(orbB.describe()); console.log("orbB instanceof ShapeNode:", orbB instanceof ShapeNode);',
+      vars: { 'orbB.describe()': '"ShapeNode [KEY-002] orbB | spin 3x"', instanceof: 'true' },
+      en: 'orbB.describe() executes the overridden method (calling super.describe()), and instanceof confirms orbB inherits from ShapeNode.',
+      km: 'orbB.describe() រត់ Method ដែលបាន Override (ហៅ super.describe()) ហើយ instanceof បញ្ជាក់ថា orbB ទទួលមរតកពី ShapeNode។'
+    },
+    {
+      line: 42,
+      code: 'sceneAPI.syncClass({ baseClass: "ShapeNode", childClass: "AnimatedNode", instances: [...] });',
+      vars: { '3D Explorer': 'Synced', instances: '2 (cubeA, orbB)' },
+      en: 'syncClass() renders the parent/child class blueprints, static crystal, inheritance link, and 3D instance nodes in the shared Three.js scene!',
+      km: 'syncClass() បង្ហាញប្លង់ Class មេ/កូន គ្រីស្តាល់ Static តំណមរតក និង Instance 3D ក្នុងឈុត Three.js!'
     }
   ]
 };

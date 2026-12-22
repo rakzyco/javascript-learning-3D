@@ -168,14 +168,268 @@ function buildSandboxDocument(userCode, runId) {
           // Ignore unserializable circular payloads
         }
       }
+    },
+    syncMapSet(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const mode = payload.mode === 'set' ? 'set' : 'map';
+          const rawMap = payload.mapEntries instanceof Map ? [...payload.mapEntries.entries()] : payload.mapEntries;
+          const rawSet = payload.setValues instanceof Set ? [...payload.setValues] : payload.setValues;
+          const clean = {
+            mode,
+            mapEntries: Array.isArray(rawMap) ? rawMap.slice(0, 12).map(([k, v]) => [String(k), JSON.parse(JSON.stringify(v ?? null))]) : undefined,
+            setValues: Array.isArray(rawSet) ? rawSet.slice(0, 12).map((v) => String(v)) : undefined,
+            highlightKey: payload.highlightKey !== undefined && payload.highlightKey !== null ? String(payload.highlightKey) : null,
+            highlightValue: payload.highlightValue !== undefined && payload.highlightValue !== null ? String(payload.highlightValue) : null
+          };
+          sceneCommands.push({ action: 'syncMapSet', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncWeakCollection(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const mode = payload.mode === 'weakset' ? 'weakset' : 'weakmap';
+          const items = Array.isArray(payload.items)
+            ? payload.items.slice(0, 8).map((item, idx) => ({
+                name: String(item?.name || ('obj' + (idx + 1))).slice(0, 24),
+                reachable: item?.reachable !== false,
+                hasMapEntry: Boolean(item?.hasMapEntry),
+                mapValue: item?.mapValue !== undefined && item?.mapValue !== null ? String(item.mapValue).slice(0, 32) : null,
+                inWeakSet: Boolean(item?.inWeakSet)
+              }))
+            : [];
+          const clean = {
+            mode,
+            items,
+            highlightName: payload.highlightName !== undefined && payload.highlightName !== null ? String(payload.highlightName) : null,
+            lastAction: typeof payload.lastAction === 'string' ? payload.lastAction : 'sync'
+          };
+          sceneCommands.push({ action: 'syncWeakCollection', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncClass(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const instances = Array.isArray(payload.instances)
+            ? payload.instances.slice(0, 6).map((item, idx) => ({
+                name: String(item?.name || ('node' + (idx + 1))).slice(0, 24),
+                className: String(item?.className || (item?.isChild ? 'AnimatedNode' : 'ShapeNode')).slice(0, 24),
+                isChild: Boolean(item?.isChild || item?.className === 'AnimatedNode'),
+                scale: Number.isFinite(Number(item?.scale)) ? Number(item.scale) : 1,
+                speed: item?.speed !== undefined && item?.speed !== null ? Number(item.speed) : null,
+                label: String(item?.label || item?.name || '').slice(0, 36),
+                overridden: Boolean(item?.overridden || item?.isChild || item?.className === 'AnimatedNode')
+              }))
+            : [];
+          const clean = {
+            baseClass: String(payload.baseClass || 'ShapeNode').slice(0, 24),
+            childClass: String(payload.childClass || 'AnimatedNode').slice(0, 24),
+            staticTotalCreated: Number.isFinite(Number(payload.staticTotalCreated)) ? Number(payload.staticTotalCreated) : instances.length,
+            activeClassName: payload.activeClassName === 'AnimatedNode' ? 'AnimatedNode' : 'ShapeNode',
+            selectedName: payload.selectedName !== undefined && payload.selectedName !== null ? String(payload.selectedName) : null,
+            lastAction: typeof payload.lastAction === 'string' ? payload.lastAction : 'sync',
+            instances
+          };
+          sceneCommands.push({ action: 'syncClass', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncPrototype(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const cleanProtoProps = {};
+          if (payload.protoProps && typeof payload.protoProps === 'object') {
+            for (const [k, v] of Object.entries(payload.protoProps).slice(0, 8)) {
+              if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+                cleanProtoProps[String(k).slice(0, 24)] = typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 32);
+              }
+            }
+          }
+          const children = Array.isArray(payload.children)
+            ? payload.children.slice(0, 5).map((item, idx) => {
+                const ownProps = {};
+                if (item?.ownProps && typeof item.ownProps === 'object' && !Array.isArray(item.ownProps)) {
+                  for (const [k, v] of Object.entries(item.ownProps).slice(0, 8)) {
+                    if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+                      ownProps[String(k).slice(0, 24)] = typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 32);
+                    }
+                  }
+                }
+                return {
+                  varName: String(item?.varName || item?.name || ('obj' + (idx + 1))).slice(0, 24),
+                  scale: Number.isFinite(Number(item?.scale)) ? Number(item.scale) : 1,
+                  ownProps,
+                  hasOverriddenMethod: Boolean(item?.hasOverriddenMethod)
+                };
+              })
+            : [];
+          const clean = {
+            pattern: payload.pattern === 'constructor' ? 'constructor' : 'object-create',
+            protoName: String(payload.protoName || (payload.pattern === 'constructor' ? 'SceneEntity.prototype' : 'shapeProto')).slice(0, 32),
+            protoProps: cleanProtoProps,
+            selectedVar: payload.selectedVar !== undefined && payload.selectedVar !== null ? String(payload.selectedVar).slice(0, 24) : null,
+            selectedProp: payload.selectedProp !== undefined && payload.selectedProp !== null ? String(payload.selectedProp).slice(0, 24) : 'describe',
+            lastAction: typeof payload.lastAction === 'string' ? payload.lastAction.slice(0, 24) : 'sync',
+            children
+          };
+          sceneCommands.push({ action: 'syncPrototype', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncProxy(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const cleanTarget = {};
+          if (payload.target && typeof payload.target === 'object' && !Array.isArray(payload.target)) {
+            for (const [k, v] of Object.entries(payload.target).slice(0, 8)) {
+              if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+                cleanTarget[String(k).slice(0, 24)] = typeof v === 'number' || typeof v === 'boolean' ? v : String(v).slice(0, 32);
+              }
+            }
+          }
+          const validTraps = ['get', 'set', 'has', 'deleteProperty'];
+          const activeTraps = Array.isArray(payload.activeTraps)
+            ? payload.activeTraps.filter((tr) => validTraps.includes(tr))
+            : validTraps.slice();
+          const log = Array.isArray(payload.log)
+            ? payload.log.slice(0, 6).map((line) => String(line).slice(0, 96))
+            : [];
+          const clean = {
+            accessMode: payload.accessMode === 'direct' ? 'direct' : 'proxy',
+            activeTraps,
+            lastOp: typeof payload.lastOp === 'string' ? payload.lastOp.slice(0, 24) : 'sync',
+            lastKey: typeof payload.lastKey === 'string' ? payload.lastKey.slice(0, 24) : 'scale',
+            lastResult: typeof payload.lastResult === 'string' ? payload.lastResult.slice(0, 64) : 'Synced',
+            lastBlocked: Boolean(payload.lastBlocked),
+            target: cleanTarget,
+            targetKeys: Object.keys(cleanTarget),
+            targetScale: Number.isFinite(Number(cleanTarget.scale)) ? Number(cleanTarget.scale) : 1.0,
+            targetName: String(cleanTarget.name || 'target').slice(0, 24),
+            log
+          };
+          sceneCommands.push({ action: 'syncProxy', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncIterator(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validModes = ['custom', 'generator', 'delegate', 'async'];
+          const mode = validModes.includes(payload.mode) ? payload.mode : 'custom';
+          const sourceItems = Array.isArray(payload.sourceItems)
+            ? payload.sourceItems.slice(0, 6).map((v) => String(v).slice(0, 24))
+            : [];
+          const emitted = Array.isArray(payload.emitted)
+            ? payload.emitted.slice(0, 8).map((v) => String(v).slice(0, 24))
+            : [];
+          const log = Array.isArray(payload.log)
+            ? payload.log.slice(0, 6).map((line) => String(line).slice(0, 96))
+            : [];
+          const clean = {
+            mode,
+            sourceItems,
+            stepCount: Number.isFinite(Number(payload.stepCount)) ? Number(payload.stepCount) : emitted.length,
+            currentValue: payload.currentValue !== undefined && payload.currentValue !== null ? String(payload.currentValue).slice(0, 28) : null,
+            done: Boolean(payload.done),
+            status: typeof payload.status === 'string' ? payload.status.slice(0, 20) : (payload.done ? 'completed' : 'suspended'),
+            emitted,
+            log
+          };
+          sceneCommands.push({ action: 'syncIterator', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncEventLoop(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validModes = ['sync', 'timeout-vs-promise', 'microtask-priority', 'async-await', 'nested-microtasks', 'mixed'];
+          const validStatuses = ['waiting', 'running', 'paused', 'completed'];
+          const mode = validModes.includes(payload.mode) ? payload.mode : 'timeout-vs-promise';
+          const status = validStatuses.includes(payload.status) ? payload.status : 'completed';
+          const clampList = (arr, maxLen) => (Array.isArray(arr) ? arr.slice(0, maxLen).map((v) => String(v).slice(0, 32)) : []);
+          const clean = {
+            mode,
+            status,
+            activeFlow: typeof payload.activeFlow === 'string' ? payload.activeFlow.slice(0, 24) : 'microtask->stack',
+            stepIndex: Number.isFinite(Number(payload.stepIndex)) ? Number(payload.stepIndex) : 0,
+            totalSteps: Number.isFinite(Number(payload.totalSteps)) ? Number(payload.totalSteps) : 0,
+            callStack: clampList(payload.callStack, 6),
+            webApis: clampList(payload.webApis, 6),
+            microtaskQueue: clampList(payload.microtaskQueue, 6),
+            taskQueue: clampList(payload.taskQueue, 6),
+            output: clampList(payload.output, 10),
+            currentAction: typeof payload.currentAction === 'string' ? payload.currentAction.slice(0, 64) : 'Event Loop Synced',
+            log: clampList(payload.log, 8)
+          };
+          sceneCommands.push({ action: 'syncEventLoop', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
+    },
+    syncWorker(payload = {}) {
+      if (sceneCommands.length < 200 && payload && typeof payload === 'object') {
+        try {
+          const validStatuses = ['idle', 'running', 'busy', 'error', 'terminated'];
+          const status = validStatuses.includes(payload.status) ? payload.status : 'running';
+          const clampList = (arr, maxLen) => (Array.isArray(arr) ? arr.slice(0, maxLen).map((v) => String(v).slice(0, 64)) : []);
+          const clean = {
+            status,
+            activeFlow: typeof payload.activeFlow === 'string' ? payload.activeFlow.slice(0, 24) : 'main->worker',
+            sharedMemoryAvailable: Boolean(payload.sharedMemoryAvailable),
+            taskCount: Number.isFinite(Number(payload.taskCount)) ? Number(payload.taskCount) : 0,
+            mainMs: payload.mainMs !== null && payload.mainMs !== undefined && Number.isFinite(Number(payload.mainMs)) ? Number(payload.mainMs) : null,
+            workerMs: payload.workerMs !== null && payload.workerMs !== undefined && Number.isFinite(Number(payload.workerMs)) ? Number(payload.workerMs) : null,
+            workerActive: payload.workerActive !== undefined ? Boolean(payload.workerActive) : status !== 'terminated',
+            mainOutput: typeof payload.mainOutput === 'string' ? payload.mainOutput.slice(0, 120) : '',
+            workerOutput: typeof payload.workerOutput === 'string' ? payload.workerOutput.slice(0, 120) : '',
+            log: clampList(payload.log, 10)
+          };
+          sceneCommands.push({ action: 'syncWorker', payload: clean });
+        } catch {
+          // Ignore unserializable payloads
+        }
+      }
     }
   };
 
   try {
     const code = ${encodedCode};
     const runner = new Function('console', 'sceneAPI', '"use strict";\\n' + code);
-    runner(sandboxConsole, sceneAPI);
-    parent.postMessage({ runId, ok: true, logs, sceneCommands }, '*');
+    const maybePromise = runner(sandboxConsole, sceneAPI);
+    if (maybePromise && typeof maybePromise.then === 'function') {
+      maybePromise.then(
+        () => parent.postMessage({ runId, ok: true, logs, sceneCommands }, '*'),
+        (err) => parent.postMessage({
+          runId,
+          ok: false,
+          logs,
+          sceneCommands,
+          error: {
+            name: err?.name || 'Error',
+            message: err?.message || String(err)
+          }
+        }, '*')
+      );
+    } else {
+      Promise.resolve().then(() => Promise.resolve()).then(() => {
+        parent.postMessage({ runId, ok: true, logs, sceneCommands }, '*');
+      });
+    }
   } catch (err) {
     parent.postMessage({
       runId,

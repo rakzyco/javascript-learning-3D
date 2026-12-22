@@ -1019,6 +1019,443 @@ export class LessonThreeStage {
     });
   }
 
+  renderMapSetScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.12;
+    this.targetRotX = 0.2;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const mode = p.mode === 'set' ? 'set' : 'map';
+
+    if (mode === 'map') {
+      const entries = Array.isArray(p.mapEntries) ? p.mapEntries.slice(0, 12) : [];
+      const hlKey = p.highlightKey ?? null;
+
+      if (entries.length === 0) {
+        const emptySprite = this.createLabelSprite('Map(0)', 'Empty Map', false);
+        if (emptySprite) {
+          emptySprite.position.set(0, 0.2, 0);
+          this.group.add(emptySprite);
+        }
+        return;
+      }
+
+      const spacing = entries.length > 6 ? 0.95 : 1.25;
+      const totalW = (entries.length - 1) * spacing;
+
+      entries.forEach(([k, v], i) => {
+        const keyStr = String(k);
+        const valStr = typeof v === 'string' ? v : JSON.stringify(v);
+        const isSel = hlKey !== null && keyStr === String(hlKey);
+        const x = -totalW / 2 + i * spacing;
+        const keyPos = new THREE.Vector3(x, isSel ? 0.92 : 0.72, 0);
+        const valPos = new THREE.Vector3(x, isSel ? -0.58 : -0.78, 0);
+
+        // Connector line between Key cube and Value sphere
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([keyPos, valPos]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: isSel ? 0xfacc15 : 0x38bdf8,
+          transparent: true,
+          opacity: isSel ? 1 : 0.65
+        });
+        this.group.add(new THREE.Line(lineGeo, lineMat));
+
+        // Key Node (Indigo Cube, Gold when highlighted)
+        const keyGeo = new THREE.BoxGeometry(0.46, 0.46, 0.46);
+        const keyMat = new THREE.MeshStandardMaterial({
+          color: isSel ? 0xfacc15 : 0x6366f1,
+          roughness: 0.28,
+          metalness: 0.25
+        });
+        const keyMesh = new THREE.Mesh(keyGeo, keyMat);
+        keyMesh.position.set(x, 0.45, 0);
+        keyMesh.scale.set(0.35, 0.35, 0.35);
+        keyMesh.userData.targetScale = isSel ? 1.28 : 1.0;
+        keyMesh.userData.targetY = keyPos.y;
+        this.group.add(keyMesh);
+
+        // Value Node (Emerald Sphere, Gold when highlighted)
+        const valGeo = new THREE.SphereGeometry(0.28, 20, 20);
+        const valMat = new THREE.MeshStandardMaterial({
+          color: isSel ? 0xf59e0b : 0x10b981,
+          roughness: 0.28,
+          metalness: 0.22
+        });
+        const valMesh = new THREE.Mesh(valGeo, valMat);
+        valMesh.position.set(x, -0.45, 0);
+        valMesh.scale.set(0.35, 0.35, 0.35);
+        valMesh.userData.targetScale = isSel ? 1.28 : 1.0;
+        valMesh.userData.targetY = valPos.y;
+        this.group.add(valMesh);
+
+        // Key + Value floating label
+        const sprite = this.createLabelSprite(keyStr, valStr, isSel);
+        if (sprite) {
+          sprite.position.set(x, keyPos.y + 0.56, 0);
+          sprite.scale.multiplyScalar(0.76);
+          this.group.add(sprite);
+        }
+      });
+    } else {
+      const values = Array.isArray(p.setValues) ? p.setValues.slice(0, 12) : [];
+      const hlVal = p.highlightValue ?? null;
+
+      if (values.length === 0) {
+        const emptySprite = this.createLabelSprite('Set(0)', 'Empty Set', false);
+        if (emptySprite) {
+          emptySprite.position.set(0, 0.2, 0);
+          this.group.add(emptySprite);
+        }
+        return;
+      }
+
+      const spacing = values.length > 6 ? 0.88 : 1.15;
+      const totalW = (values.length - 1) * spacing;
+
+      // Base rail for ordered unique Set blocks
+      const railGeo = new THREE.BoxGeometry(Math.max(3.6, totalW + 1.3), 0.1, 0.72);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 });
+      const rail = new THREE.Mesh(railGeo, railMat);
+      rail.position.set(0, -0.62, 0);
+      this.group.add(rail);
+
+      values.forEach((v, i) => {
+        const valStr = String(v);
+        const isSel = hlVal !== null && valStr === String(hlVal);
+        const x = -totalW / 2 + i * spacing;
+        const blockH = isSel ? 0.92 : 0.62;
+        const blockGeo = new THREE.BoxGeometry(0.62, blockH, 0.52);
+        const blockMat = new THREE.MeshStandardMaterial({
+          color: isSel ? 0xfacc15 : 0x06b6d4,
+          roughness: 0.25,
+          metalness: 0.25
+        });
+        const mesh = new THREE.Mesh(blockGeo, blockMat);
+        mesh.position.set(x, -0.55 + blockH / 2, 0);
+        mesh.scale.set(0.35, 0.35, 0.35);
+        mesh.userData.targetScale = isSel ? 1.22 : 1.0;
+        mesh.userData.targetY = -0.55 + blockH / 2 + (isSel ? 0.22 : 0);
+        this.group.add(mesh);
+
+        const sprite = this.createLabelSprite(`#${i}`, valStr, isSel);
+        if (sprite) {
+          sprite.position.set(x, 0.68 + (isSel ? 0.25 : 0), 0);
+          sprite.scale.multiplyScalar(0.75);
+          this.group.add(sprite);
+        }
+      });
+    }
+  }
+
+  renderWeakCollectionScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const mode = p.mode === 'weakset' ? 'weakset' : 'weakmap';
+    const items = Array.isArray(p.items) ? p.items.slice(0, 8) : [];
+    const hlName = p.highlightName ?? null;
+
+    if (items.length === 0) {
+      const emptySprite = this.createLabelSprite(mode === 'weakmap' ? 'WeakMap' : 'WeakSet', 'No tracked objects', false);
+      if (emptySprite) {
+        emptySprite.position.set(0, 0.2, 0);
+        this.group.add(emptySprite);
+      }
+      return;
+    }
+
+    const spacing = items.length > 5 ? 1.05 : 1.38;
+    const totalW = (items.length - 1) * spacing;
+
+    // Subtle reference memory plane
+    const baseGeo = new THREE.BoxGeometry(Math.max(4.0, totalW + 1.5), 0.08, 1.1);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+    const baseRail = new THREE.Mesh(baseGeo, baseMat);
+    baseRail.position.set(0, -1.08, 0);
+    this.group.add(baseRail);
+
+    items.forEach((item, i) => {
+      const name = String(item?.name || `obj${i + 1}`);
+      const reachable = item?.reachable !== false;
+      const isSel = hlName !== null && name === String(hlName);
+      const x = -totalW / 2 + i * spacing;
+
+      // Object reference cube (fades and shrinks when strong reference is released)
+      const objY = reachable ? (isSel ? 0.66 : 0.48) : -0.22;
+      const objGeo = new THREE.BoxGeometry(0.52, 0.52, 0.52);
+      const objMat = new THREE.MeshStandardMaterial({
+        color: !reachable ? 0x94a3b8 : isSel ? 0xfacc15 : 0x6366f1,
+        roughness: reachable ? 0.26 : 0.72,
+        metalness: reachable ? 0.26 : 0.05,
+        transparent: !reachable,
+        opacity: reachable ? 1.0 : 0.34,
+        wireframe: !reachable
+      });
+      const objMesh = new THREE.Mesh(objGeo, objMat);
+      objMesh.position.set(x, reachable ? 0.28 : 0.38, 0);
+      objMesh.scale.set(reachable ? 0.4 : 1.0, reachable ? 0.4 : 1.0, reachable ? 0.4 : 1.0);
+      objMesh.userData.targetScale = !reachable ? 0.62 : isSel ? 1.24 : 1.0;
+      objMesh.userData.targetY = objY;
+      this.group.add(objMesh);
+
+      if (mode === 'weakmap') {
+        const linked = reachable && Boolean(item?.hasMapEntry);
+        if (linked) {
+          const valPos = new THREE.Vector3(x, -0.58, 0);
+          const keyPos = new THREE.Vector3(x, objY, 0);
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([keyPos, valPos]);
+          const lineMat = new THREE.LineBasicMaterial({
+            color: isSel ? 0xfacc15 : 0x38bdf8,
+            transparent: true,
+            opacity: isSel ? 0.95 : 0.6
+          });
+          this.group.add(new THREE.Line(lineGeo, lineMat));
+
+          const valGeo = new THREE.SphereGeometry(0.25, 20, 20);
+          const valMat = new THREE.MeshStandardMaterial({
+            color: isSel ? 0xf59e0b : 0x10b981,
+            roughness: 0.26,
+            metalness: 0.22
+          });
+          const valMesh = new THREE.Mesh(valGeo, valMat);
+          valMesh.position.set(x, -0.35, 0);
+          valMesh.scale.set(0.35, 0.35, 0.35);
+          valMesh.userData.targetScale = isSel ? 1.22 : 1.0;
+          valMesh.userData.targetY = -0.58;
+          this.group.add(valMesh);
+        }
+
+        const sub = !reachable
+          ? 'GC-eligible'
+          : linked
+            ? String(item.mapValue ?? 'linked')
+            : 'no WeakMap entry';
+        const sprite = this.createLabelSprite(name, sub, isSel && reachable);
+        if (sprite) {
+          sprite.position.set(x, objY + 0.56, 0);
+          sprite.scale.multiplyScalar(0.75);
+          this.group.add(sprite);
+        }
+      } else {
+        const tracked = reachable && Boolean(item?.inWeakSet);
+        if (tracked) {
+          // Cyan torus ring around WeakSet member object
+          const ringGeo = new THREE.TorusGeometry(0.46, 0.055, 12, 32);
+          const ringMat = new THREE.MeshStandardMaterial({
+            color: isSel ? 0xfacc15 : 0x06b6d4,
+            roughness: 0.25,
+            metalness: 0.3
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.position.set(x, objY, 0);
+          ring.rotation.x = Math.PI / 2.6;
+          ring.scale.set(0.4, 0.4, 0.4);
+          ring.userData.targetScale = isSel ? 1.22 : 1.0;
+          ring.userData.targetY = objY;
+          this.group.add(ring);
+        }
+
+        const sub = !reachable
+          ? 'GC-eligible'
+          : tracked
+            ? 'WeakSet: true'
+            : 'WeakSet: false';
+        const sprite = this.createLabelSprite(name, sub, isSel && reachable);
+        if (sprite) {
+          sprite.position.set(x, objY + 0.56, 0);
+          sprite.scale.multiplyScalar(0.75);
+          this.group.add(sprite);
+        }
+      }
+    });
+  }
+
+  renderClassScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const baseName = String(p.baseClass || 'ShapeNode');
+    const childName = String(p.childClass || 'AnimatedNode');
+    const staticCount = Number.isFinite(Number(p.staticTotalCreated)) ? Number(p.staticTotalCreated) : 0;
+    const activeCls = p.activeClassName === childName || p.activeClassName === 'AnimatedNode' ? childName : baseName;
+    const selName = p.selectedName ?? null;
+    const lastAction = String(p.lastAction || 'sync');
+    const instances = Array.isArray(p.instances) ? p.instances.slice(0, 6) : [];
+
+    // 1. Base Class Blueprint Block (top-left)
+    const basePos = new THREE.Vector3(-1.35, 1.05, 0);
+    const baseActive = activeCls === baseName;
+    const baseMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.44, 0.56),
+      new THREE.MeshStandardMaterial({
+        color: baseActive ? 0x6366f1 : 0x475569,
+        roughness: 0.3,
+        metalness: 0.28,
+        wireframe: false
+      })
+    );
+    baseMesh.position.copy(basePos);
+    baseMesh.scale.set(0.5, 0.5, 0.5);
+    baseMesh.userData.targetScale = baseActive ? 1.1 : 1.0;
+    this.group.add(baseMesh);
+
+    const baseSprite = this.createLabelSprite(`class ${baseName}`, 'Base Blueprint', baseActive);
+    if (baseSprite) {
+      baseSprite.position.set(basePos.x, basePos.y + 0.54, 0);
+      baseSprite.scale.multiplyScalar(0.72);
+      this.group.add(baseSprite);
+    }
+
+    // 2. Static Class-Level Crystal above Base Class
+    const staticHighlight = lastAction === 'static';
+    const staticCrystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({
+        color: staticHighlight ? 0xfacc15 : 0xf59e0b,
+        roughness: 0.22,
+        metalness: 0.45
+      })
+    );
+    staticCrystal.position.set(basePos.x - 0.72, basePos.y + 0.48, 0.2);
+    staticCrystal.scale.set(0.4, 0.4, 0.4);
+    staticCrystal.userData.targetScale = staticHighlight ? 1.35 : 1.0;
+    this.group.add(staticCrystal);
+
+    const staticSprite = this.createLabelSprite('static', `total: ${staticCount}`, staticHighlight);
+    if (staticSprite) {
+      staticSprite.position.set(basePos.x - 0.72, basePos.y + 0.86, 0.2);
+      staticSprite.scale.multiplyScalar(0.62);
+      this.group.add(staticSprite);
+    }
+
+    // 3. Child Class Blueprint Block (top-right) + Inheritance / super() Connection
+    const childPos = new THREE.Vector3(1.35, 1.05, 0);
+    const childActive = activeCls === childName;
+    const superActive = lastAction === 'create-child' || lastAction === 'override-method' || childActive;
+    const childMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.44, 0.56),
+      new THREE.MeshStandardMaterial({
+        color: childActive ? 0x06b6d4 : 0x334155,
+        roughness: 0.28,
+        metalness: 0.3
+      })
+    );
+    childMesh.position.copy(childPos);
+    childMesh.scale.set(0.5, 0.5, 0.5);
+    childMesh.userData.targetScale = childActive ? 1.1 : 1.0;
+    this.group.add(childMesh);
+
+    const childSprite = this.createLabelSprite(`extends ${baseName}`, childName, childActive);
+    if (childSprite) {
+      childSprite.position.set(childPos.x, childPos.y + 0.54, 0);
+      childSprite.scale.multiplyScalar(0.72);
+      this.group.add(childSprite);
+    }
+
+    // Parent <-> Child inheritance line (gold when super() path is active)
+    const inheritLineGeo = new THREE.BufferGeometry().setFromPoints([basePos, childPos]);
+    const inheritLineMat = new THREE.LineBasicMaterial({
+      color: superActive ? 0xfacc15 : 0x38bdf8,
+      transparent: true,
+      opacity: superActive ? 1.0 : 0.65
+    });
+    this.group.add(new THREE.Line(inheritLineGeo, inheritLineMat));
+
+    // 4. Instances Row below Blueprints
+    if (instances.length === 0) return;
+    const spacing = instances.length > 4 ? 1.05 : 1.38;
+    const totalW = (instances.length - 1) * spacing;
+
+    instances.forEach((inst, i) => {
+      const name = String(inst?.name || `node${i + 1}`);
+      const isChild = Boolean(inst?.isChild || inst?.className === childName);
+      const isSel = selName !== null && name === String(selName);
+      const x = -totalW / 2 + i * spacing;
+      const instPos = new THREE.Vector3(x, isSel ? -0.45 : -0.68, 0);
+      const parentPos = isChild ? childPos : basePos;
+
+      // Blueprint -> Instance instantiation line
+      const linkGeo = new THREE.BufferGeometry().setFromPoints([parentPos, instPos]);
+      const linkMat = new THREE.LineBasicMaterial({
+        color: isSel ? 0xfacc15 : isChild ? 0x06b6d4 : 0x818cf8,
+        transparent: true,
+        opacity: isSel ? 0.95 : 0.5
+      });
+      this.group.add(new THREE.Line(linkGeo, linkMat));
+
+      // Instance 3D Node (Cube for Base, Sphere/Icosahedron for Child)
+      const instGeo = isChild ? new THREE.IcosahedronGeometry(0.32, 1) : new THREE.BoxGeometry(0.52, 0.52, 0.52);
+      const instMat = new THREE.MeshStandardMaterial({
+        color: isSel ? 0xfacc15 : isChild ? 0x10b981 : 0x6366f1,
+        roughness: 0.25,
+        metalness: 0.26
+      });
+      const instMesh = new THREE.Mesh(instGeo, instMat);
+      instMesh.position.set(x, 0.25, 0); // Animates down into instPos (constructor animation)
+      instMesh.scale.set(0.25, 0.25, 0.25);
+      const scaleFactor = Math.min(Math.max(Number(inst?.scale) || 1, 0.7), 1.45);
+      instMesh.userData.targetScale = (isSel ? 1.18 : 0.95) * Math.min(scaleFactor, 1.25);
+      instMesh.userData.targetY = instPos.y;
+      this.group.add(instMesh);
+
+      // Private (#) protected shield ring (crimson/violet inner indicator)
+      const privHighlight = lastAction === 'private' && isSel;
+      const shieldGeo = new THREE.TorusGeometry(0.38, 0.032, 10, 28);
+      const shieldMat = new THREE.MeshStandardMaterial({
+        color: privHighlight ? 0xf43f5e : 0xa855f7,
+        roughness: 0.3,
+        metalness: 0.35
+      });
+      const shield = new THREE.Mesh(shieldGeo, shieldMat);
+      shield.position.set(x, instPos.y, 0);
+      shield.rotation.x = Math.PI / 2;
+      shield.scale.set(0.35, 0.35, 0.35);
+      shield.userData.targetScale = privHighlight ? 1.32 : 1.0;
+      shield.userData.targetY = instPos.y;
+      this.group.add(shield);
+
+      // Overridden method indicator halo on subclass instances
+      if (isChild) {
+        const overrideRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.48, 0.035, 10, 28),
+          new THREE.MeshStandardMaterial({
+            color: lastAction === 'override-method' && isSel ? 0xfacc15 : 0x22d3ee,
+            roughness: 0.25,
+            metalness: 0.35
+          })
+        );
+        overrideRing.position.set(x, instPos.y, 0);
+        overrideRing.rotation.x = Math.PI / 3.2;
+        overrideRing.scale.set(0.35, 0.35, 0.35);
+        overrideRing.userData.targetScale = isSel ? 1.18 : 1.0;
+        overrideRing.userData.targetY = instPos.y;
+        this.group.add(overrideRing);
+      }
+
+      // Property & Method label
+      const sub = isChild ? `override · ${inst.speed ?? 2}x` : (inst.label || baseName);
+      const sprite = this.createLabelSprite(name, sub, isSel);
+      if (sprite) {
+        sprite.position.set(x, instPos.y - 0.56, 0);
+        sprite.scale.multiplyScalar(0.72);
+        this.group.add(sprite);
+      }
+    });
+  }
+
   applyCommands(commands) {
     if (!THREE || !this.group || !Array.isArray(commands) || commands.length === 0) return;
 
@@ -1076,7 +1513,809 @@ export class LessonThreeStage {
         this.renderRegexExplorer(cmd.payload || {});
       } else if (cmd.action === 'syncJson') {
         this.renderJsonExplorer(cmd.payload || {});
+      } else if (cmd.action === 'syncMapSet') {
+        this.renderMapSetScene(cmd.payload || {});
+      } else if (cmd.action === 'syncWeakCollection') {
+        this.renderWeakCollectionScene(cmd.payload || {});
+      } else if (cmd.action === 'syncClass') {
+        this.renderClassScene(cmd.payload || {});
+      } else if (cmd.action === 'syncPrototype') {
+        this.renderPrototypeScene(cmd.payload || {});
+      } else if (cmd.action === 'syncProxy') {
+        this.renderProxyScene(cmd.payload || {});
+      } else if (cmd.action === 'syncIterator') {
+        this.renderIteratorScene(cmd.payload || {});
+      } else if (cmd.action === 'syncEventLoop') {
+        this.renderEventLoopScene(cmd.payload || {});
+      } else if (cmd.action === 'syncWorker') {
+        this.renderWorkerScene(cmd.payload || {});
       }
+    }
+  }
+
+  renderWorkerScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.2;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const status = String(p.status || 'idle');
+    const activeFlow = String(p.activeFlow || 'idle');
+    const sharedAvail = Boolean(p.sharedMemoryAvailable);
+    const workerActive = p.workerActive !== undefined ? Boolean(p.workerActive) : (status === 'running' || status === 'busy');
+    const taskCount = Number.isFinite(Number(p.taskCount)) ? Number(p.taskCount) : 0;
+
+    // 1. Main Thread Hub (Left Blue Tower)
+    const mainPos = new THREE.Vector3(-2.1, 0, 0);
+    const mainMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 1.35, 0.78),
+      new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.28, metalness: 0.26 })
+    );
+    mainMesh.position.copy(mainPos);
+    mainMesh.scale.set(0.6, 0.6, 0.6);
+    mainMesh.userData.targetScale = activeFlow === 'main->worker' ? 1.08 : 1.0;
+    this.group.add(mainMesh);
+    const mainLabel = this.createLabelSprite('Main Thread', p.mainMs !== null && p.mainMs !== undefined ? `${p.mainMs} ms` : 'UI / DOM / WebGL', activeFlow === 'main->worker');
+    if (mainLabel) {
+      mainLabel.position.set(mainPos.x, 1.32, 0);
+      mainLabel.scale.multiplyScalar(0.62);
+      this.group.add(mainLabel);
+    }
+
+    // 2. Worker Thread Hub (Right Cylinder / Octahedron)
+    const workerPos = new THREE.Vector3(2.1, 0, 0);
+    const workerColorMap = {
+      idle: 0x64748b,
+      running: 0x10b981,
+      busy: 0xf59e0b,
+      error: 0xef4444,
+      terminated: 0x475569
+    };
+    const workerColor = workerColorMap[status] || 0x10b981;
+    const workerMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.56, 0.56, 1.25, 8),
+      new THREE.MeshStandardMaterial({
+        color: workerColor,
+        roughness: 0.26,
+        metalness: 0.3,
+        transparent: !workerActive,
+        opacity: workerActive ? 1.0 : 0.45
+      })
+    );
+    workerMesh.position.copy(workerPos);
+    workerMesh.scale.set(0.6, 0.6, 0.6);
+    workerMesh.userData.targetScale = status === 'busy' ? 1.1 : 1.0;
+    this.group.add(workerMesh);
+    const workerLabel = this.createLabelSprite('Worker Thread', p.workerMs !== null && p.workerMs !== undefined ? `${p.workerMs} ms` : status.toUpperCase(), activeFlow === 'worker->main' || status === 'busy');
+    if (workerLabel) {
+      workerLabel.position.set(workerPos.x, 1.32, 0);
+      workerLabel.scale.multiplyScalar(0.62);
+      this.group.add(workerLabel);
+    }
+
+    // 3. Message Channel Packet Nodes (Center Top)
+    const packetColor = activeFlow === 'error' ? 0xef4444 : (activeFlow === 'worker->main' ? 0x10b981 : (activeFlow === 'main->worker' ? 0x38bdf8 : 0x8b5cf6));
+    const packet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 16, 16),
+      new THREE.MeshStandardMaterial({ color: packetColor, roughness: 0.22, metalness: 0.32 })
+    );
+    const packetX = activeFlow === 'main->worker' ? 0.45 : (activeFlow === 'worker->main' ? -0.45 : 0);
+    packet.position.set(packetX, 0.55, 0);
+    this.group.add(packet);
+
+    const channelLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(mainPos.x + 0.58, 0.55, 0),
+        new THREE.Vector3(workerPos.x - 0.58, 0.55, 0)
+      ]),
+      new THREE.LineBasicMaterial({ color: packetColor, transparent: true, opacity: activeFlow === 'idle' ? 0.45 : 0.95 })
+    );
+    this.group.add(channelLine);
+    const msgLabel = this.createLabelSprite('postMessage / Transfer', taskCount > 0 ? `${taskCount} queued` : 'Structured Clone', activeFlow !== 'idle');
+    if (msgLabel) {
+      msgLabel.position.set(0, 1.15, 0);
+      msgLabel.scale.multiplyScalar(0.58);
+      this.group.add(msgLabel);
+    }
+
+    // 4. SharedArrayBuffer + Atomics Block (Center Bottom)
+    const sabMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.18, 0.42, 0.62),
+      new THREE.MeshStandardMaterial({
+        color: sharedAvail ? 0xa855f7 : 0x475569,
+        roughness: 0.32,
+        metalness: 0.28,
+        transparent: !sharedAvail,
+        opacity: sharedAvail ? 0.95 : 0.48
+      })
+    );
+    sabMesh.position.set(0, -0.82, 0);
+    this.group.add(sabMesh);
+    const sabLabel = this.createLabelSprite('SharedArrayBuffer', sharedAvail ? 'COOP/COEP Active' : 'Fallback Mode', sharedAvail);
+    if (sabLabel) {
+      sabLabel.position.set(0, -1.42, 0);
+      sabLabel.scale.multiplyScalar(0.58);
+      this.group.add(sabLabel);
+    }
+
+    if (this.camera) {
+      this.camera.position.set(0, 0.3, 5.6);
+      this.camera.lookAt(0, 0, 0);
+    }
+  }
+
+  renderEventLoopScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.12;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const status = String(p.status || 'waiting');
+    const activeFlow = String(p.activeFlow || 'idle');
+    const callStack = Array.isArray(p.callStack) ? p.callStack.slice(0, 5) : [];
+    const webApis = Array.isArray(p.webApis) ? p.webApis.slice(0, 4) : [];
+    const microtasks = Array.isArray(p.microtaskQueue) ? p.microtaskQueue.slice(0, 4) : [];
+    const tasks = Array.isArray(p.taskQueue) ? p.taskQueue.slice(0, 4) : [];
+    const output = Array.isArray(p.output) ? p.output : [];
+
+    // 1. Call Stack (Left vertical stack of 3D blocks)
+    const stackX = -2.25;
+    const stackBase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 0.12, 0.72),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.2 })
+    );
+    stackBase.position.set(stackX, -1.05, 0);
+    this.group.add(stackBase);
+
+    callStack.forEach((frame, idx) => {
+      const y = -0.72 + idx * 0.44;
+      const isTop = idx === callStack.length - 1;
+      const block = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.34, 0.54),
+        new THREE.MeshStandardMaterial({
+          color: isTop ? 0x3b82f6 : 0x60a5fa,
+          roughness: 0.28,
+          metalness: 0.25
+        })
+      );
+      block.position.set(stackX, y, 0);
+      block.scale.set(0.5, 0.5, 0.5);
+      block.userData.targetScale = isTop ? 1.06 : 0.96;
+      this.group.add(block);
+    });
+    const stackLabel = this.createLabelSprite('Call Stack', `${callStack.length} frame(s)`, activeFlow.includes('stack'));
+    if (stackLabel) {
+      stackLabel.position.set(stackX, 1.48, 0);
+      stackLabel.scale.multiplyScalar(0.62);
+      this.group.add(stackLabel);
+    }
+
+    // 2. Web APIs (Top-Right external processing area)
+    const webX = 2.15;
+    const webY = 0.85;
+    const webTray = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.68, 0.14, 6),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 })
+    );
+    webTray.position.set(webX, webY - 0.34, 0);
+    this.group.add(webTray);
+
+    webApis.forEach((api, idx) => {
+      const angle = (idx / Math.max(webApis.length, 1)) * Math.PI * 2;
+      const orb = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.25, metalness: 0.3 })
+      );
+      orb.position.set(
+        webX + (webApis.length > 1 ? Math.cos(angle) * 0.3 : 0),
+        webY,
+        webApis.length > 1 ? Math.sin(angle) * 0.3 : 0
+      );
+      orb.userData.targetScale = 1.05;
+      this.group.add(orb);
+    });
+    const webLabel = this.createLabelSprite('Web APIs', `${webApis.length} active`, activeFlow.includes('webapi'));
+    if (webLabel) {
+      webLabel.position.set(webX, 1.55, 0);
+      webLabel.scale.multiplyScalar(0.6);
+      this.group.add(webLabel);
+    }
+
+    // 3. Central Event Loop Controller (color-coded by waiting/running/paused/completed)
+    const loopColorMap = {
+      waiting: 0x64748b,
+      running: 0x8b5cf6,
+      paused: 0xf59e0b,
+      completed: 0x10b981
+    };
+    const loopColor = loopColorMap[status] || 0x8b5cf6;
+    const loopCenter = new THREE.Vector3(0, 0.12, 0);
+    const loopRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.68, 0.095, 14, 36),
+      new THREE.MeshStandardMaterial({ color: loopColor, roughness: 0.22, metalness: 0.38 })
+    );
+    loopRing.position.copy(loopCenter);
+    loopRing.rotation.x = Math.PI / 2.6;
+    loopRing.scale.set(0.6, 0.6, 0.6);
+    loopRing.userData.targetScale = status === 'running' ? 1.12 : 1.0;
+    this.group.add(loopRing);
+
+    const loopCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 18, 18),
+      new THREE.MeshStandardMaterial({ color: loopColor, roughness: 0.25, metalness: 0.3 })
+    );
+    loopCore.position.copy(loopCenter);
+    this.group.add(loopCore);
+
+    const loopLabel = this.createLabelSprite('Event Loop', `${status.toUpperCase()} · ${output.length} out`, status === 'running' || status === 'completed');
+    if (loopLabel) {
+      loopLabel.position.set(0, 1.18, 0);
+      loopLabel.scale.multiplyScalar(0.62);
+      this.group.add(loopLabel);
+    }
+
+    // 4. Microtask Queue (Bottom-Center high-priority purple nodes)
+    const microY = -0.95;
+    microtasks.forEach((mt, idx) => {
+      const x = -0.65 + idx * 0.44;
+      const node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 14, 14),
+        new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.25, metalness: 0.25 })
+      );
+      node.position.set(x, microY, 0.35);
+      node.scale.set(0.55, 0.55, 0.55);
+      node.userData.targetScale = 1.08;
+      this.group.add(node);
+    });
+    const microLabel = this.createLabelSprite('Microtask Queue', `${microtasks.length} priority`, activeFlow.includes('microtask'));
+    if (microLabel) {
+      microLabel.position.set(0, -1.52, 0.35);
+      microLabel.scale.multiplyScalar(0.58);
+      this.group.add(microLabel);
+    }
+
+    // 5. Task Queue (Bottom-Right amber cubes)
+    const taskX = 2.15;
+    const taskY = -0.82;
+    tasks.forEach((tk, idx) => {
+      const x = taskX - 0.35 + idx * 0.42;
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.32, 0.32),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.22 })
+      );
+      cube.position.set(x, taskY, 0);
+      cube.scale.set(0.55, 0.55, 0.55);
+      cube.userData.targetScale = 1.05;
+      this.group.add(cube);
+    });
+    const taskLabel = this.createLabelSprite('Task Queue', `${tasks.length} queued`, activeFlow.includes('task'));
+    if (taskLabel) {
+      taskLabel.position.set(taskX, -1.42, 0);
+      taskLabel.scale.multiplyScalar(0.58);
+      this.group.add(taskLabel);
+    }
+
+    // 6. Flow Connector Lines
+    const connectors = [
+      { pts: [new THREE.Vector3(stackX + 0.5, 0.15, 0), new THREE.Vector3(-0.72, 0.15, 0)], active: activeFlow.includes('stack'), color: 0x60a5fa },
+      { pts: [new THREE.Vector3(0.72, 0.28, 0), new THREE.Vector3(webX - 0.55, webY - 0.1, 0)], active: activeFlow.includes('webapi'), color: 0x06b6d4 },
+      { pts: [new THREE.Vector3(0, -0.32, 0.12), new THREE.Vector3(0, microY + 0.24, 0.35)], active: activeFlow.includes('microtask'), color: 0xa855f7 },
+      { pts: [new THREE.Vector3(0.68, -0.1, 0), new THREE.Vector3(taskX - 0.55, taskY + 0.15, 0)], active: activeFlow.includes('task'), color: 0xf59e0b }
+    ];
+    connectors.forEach((c) => {
+      const geo = new THREE.BufferGeometry().setFromPoints(c.pts);
+      this.group.add(new THREE.Line(
+        geo,
+        new THREE.LineBasicMaterial({ color: c.color, transparent: true, opacity: c.active ? 0.98 : 0.38 })
+      ));
+    });
+
+    if (this.camera) {
+      this.camera.position.set(0, 0.35, 5.8);
+      this.camera.lookAt(0, 0, 0);
+    }
+  }
+
+  renderIteratorScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.2;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const mode = String(p.mode || 'custom');
+    const sourceItems = Array.isArray(p.sourceItems) && p.sourceItems.length > 0 ? p.sourceItems.slice(0, 6) : ['cube', 'orb', 'cone', 'ring'];
+    const emitted = Array.isArray(p.emitted) ? p.emitted.slice(0, 6) : [];
+    const done = Boolean(p.done);
+    const status = String(p.status || (done ? 'completed' : (emitted.length > 0 ? 'suspended' : 'ready')));
+    const currentValue = p.currentValue ?? null;
+
+    // 1. Left Column: Iterable Source Queue
+    const srcX = -2.15;
+    sourceItems.forEach((item, idx) => {
+      const y = 0.9 - idx * 0.56;
+      const consumed = idx < emitted.length;
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.36, 0.42),
+        new THREE.MeshStandardMaterial({
+          color: consumed ? 0x475569 : 0x3b82f6,
+          roughness: 0.35,
+          metalness: 0.25,
+          transparent: consumed,
+          opacity: consumed ? 0.45 : 1.0
+        })
+      );
+      cube.position.set(srcX, y, 0);
+      this.group.add(cube);
+    });
+
+    const srcSprite = this.createLabelSprite('Iterable Source', `${sourceItems.length} items`, false);
+    if (srcSprite) {
+      srcSprite.position.set(srcX, 1.55, 0);
+      srcSprite.scale.multiplyScalar(0.64);
+      this.group.add(srcSprite);
+    }
+
+    // 2. Center Hub: Iterator / Generator Engine + Pause/Resume/Done Halo
+    const hubPos = new THREE.Vector3(0, 0.15, 0);
+    const hubColor = done ? 0x10b981 : (mode === 'async' ? 0x06b6d4 : (status === 'suspended' ? 0xf59e0b : 0x8b5cf6));
+    const hubMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.58, 0.38, 8),
+      new THREE.MeshStandardMaterial({
+        color: hubColor,
+        roughness: 0.26,
+        metalness: 0.32
+      })
+    );
+    hubMesh.position.copy(hubPos);
+    hubMesh.scale.set(0.55, 0.55, 0.55);
+    hubMesh.userData.targetScale = done ? 1.05 : 1.12;
+    this.group.add(hubMesh);
+
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.76, 0.045, 10, 32),
+      new THREE.MeshStandardMaterial({
+        color: hubColor,
+        roughness: 0.2,
+        metalness: 0.35
+      })
+    );
+    halo.rotation.x = Math.PI / 2.2;
+    halo.position.copy(hubPos);
+    this.group.add(halo);
+
+    const modeTitle = mode === 'generator'
+      ? 'Generator (function*)'
+      : (mode === 'delegate' ? 'Generator (yield*)' : (mode === 'async' ? 'Async Iterator' : 'Iterator (next())'));
+    const hubSprite = this.createLabelSprite(modeTitle, `status: ${status} · done: ${done}`, !done);
+    if (hubSprite) {
+      hubSprite.position.set(0, hubPos.y + 0.72, 0);
+      hubSprite.scale.multiplyScalar(0.68);
+      this.group.add(hubSprite);
+    }
+
+    // Optional yield* Sub-Generator Delegation Node above center when in delegate mode
+    if (mode === 'delegate') {
+      const subPos = new THREE.Vector3(0, 1.45, 0);
+      const subNode = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.28, 0),
+        new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.25, metalness: 0.3 })
+      );
+      subNode.position.copy(subPos);
+      this.group.add(subNode);
+
+      const subLine = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, hubPos.y + 0.25, 0),
+        new THREE.Vector3(0, subPos.y - 0.25, 0)
+      ]);
+      this.group.add(new THREE.Line(subLine, new THREE.LineBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.85 })));
+
+      const subSprite = this.createLabelSprite('yield* Sub-Generator', 'Delegated stream', true);
+      if (subSprite) {
+        subSprite.position.set(0, subPos.y + 0.44, 0);
+        subSprite.scale.multiplyScalar(0.58);
+        this.group.add(subSprite);
+      }
+    }
+
+    // 3. Right Column: Emitted { value, done } Output Stage
+    const outX = 2.15;
+    if (emitted.length === 0) {
+      const placeholder = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.45, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x334155, wireframe: true })
+      );
+      placeholder.position.set(outX, 0.15, 0);
+      this.group.add(placeholder);
+    } else {
+      emitted.forEach((val, idx) => {
+        const y = 0.9 - idx * 0.56;
+        const isLatest = idx === emitted.length - 1;
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(isLatest ? 0.48 : 0.4, isLatest ? 0.4 : 0.34, isLatest ? 0.48 : 0.4),
+          new THREE.MeshStandardMaterial({
+            color: isLatest ? (done ? 0x10b981 : 0x22d3ee) : 0x6366f1,
+            roughness: 0.28,
+            metalness: 0.25
+          })
+        );
+        block.position.set(outX, y, 0);
+        block.scale.set(0.5, 0.5, 0.5);
+        block.userData.targetScale = isLatest ? 1.15 : 1.0;
+        this.group.add(block);
+      });
+    }
+
+    const outLabel = currentValue !== null ? `value: ${currentValue}` : (done ? 'value: undefined' : 'Waiting for next()');
+    const outSprite = this.createLabelSprite(`{ done: ${done} }`, outLabel, emitted.length > 0);
+    if (outSprite) {
+      outSprite.position.set(outX, 1.55, 0);
+      outSprite.scale.multiplyScalar(0.64);
+      this.group.add(outSprite);
+    }
+
+    // 4. Flow Connectors: Source -> Hub -> Output
+    const leftLine = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(srcX + 0.3, 0.15, 0),
+      new THREE.Vector3(-0.62, 0.15, 0)
+    ]);
+    this.group.add(new THREE.Line(leftLine, new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.85 })));
+
+    const rightLine = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.62, 0.15, 0),
+      new THREE.Vector3(outX - 0.3, 0.15, 0)
+    ]);
+    this.group.add(new THREE.Line(rightLine, new THREE.LineBasicMaterial({ color: done ? 0x10b981 : 0x22d3ee, transparent: true, opacity: 0.9 })));
+
+    if (this.camera) {
+      this.camera.position.set(0, 0.35, 5.7);
+      this.camera.lookAt(0, 0.2, 0);
+    }
+  }
+
+  renderProxyScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.16;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const isProxyMode = p.accessMode !== 'direct';
+    const activeTraps = Array.isArray(p.activeTraps) ? p.activeTraps : ['get', 'set', 'has', 'deleteProperty'];
+    const lastOp = String(p.lastOp || 'init');
+    const lastKey = String(p.lastKey || 'scale');
+    const lastBlocked = Boolean(p.lastBlocked);
+    const targetName = String(p.targetName || 'target');
+    const targetScale = Math.min(Math.max(Number(p.targetScale) || 1.0, 0.55), 1.65);
+
+    // 1. Central Target Object Cube
+    const targetPos = new THREE.Vector3(0, -0.35, 0);
+    const cubeSize = 0.52 + (targetScale - 0.55) * 0.2;
+    const targetMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize),
+      new THREE.MeshStandardMaterial({
+        color: lastBlocked ? 0xef4444 : 0x3b82f6,
+        roughness: 0.3,
+        metalness: 0.28
+      })
+    );
+    targetMesh.position.copy(targetPos);
+    targetMesh.scale.set(0.5, 0.5, 0.5);
+    targetMesh.userData.targetScale = 1.05;
+    this.group.add(targetMesh);
+
+    const targetSprite = this.createLabelSprite(`Target (${targetName})`, `key: ${lastKey}`, !isProxyMode);
+    if (targetSprite) {
+      targetSprite.position.set(0, targetPos.y - 0.72, 0);
+      targetSprite.scale.multiplyScalar(0.68);
+      this.group.add(targetSprite);
+    }
+
+    // 2. Transparent Protective Proxy Shell around Target
+    const shellSize = cubeSize + 0.42;
+    const proxyShell = new THREE.Mesh(
+      new THREE.BoxGeometry(shellSize, shellSize, shellSize),
+      new THREE.MeshStandardMaterial({
+        color: isProxyMode ? (lastBlocked ? 0xf59e0b : 0x06b6d4) : 0x64748b,
+        transparent: true,
+        opacity: isProxyMode ? 0.24 : 0.08,
+        roughness: 0.2,
+        metalness: 0.1
+      })
+    );
+    proxyShell.position.copy(targetPos);
+    this.group.add(proxyShell);
+
+    const proxyWire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(shellSize, shellSize, shellSize)),
+      new THREE.LineBasicMaterial({
+        color: isProxyMode ? (lastBlocked ? 0xf59e0b : 0x22d3ee) : 0x475569,
+        transparent: true,
+        opacity: isProxyMode ? 0.85 : 0.3
+      })
+    );
+    proxyWire.position.copy(targetPos);
+    this.group.add(proxyWire);
+
+    // 3. Reflect Execution Layer Ring (between Handler and Target)
+    const reflectPos = new THREE.Vector3(0, 0.48, 0);
+    const reflectActive = isProxyMode && !lastBlocked;
+    const reflectRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.055, 12, 32),
+      new THREE.MeshStandardMaterial({
+        color: reflectActive ? 0x10b981 : (lastBlocked ? 0xef4444 : 0x64748b),
+        roughness: 0.28,
+        metalness: 0.32
+      })
+    );
+    reflectRing.rotation.x = Math.PI / 2.2;
+    reflectRing.position.copy(reflectPos);
+    this.group.add(reflectRing);
+
+    const reflectSprite = this.createLabelSprite(
+      lastBlocked ? 'Reflect (Blocked)' : 'Reflect Layer',
+      reflectActive ? `Reflect.${lastOp === 'deleteProperty' ? 'deleteProperty' : (['get', 'set', 'has'].includes(lastOp) ? lastOp : 'get')}()` : 'Bypassed / Guarded',
+      reflectActive
+    );
+    if (reflectSprite) {
+      reflectSprite.position.set(1.42, reflectPos.y, 0);
+      reflectSprite.scale.multiplyScalar(0.62);
+      this.group.add(reflectSprite);
+    }
+
+    // 4. Handler Control Node (top center)
+    const handlerPos = new THREE.Vector3(0, 1.38, 0);
+    const handlerMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.52, 0.52, 0.28, 6),
+      new THREE.MeshStandardMaterial({
+        color: isProxyMode ? 0x8b5cf6 : 0x475569,
+        roughness: 0.3,
+        metalness: 0.3
+      })
+    );
+    handlerMesh.position.copy(handlerPos);
+    handlerMesh.scale.set(0.55, 0.55, 0.55);
+    handlerMesh.userData.targetScale = isProxyMode ? 1.08 : 0.92;
+    this.group.add(handlerMesh);
+
+    const handlerSprite = this.createLabelSprite('Handler', isProxyMode ? `${activeTraps.length} traps active` : 'Bypassed (Direct)', isProxyMode);
+    if (handlerSprite) {
+      handlerSprite.position.set(0, handlerPos.y + 0.44, 0);
+      handlerSprite.scale.multiplyScalar(0.68);
+      this.group.add(handlerSprite);
+    }
+
+    // 5. Interactive Trap Nodes (get, set, has, deleteProperty) flanking Handler
+    const trapNames = ['get', 'set', 'has', 'deleteProperty'];
+    const trapOffsets = [-1.95, -0.95, 0.95, 1.95];
+    trapNames.forEach((trName, idx) => {
+      const enabled = isProxyMode && activeTraps.includes(trName);
+      const isCurrent = isProxyMode && lastOp === trName;
+      const x = trapOffsets[idx];
+      const y = 1.02;
+      const node = new THREE.Mesh(
+        new THREE.OctahedronGeometry(isCurrent ? 0.22 : 0.16, 0),
+        new THREE.MeshStandardMaterial({
+          color: isCurrent ? (lastBlocked ? 0xef4444 : 0xf59e0b) : (enabled ? 0x38bdf8 : 0x475569),
+          roughness: 0.25,
+          metalness: 0.3
+        })
+      );
+      node.position.set(x, y, 0);
+      node.scale.set(0.5, 0.5, 0.5);
+      node.userData.targetScale = isCurrent ? 1.2 : 1.0;
+      this.group.add(node);
+
+      // Connect trap node to Handler
+      const tLineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(x, y, 0),
+        new THREE.Vector3(0, handlerPos.y, 0)
+      ]);
+      this.group.add(
+        new THREE.Line(
+          tLineGeo,
+          new THREE.LineBasicMaterial({
+            color: isCurrent ? 0xf59e0b : (enabled ? 0x6366f1 : 0x475569),
+            transparent: true,
+            opacity: isCurrent ? 0.95 : (enabled ? 0.55 : 0.22)
+          })
+        )
+      );
+
+      const tSprite = this.createLabelSprite(trName === 'deleteProperty' ? 'delete' : trName, enabled ? 'ON' : 'OFF', isCurrent);
+      if (tSprite) {
+        tSprite.position.set(x, y - 0.38, 0);
+        tSprite.scale.multiplyScalar(0.54);
+        this.group.add(tSprite);
+      }
+    });
+
+    // 6. Vertical Execution Flow Spine: Handler -> Reflect -> Target
+    const spineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, handlerPos.y - 0.16, 0),
+      new THREE.Vector3(0, reflectPos.y, 0),
+      new THREE.Vector3(0, targetPos.y + shellSize * 0.5, 0)
+    ]);
+    this.group.add(
+      new THREE.Line(
+        spineGeo,
+        new THREE.LineBasicMaterial({
+          color: lastBlocked ? 0xef4444 : (isProxyMode ? 0x10b981 : 0x64748b),
+          transparent: true,
+          opacity: isProxyMode ? 0.92 : 0.35
+        })
+      )
+    );
+
+    if (this.camera) {
+      this.camera.position.set(0, 0.4, 5.6);
+      this.camera.lookAt(0, 0.25, 0);
+    }
+  }
+
+  renderPrototypeScene(payload = {}) {
+    if (!THREE || !this.group) return;
+    this.clearGroup();
+    this.group.position.set(0, 0, 0);
+    this.autoSpin = false;
+    this.targetRotY = 0.14;
+    this.targetRotX = 0.22;
+
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const protoName = String(p.protoName || (p.pattern === 'constructor' ? 'SceneEntity.prototype' : 'shapeProto'));
+    const selectedVar = p.selectedVar ?? null;
+    const lastAction = String(p.lastAction || 'sync');
+    const rawChildren = Array.isArray(p.children) ? p.children.slice(0, 5) : [];
+    const protoOwnCount = Array.isArray(p.protoOwnProps)
+      ? p.protoOwnProps.length
+      : (p.protoProps && typeof p.protoProps === 'object' ? Object.keys(p.protoProps).length + 1 : 2);
+
+    // 1. Top Level: Object.prototype -> null terminal ring
+    const rootPos = new THREE.Vector3(0, 1.55, 0);
+    const rootRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.06, 12, 28),
+      new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        roughness: 0.4,
+        metalness: 0.35
+      })
+    );
+    rootRing.rotation.x = Math.PI / 2.2;
+    rootRing.position.copy(rootPos);
+    this.group.add(rootRing);
+
+    const rootSprite = this.createLabelSprite('Object.prototype -> null', 'Chain Root', false);
+    if (rootSprite) {
+      rootSprite.position.set(0, rootPos.y + 0.42, 0);
+      rootSprite.scale.multiplyScalar(0.64);
+      this.group.add(rootSprite);
+    }
+
+    // 2. Middle Level: Parent Prototype Hub
+    const protoPos = new THREE.Vector3(0, 0.42, 0);
+    const protoHighlight = lastAction === 'set-proto' || lastAction === 'lookup' || lastAction === 'pattern';
+    const protoHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, 0.34, 6),
+      new THREE.MeshStandardMaterial({
+        color: protoHighlight ? 0x8b5cf6 : 0x6366f1,
+        roughness: 0.28,
+        metalness: 0.32
+      })
+    );
+    protoHub.position.copy(protoPos);
+    protoHub.scale.set(0.55, 0.55, 0.55);
+    protoHub.userData.targetScale = protoHighlight ? 1.12 : 1.0;
+    this.group.add(protoHub);
+
+    const protoSprite = this.createLabelSprite(protoName, `${protoOwnCount} shared members`, protoHighlight);
+    if (protoSprite) {
+      protoSprite.position.set(0, protoPos.y + 0.46, 0);
+      protoSprite.scale.multiplyScalar(0.7);
+      this.group.add(protoSprite);
+    }
+
+    // Connector: Parent Prototype -> Object.prototype
+    const upGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, protoPos.y + 0.18, 0),
+      new THREE.Vector3(0, rootPos.y - 0.12, 0)
+    ]);
+    this.group.add(
+      new THREE.Line(
+        upGeo,
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.78 })
+      )
+    );
+
+    // 3. Bottom Level: Child Objects with Own Props & Override Indicators
+    const count = rawChildren.length;
+    const spacing = count > 3 ? 1.32 : 1.65;
+    const startX = count > 0 ? -((count - 1) * spacing) / 2 : 0;
+
+    rawChildren.forEach((child, idx) => {
+      const name = String(child?.varName || child?.name || `obj${idx + 1}`);
+      const isSelected = name === selectedVar;
+      const hasOverride = Boolean(child?.hasOverriddenMethod);
+      const scaleNum = Math.min(Math.max(Number(child?.scale) || 1, 0.65), 1.65);
+      const ownCount = Array.isArray(child?.ownProps)
+        ? child.ownProps.length
+        : (child?.ownProps && typeof child.ownProps === 'object' ? Object.keys(child.ownProps).length : 2);
+
+      const x = startX + idx * spacing;
+      const y = -0.95;
+      const childPos = new THREE.Vector3(x, y, 0);
+
+      const cubeSize = 0.44 + (scaleNum - 0.65) * 0.18;
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize),
+        new THREE.MeshStandardMaterial({
+          color: hasOverride ? 0xf59e0b : (isSelected ? 0x06b6d4 : 0x3b82f6),
+          roughness: 0.3,
+          metalness: 0.25
+        })
+      );
+      mesh.position.copy(childPos);
+      mesh.scale.set(0.45, 0.45, 0.45);
+      mesh.userData.targetScale = isSelected ? 1.18 : 1.0;
+      this.group.add(mesh);
+
+      // Small orbital satellites representing own properties
+      const dotCount = Math.min(Math.max(ownCount, 1), 4);
+      for (let d = 0; d < dotCount; d++) {
+        const angle = (d / dotCount) * Math.PI * 2;
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 10, 10),
+          new THREE.MeshStandardMaterial({
+            color: hasOverride && d === 0 ? 0xfbbf24 : 0x38bdf8,
+            roughness: 0.25,
+            metalness: 0.2
+          })
+        );
+        dot.position.set(
+          x + Math.cos(angle) * (cubeSize * 0.78),
+          y + 0.08,
+          Math.sin(angle) * (cubeSize * 0.78)
+        );
+        this.group.add(dot);
+      }
+
+      // Prototype chain connector line (Child -> Parent Prototype)
+      const linkGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(x, y + cubeSize * 0.55, 0),
+        new THREE.Vector3(0, protoPos.y - 0.18, 0)
+      ]);
+      this.group.add(
+        new THREE.Line(
+          linkGeo,
+          new THREE.LineBasicMaterial({
+            color: hasOverride ? 0xf59e0b : (isSelected ? 0x22d3ee : 0x818cf8),
+            transparent: true,
+            opacity: isSelected ? 0.95 : 0.62
+          })
+        )
+      );
+
+      const subText = hasOverride ? `Own:${ownCount} · Override` : `Own:${ownCount} · Inherited`;
+      const sprite = this.createLabelSprite(name, subText, isSelected || hasOverride);
+      if (sprite) {
+        sprite.position.set(x, y - 0.56, 0);
+        sprite.scale.multiplyScalar(0.66);
+        this.group.add(sprite);
+      }
+    });
+
+    if (this.camera) {
+      this.camera.position.set(0, 0.35, 5.4);
+      this.camera.lookAt(0, 0.1, 0);
     }
   }
 
