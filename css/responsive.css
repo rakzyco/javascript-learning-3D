@@ -1,8 +1,160 @@
 /* ==========================================================================
-   JS3D Studio — Responsive Stylesheet (Desktop, Tablet, Mobile)
+   JS3D Studio — Complete Responsive Stylesheet
+   Covers 320px (iPhone SE) through 1920px+ (Desktop), Portrait & Landscape,
+   Dark & Light themes, EN & KM typography, and iOS Safari safe areas.
    ========================================================================== */
 
-/* Large Tablets & Compact Laptops */
+/* ---------- 1. Global Fluid Containment & Flex/Grid Overflow Guards ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+svg,
+canvas,
+video,
+iframe {
+  max-width: 100%;
+}
+
+/* Prevent flex and grid children from forcing horizontal page expansion */
+.app-shell,
+.main-wrapper,
+.main-content,
+.view-section,
+.card,
+.topbar-left,
+.page-heading,
+.lessons-workspace,
+.curriculum-sidebar,
+.lesson-detail,
+.lesson-card,
+.lesson-section,
+.interactive-workbench,
+.editor-panel,
+.preview-panel,
+.console-panel,
+.topic-guide-card,
+.practice-card,
+.practice-workspace,
+.pg-live-workspace,
+.playground-shell,
+.array-viz-root,
+.obj-viz-root,
+.str-viz-root,
+.num-viz-root,
+.date-viz-root,
+.rx-viz-root,
+.json-viz-root,
+.ms-viz-root,
+.wk-viz-root,
+.cls-viz-root,
+.proto-viz-root,
+.proxy-viz-root,
+.iter-viz-root,
+.evloop-viz-root,
+.worker-viz-root,
+.dom-viz-root,
+.css-viz-root,
+.three-viz-root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Internal horizontal scroll for code blocks and tables — never page-level overflow */
+pre,
+.code-block,
+.syntax-block,
+.console-output,
+.three-viz-code,
+.css-viz-code,
+.dom-viz-code {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.console-output,
+.lesson-explanation,
+.khmer-note,
+.mistake-card,
+.topic-guide-card p,
+.practice-card p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.table-scroll-wrap,
+.lesson-detail table {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lesson-detail table {
+  display: block;
+}
+
+/* Three.js canvas containment */
+.lesson-three-canvas-host,
+#lesson-three-canvas-host,
+#pg-three-canvas-host,
+.pg-canvas-host,
+.three-canvas-host {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.lesson-three-canvas-host canvas,
+#lesson-three-canvas-host canvas,
+#pg-three-canvas-host canvas,
+.pg-canvas-host canvas,
+.three-canvas-host canvas {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Preserve visible keyboard focus rings across all interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* iOS Safari Safe Area Support */
+@supports (padding: max(0px)) {
+  .topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .sidebar {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .main-content {
+    padding-bottom: max(28px, calc(24px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .toast {
+    bottom: max(12px, calc(10px + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* ---------- 2. Large Tablets & Compact Laptops (<= 1120px) ---------- */
 @media (max-width: 1120px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -24,16 +176,51 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .playground-shell {
-    grid-template-columns: 1fr;
+  .playground-shell,
+  .pg-live-workspace {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Tablets & Mobile Drawer Navigation */
+/* ---------- 3. Small Desktop / Landscape Tablet (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+  .lessons-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .curriculum-sidebar {
+    position: static;
+    max-height: 320px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .interactive-workbench.with-3d.layout-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workbench-resizer {
+    display: none;
+  }
+
+  .evloop-viz-architecture-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .worker-viz-threads-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 4. Tablets & Slide-In Mobile Drawer (<= 900px) ---------- */
 @media (max-width: 900px) {
   .sidebar {
-    width: min(var(--sidebar-width), 86vw);
-    max-width: 86vw;
+    width: min(var(--sidebar-width), 84vw);
+    max-width: 84vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     transform: translateX(-100%);
     box-shadow: var(--shadow-lg);
     transition: transform var(--transition-base), var(--transition-theme);
@@ -45,7 +232,7 @@
   }
 
   .app-shell.sidebar-collapsed .sidebar {
-    width: min(var(--sidebar-width), 86vw);
+    width: min(var(--sidebar-width), 84vw);
   }
 
   .app-shell.sidebar-collapsed .brand,
@@ -98,31 +285,101 @@
   .main-wrapper,
   .app-shell.sidebar-collapsed .main-wrapper {
     margin-left: 0;
+    width: 100%;
   }
 
   .topbar {
-    padding: 0 16px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
   }
 
   .main-content {
-    padding: 18px 16px 32px;
+    padding: 16px 14px max(32px, calc(24px + env(safe-area-inset-bottom, 0px)));
   }
 
   .dashboard-two-col,
   .settings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Mobile Devices */
+/* ---------- 5. Tablet Portrait (<= 768px) ---------- */
+@media (max-width: 768px) {
+  .lessons-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .lesson-search-wrap {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .terms-grid,
+  .mistake-compare,
+  .topic-guide-grid,
+  .array-viz-compare,
+  .date-viz-clock-grid,
+  .rx-viz-two-col,
+  .json-viz-grid,
+  .ms-viz-diff-grid,
+  .wk-viz-compare-grid,
+  .wk-viz-diff-grid,
+  .cls-viz-diff-grid,
+  .proto-viz-diff-grid,
+  .proxy-viz-panels-grid,
+  .proxy-viz-diff-grid,
+  .iter-viz-panels-grid,
+  .iter-viz-diff-grid,
+  .evloop-viz-info-grid,
+  .evloop-viz-diff-grid,
+  .worker-viz-stats-grid,
+  .dom-viz-grid,
+  .css-viz-grid,
+  .three-viz-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-header,
+  .editor-toolbar,
+  .workbench-header,
+  .stepper-header,
+  .practice-modal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .workbench-layout-toggle {
+    flex-wrap: wrap;
+  }
+
+  .lesson-three-canvas-host,
+  #lesson-three-canvas-host {
+    min-height: 250px;
+    height: 270px;
+  }
+
+  .pg-canvas-host,
+  #pg-three-canvas-host {
+    min-height: 260px;
+    height: 300px;
+  }
+}
+
+/* ---------- 6. Mobile Devices (<= 600px) ---------- */
 @media (max-width: 600px) {
   .topbar {
-    padding: 0 12px;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
     gap: 8px;
   }
 
   .page-title {
-    font-size: 1.04rem;
+    font-size: clamp(0.95rem, 3.8vw, 1.06rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .page-subtitle {
@@ -130,23 +387,24 @@
   }
 
   .main-content {
-    padding: 14px 12px 28px;
+    padding: 14px 12px max(28px, calc(20px + env(safe-area-inset-bottom, 0px)));
   }
 
   .card {
-    padding: 16px;
+    padding: 14px;
   }
 
   .welcome-title {
-    font-size: 1.28rem;
+    font-size: clamp(1.15rem, 5vw, 1.32rem);
   }
 
   .welcome-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .welcome-actions .btn {
-    flex: 1 1 auto;
+    flex: 1 1 140px;
     justify-content: center;
   }
 
@@ -170,8 +428,14 @@
   .category-grid,
   .lessons-grid,
   .practice-grid,
-  .option-cards {
-    grid-template-columns: 1fr;
+  .option-cards,
+  .obj-props-grid,
+  .obj-list-grid,
+  .wk-viz-items-grid,
+  .cls-viz-items-grid,
+  .proto-viz-items-grid,
+  .evloop-viz-architecture-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .activity-item {
@@ -186,12 +450,297 @@
   .toast {
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    max-width: calc(100vw - 24px);
     text-align: center;
   }
 }
 
-/* Respect System Reduced Motion */
+/* ---------- 7. Large & Modern Phones (<= 480px: 414px, 390px) ---------- */
+@media (max-width: 480px) {
+  .xyz-sliders,
+  .pg-transform-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .curriculum-sidebar {
+    max-height: 260px;
+  }
+
+  /* Touch-friendly visualizer controls & inputs */
+  .iter-viz-input,
+  .array-viz-input,
+  .obj-viz-input,
+  .str-viz-input,
+  .rx-viz-input,
+  .dom-viz-input,
+  .css-viz-input,
+  .three-viz-input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dom-viz-tabs,
+  .css-viz-tabs,
+  .three-viz-tabs,
+  .dom-viz-btn-row,
+  .css-viz-btn-row,
+  .three-viz-btn-row,
+  .array-viz-controls,
+  .obj-viz-controls,
+  .str-viz-controls,
+  .num-viz-controls,
+  .date-viz-controls,
+  .rx-viz-controls,
+  .json-viz-controls,
+  .ms-viz-controls,
+  .wk-viz-controls,
+  .cls-viz-controls,
+  .proto-viz-controls,
+  .proxy-viz-controls,
+  .iter-viz-controls,
+  .evloop-viz-controls,
+  .worker-viz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    min-height: 32px;
+    touch-action: pan-y;
+  }
+
+  /* Code Editor internal horizontal scroll without breaking page width */
+  .code-editor-shell {
+    grid-template-columns: 32px minmax(0, 1fr);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .code-textarea,
+  .code-highlight {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .editor-actions,
+  .lesson-nav-footer,
+  .practice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .editor-actions .btn,
+  .lesson-nav-footer .btn,
+  .practice-actions .btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  /* Modals & Dialogs fit cleanly on phones */
+  .modal-content,
+  .practice-modal-dialog,
+  [role="dialog"] > div {
+    width: calc(100vw - 20px);
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .bar-chart {
+    gap: 4px;
+  }
+
+  .bar-chart .bar-label {
+    font-size: 0.68rem;
+  }
+
+  .lesson-three-canvas-host,
+  #lesson-three-canvas-host {
+    min-height: 220px;
+    height: 240px;
+  }
+
+  .pg-canvas-host,
+  #pg-three-canvas-host {
+    min-height: 230px;
+    height: 250px;
+  }
+}
+
+/* ---------- 8. Small Smartphones — iPhone 7 (375px) & Small Android (360px) ---------- */
+@media (max-width: 375px) {
+  :root {
+    --topbar-height: 58px;
+  }
+
+  .topbar {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    padding: 5px 8px;
+    font-size: 0.75rem;
+    min-height: 34px;
+  }
+
+  .icon-btn,
+  .mobile-menu-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px;
+  }
+
+  .main-content {
+    padding: 12px 10px max(24px, calc(18px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .card,
+  .lesson-card,
+  .lesson-section,
+  .topic-guide-card,
+  .practice-card,
+  .dom-viz-root,
+  .css-viz-root,
+  .three-viz-root {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .dom-viz-panel,
+  .css-viz-panel,
+  .three-viz-panel {
+    padding: 10px;
+  }
+
+  .lesson-title {
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .dom-viz-tab-btn,
+  .css-viz-tab-btn,
+  .three-viz-tab-btn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    min-height: 34px;
+  }
+
+  .lesson-three-canvas-host,
+  #lesson-three-canvas-host {
+    min-height: 205px;
+    height: 220px;
+  }
+}
+
+/* ---------- 9. Very Small Phones — iPhone SE (<= 320px) ---------- */
+@media (max-width: 320px) {
+  :root {
+    --topbar-height: 54px;
+  }
+
+  .topbar {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    gap: 4px;
+  }
+
+  .page-title {
+    font-size: 0.88rem;
+  }
+
+  .lang-btn {
+    padding: 4px 6px;
+    font-size: 0.7rem;
+  }
+
+  .main-content {
+    padding: 10px 8px max(22px, calc(16px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  .card,
+  .lesson-card,
+  .lesson-section,
+  .topic-guide-card,
+  .practice-card,
+  .dom-viz-root,
+  .css-viz-root,
+  .three-viz-root {
+    padding: 10px;
+  }
+
+  .dom-viz-panel,
+  .css-viz-panel,
+  .three-viz-panel {
+    padding: 8px;
+  }
+
+  .code-editor-shell {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .code-textarea,
+  .code-highlight {
+    font-size: 0.74rem;
+  }
+
+  .btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .lesson-three-canvas-host,
+  #lesson-three-canvas-host,
+  .pg-canvas-host,
+  #pg-three-canvas-host {
+    min-height: 190px;
+    height: 200px;
+  }
+}
+
+/* ---------- 10. Small Phone Landscape Orientation (e.g., 568x320, 667x375) ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root {
+    --topbar-height: 50px;
+  }
+
+  .curriculum-sidebar {
+    max-height: 180px;
+  }
+
+  .lesson-three-canvas-host,
+  #lesson-three-canvas-host,
+  .pg-canvas-host,
+  #pg-three-canvas-host {
+    min-height: 180px;
+    height: 210px;
+  }
+
+  .sidebar {
+    overflow-y: auto;
+  }
+}
+
+/* ---------- 11. Respect System Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .css-cube {
     animation: none;

@@ -103,3 +103,16 @@ JS3D Studio now organizes **59 total stages** across **4 independent learning tr
   - **DOM & Browser**: 12 / 12 stages unlocked (`dom-stage-01`–`dom-stage-12`)
   - **CSS & Animation**: 12 / 12 stages unlocked (`css-stage-01`–`css-stage-12`)
   - **Three.js 3D**: 15 / 15 stages unlocked (`three-stage-01`–`three-stage-15`)
+
+
+## Phase 4.4 — Complete Small-Screen & Mobile Responsive Optimization
+
+- **Supported Viewports (Portrait & Landscape):** Optimized from `320×568` (iPhone SE / very small phones), `360×640` (Small Android), `375×667` (iPhone 7), `390×844` (Modern iPhone), `414×896` (Large Phone), `768×1024` (Tablet), `1024×768` (Small Desktop / Landscape Tablet), `1366×768` (Desktop), through `1920×1080+` (Large Desktop).
+- **Fluid Containment & Breakpoints (`css/responsive.css`):**
+  - Enforces `box-sizing: border-box`, `min-width: 0`, and `max-width: 100%` across all flex/grid workspaces, cards, editors, console panels, and all 4-track visualizers without hiding overflow on `body`.
+  - Dedicated responsive breakpoints at `<= 1120px`, `<= 1024px`, `<= 900px` (slide-in drawer with `100dvh`), `<= 768px`, `<= 600px`, `<= 480px`, `<= 375px`, `<= 320px`, plus `@media (max-height: 480px) and (orientation: landscape)`.
+  - Internal horizontal scrolling for code editors, `<pre>` code blocks, and tables (`overflow-x: auto`) with `overflow-wrap: anywhere` on console logs and long Khmer/English text.
+  - iOS Safari safe-area support via `viewport-fit=cover` and `env(safe-area-inset-*)` while preserving full pinch-to-zoom accessibility and `:focus-visible` keyboard focus rings.
+- **Responsive Three.js Canvas (`js/three-preview.js`):**
+  - Replaces the old `280px`/`260px` minimum width floor with dynamic container sizing (`Math.max(clientWidth, 160)` and `width: 100%; max-width: 100%`) so the WebGL canvas never overflows `320px` viewports.
+  - Listens to `ResizeObserver`, `window.resize`, and `window.orientationchange` (cleaned up in `dispose()`) and caps mobile `devicePixelRatio` at `1.5` on viewports `<= 480px` while preserving the single shared `WebGLRenderer`.

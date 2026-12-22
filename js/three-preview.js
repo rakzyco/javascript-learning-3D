@@ -35,6 +35,7 @@ export class LessonThreeStage {
     this.axesHelper = null;
     this.rafId = null;
     this.resizeObserver = null;
+    this._boundWindowResize = null;
     this.isDragging = false;
     this.prevPointer = { x: 0, y: 0 };
     this.targetRotY = 0.55;
@@ -54,8 +55,8 @@ export class LessonThreeStage {
 
     this.container.innerHTML = '';
 
-    const width = Math.max(this.container.clientWidth, 280);
-    const height = Math.max(this.container.clientHeight, 300);
+    const width = Math.max(this.container.clientWidth, 160);
+    const height = Math.max(this.container.clientHeight, 200);
 
     this.scene = new three.Scene();
     this.syncThemeBackground();
@@ -63,9 +64,13 @@ export class LessonThreeStage {
     this.camera = new three.PerspectiveCamera(45, width / height, 0.1, 100);
     this.updateCameraPosition();
 
-    this.renderer = new three.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(width, height);
+    this.renderer = new three.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(this.getOptimalPixelRatio());
+    this.renderer.setSize(width, height, false);
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.renderer.domElement.style.maxWidth = '100%';
+    this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.touchAction = 'none';
     this.container.appendChild(this.renderer.domElement);
 
@@ -107,13 +112,7 @@ export class LessonThreeStage {
     this.container = newContainer;
     this.container.innerHTML = '';
     this.container.appendChild(this.renderer.domElement);
-    const w = Math.max(this.container.clientWidth, 260);
-    const h = Math.max(this.container.clientHeight, 260);
-    if (this.camera) {
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-    }
-    this.renderer.setSize(w, h);
+    this.handleContainerResize();
     this.bindResize();
     return true;
   }
@@ -2861,17 +2860,45 @@ export class LessonThreeStage {
     );
   }
 
+  getOptimalPixelRatio() {
+    if (typeof window === 'undefined') return 1;
+    const dpr = window.devicePixelRatio || 1;
+    return window.innerWidth <= 480 ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+  }
+
+  handleContainerResize() {
+    if (this.disposed || !this.renderer || !this.camera || !this.container) return;
+    const rect = this.container.getBoundingClientRect();
+    const w = Math.max(Math.round(rect.width || this.container.clientWidth), 160);
+    const h = Math.max(Math.round(rect.height || this.container.clientHeight), 200);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(this.getOptimalPixelRatio());
+    this.renderer.setSize(w, h, false);
+  }
+
   bindResize() {
-    if (typeof ResizeObserver === 'undefined' || !this.container) return;
-    this.resizeObserver = new ResizeObserver(() => {
-      if (!this.renderer || !this.camera || !this.container) return;
-      const w = Math.max(this.container.clientWidth, 260);
-      const h = Math.max(this.container.clientHeight, 260);
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
-    });
-    this.resizeObserver.observe(this.container);
+    if (!this.container) return;
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    if (this._boundWindowResize && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this._boundWindowResize);
+      window.removeEventListener('orientationchange', this._boundWindowResize);
+    }
+
+    const onResize = () => this.handleContainerResize();
+    this._boundWindowResize = onResize;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(onResize);
+      this.resizeObserver.observe(this.container);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('orientationchange', onResize, { passive: true });
+    }
   }
 
   animate() {
@@ -2906,6 +2933,11 @@ export class LessonThreeStage {
     this.disposed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this.resizeObserver) this.resizeObserver.disconnect();
+    if (this._boundWindowResize && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this._boundWindowResize);
+      window.removeEventListener('orientationchange', this._boundWindowResize);
+      this._boundWindowResize = null;
+    }
     this.clearGroup();
     if (this.renderer) {
       this.renderer.dispose();
