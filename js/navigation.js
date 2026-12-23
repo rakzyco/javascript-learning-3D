@@ -39,12 +39,18 @@ const SECTION_META = {
   playground: { titleKey: 'nav.playground', subtitleKey: 'topbar.playgroundSubtitle' },
   practice: { titleKey: 'nav.practice', subtitleKey: 'topbar.practiceSubtitle' },
   progress: { titleKey: 'nav.progress', subtitleKey: 'topbar.progressSubtitle' },
-  settings: { titleKey: 'nav.settings', subtitleKey: 'topbar.settingsSubtitle' }
+  settings: { titleKey: 'nav.settings', subtitleKey: 'topbar.settingsSubtitle' },
+  account: { titleKey: 'nav.account', subtitleKey: 'topbar.accountSubtitle' }
 };
 
 let activeSection = 'dashboard';
 let onNavigateCallback = null;
+let routeGuardFn = null;
 let lastAppliedRouteKey = 'dashboard';
+
+export function setRouteGuard(guardFn) {
+  routeGuardFn = typeof guardFn === 'function' ? guardFn : null;
+}
 
 function buildRouteKey(section, lessonId = null) {
   return section === 'lessons' && lessonId ? `lessons/${lessonId}` : section;
@@ -61,6 +67,12 @@ export function getActiveSection() {
  *   #lessons/stage-03
  *   #playground
  */
+export function isAuthCallbackHash(rawHash = typeof window !== 'undefined' ? window.location.hash : '') {
+  const cleaned = String(rawHash || '').replace(/^#/, '');
+  if (!cleaned) return false;
+  return /(?:^|&)(?:access_token|refresh_token|provider_token|expires_in|token_type|error|error_code|error_description)=|(?:^|&)type=(?:recovery|signup|magiclink|invite|email_change)\b/i.test(cleaned);
+}
+
 export function parseLocationHash(rawHash = typeof window !== 'undefined' ? window.location.hash : '') {
   const cleaned = String(rawHash || '').replace(/^#\/?/, '').trim();
   if (!cleaned) {
@@ -124,6 +136,9 @@ export function updateTopbarMeta(section = activeSection) {
 
 export function navigateTo(section, { updateHash = true, replaceHash = false, lessonId = null, scrollTop = true } = {}) {
   if (!SECTION_META[section]) return;
+  if (typeof routeGuardFn === 'function' && routeGuardFn(section, { updateHash, replaceHash, lessonId }) === false) {
+    return;
+  }
   const currentParsed = parseLocationHash();
   const effectiveLessonId =
     section === 'lessons' && !lessonId && currentParsed.section === 'lessons' && currentParsed.lessonId
@@ -287,6 +302,7 @@ export function initNavigation(onNavigate) {
 
   // Support browser Back/Forward (popstate) and manual hash edits (hashchange) without duplicate handling
   const handleBrowserHistoryRoute = () => {
+    if (isAuthCallbackHash()) return;
     const parsed = parseLocationHash();
     if (!parsed.section && window.location.hash) return;
     const targetSection = parsed.section || 'dashboard';
@@ -305,6 +321,7 @@ export function initNavigation(onNavigate) {
   window.addEventListener('hashchange', handleBrowserHistoryRoute);
 
   // Restore direct route on initial load / page refresh (e.g., #lessons/stage-03)
+  // Preserve Supabase Auth callback / recovery hashes so supabase-js can parse them first.
   const initialRoute = parseLocationHash();
   if (initialRoute.section) {
     navigateTo(initialRoute.section, {
@@ -312,6 +329,9 @@ export function initNavigation(onNavigate) {
       lessonId: initialRoute.lessonId,
       scrollTop: false
     });
+  } else if (isAuthCallbackHash()) {
+    activeSection = 'dashboard';
+    updateTopbarMeta('dashboard');
   } else {
     activeSection = 'dashboard';
     syncLocationHash('dashboard', null, { replace: true });
