@@ -1,0 +1,2048 @@
+# COOZAI Learning Platform — Strict READ-ONLY Security & PostgreSQL/Supabase Review Prompt
+
+Please perform a strict READ-ONLY security, PostgreSQL, and Supabase Cloud compatibility review of the 5 files included below (Phase 5.0.2–5.0.4).
+
+Review Checklist:
+1. PostgreSQL / Supabase Cloud SQL syntax and migration idempotency (`001`, `002`, `003`).
+2. `SECURITY DEFINER`, `SET search_path = ''`, schema qualification, trigger caller identification (`current_setting('role', true)` vs `current_user`), and `REVOKE`/`GRANT` least privilege.
+3. Role separation (`profiles` vs `user_roles`), public signup forcing `student`, single-owner protection (`COOZAI`), and `suspended`/`disabled` account enforcement at the RLS layer.
+4. Rollback safety and Supabase Dashboard SQL Editor compatibility of `supabase/tests/001_security_rls_tests.sql` (`T01`–`T09`, including `BEGIN; ... ROLLBACK;` and line 69 temporary owner update).
+5. Coverage and accuracy of `supabase/tests/run_static_qa.mjs`.
+6. Report any real blocking bugs (with exact file name and line reference) before running STEP 4.2 on live Supabase Cloud. Do NOT rewrite everything unless a real defect exists.
+
+================================================================================
+INCLUDED FILES (5 FILES VERBATIM)
+================================================================================
+
+
+### 1. supabase/migrations/001_initial_schema.sql
+```sql
+-- ============================================================================
+-- COOZAI Learning Platform — Phase 5.0.2 (Security-Hardened)
+-- Migration 001: Initial Database Schema, Constraints, Indexes & Timestamps
+-- ============================================================================
+-- Tables created in `public` (10 core requested + 3 supporting catalog/audit):
+--   1.  profiles              (1:1 with auth.users; preferences + localStorage migration metadata)
+--   2.  user_roles            (Strictly separated role table: student | admin | owner)
+--   3.  courses               (4 existing tracks: core, dom, css, threejs + future courses)
+--   4.  lessons               (59 canonical curriculum stages mapped to courses)
+--   5.  challenges            (56 practice challenges c1..c56 mapped to courses)
+--   6.  course_enrollments    (Student enrollments per course)
+--   7.  learning_progress     (Per-user, per-lesson completion & status; duplicate-safe UPSERT)
+--   8.  practice_submissions  (Per-user, per-challenge submissions; duplicate-safe UPSERT)
+--   9.  bookmarks             (Per-user bookmarked lessons; maps js3d_bookmarked_lessons)
+--   10. notes                 (Per-user lesson notes; maps js3d_lesson_notes)
+--   11. announcements         (Public, student, and admin announcements)
+--   12. platform_settings     (Public branding/config + Owner-only security settings)
+--   13. security_audit_logs   (Append-only security log for role & sensitive setting changes)
+--
+-- Internal non-API schema:
+--   `private` — Holds hardened helper and trigger functions (never exposed in PostgREST).
+-- ============================================================================
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- Dedicated internal schema NOT listed in supabase/config.toml [api].schemas
+CREATE SCHEMA IF NOT EXISTS private;
+
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+REVOKE ALL ON SCHEMA private FROM anon;
+GRANT USAGE ON SCHEMA private TO authenticated, service_role;
+
+-- ----------------------------------------------------------------------------
+-- Generic updated_at trigger function (SECURITY INVOKER, pinned empty search_path)
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION private.set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at := pg_catalog.now();
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.set_updated_at() FROM PUBLIC;
+
+-- ============================================================================
+-- 1. PROFILES
+-- ============================================================================
+-- Stores non-privileged profile fields and user preferences (maps js3d_* keys).
+-- Roles are intentionally NOT stored here so users can safely edit their own
+-- display name and preferences without ever touching authorization state.
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id                        UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  display_name              TEXT NOT NULL DEFAULT '' CHECK (char_length(display_name) <= 120),
+  username                  TEXT UNIQUE CHECK (
+                              username IS NULL
+                              OR (char_length(username) BETWEEN 3 AND 40 AND username ~ '^[a-zA-Z0-9_.-]+$')
+                            ),
+  avatar_url                TEXT CHECK (avatar_url IS NULL OR char_length(avatar_url) <= 500),
+  account_status            TEXT NOT NULL DEFAULT 'active'
+                            CHECK (account_status IN ('active', 'suspended', 'disabled')),
+  -- Preserved localStorage preference keys (Phase 5.0.9 safe migration)
+  preferred_theme           TEXT NOT NULL DEFAULT 'dark'
+                            CHECK (preferred_theme IN ('dark', 'light')),                       -- js3d_theme
+  preferred_lang            TEXT NOT NULL DEFAULT 'en'
+                            CHECK (preferred_lang IN ('en', 'km')),                             -- js3d_lang
+  active_lesson_id          TEXT,                                                               -- js3d_active_lesson (FK added after lessons)
+  study_days                DATE[] NOT NULL DEFAULT ARRAY[]::DATE[],                            -- js3d_study_days
+  sidebar_collapsed         BOOLEAN NOT NULL DEFAULT FALSE,                                     -- js3d_sidebar_collapsed
+  workbench_layout          TEXT NOT NULL DEFAULT 'split'
+                            CHECK (workbench_layout IN ('split', 'code', 'preview', 'stacked')), -- js3d_workbench_layout
+  reduced_motion            BOOLEAN NOT NULL DEFAULT FALSE,                                     -- js3d_reduced_motion
+  local_storage_migrated_at TIMESTAMPTZ,
+  created_at                TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at                TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_account_status ON public.profiles (account_status);
+CREATE INDEX IF NOT EXISTS idx_profiles_created_at ON public.profiles (created_at DESC);
+
+DROP TRIGGER IF EXISTS trg_profiles_set_updated_at ON public.profiles;
+CREATE TRIGGER trg_profiles_set_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 2. USER_ROLES
+-- ============================================================================
+-- Single authoritative source of truth for RBAC roles: student | admin | owner.
+-- Enforces at most ONE 'owner' account (COOZAI) via partial unique index.
+CREATE TABLE IF NOT EXISTS public.user_roles (
+  user_id     UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  role        TEXT NOT NULL DEFAULT 'student'
+              CHECK (role IN ('student', 'admin', 'owner')),
+  assigned_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_roles_role ON public.user_roles (role);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_roles_single_owner
+  ON public.user_roles (role)
+  WHERE role = 'owner';
+
+DROP TRIGGER IF EXISTS trg_user_roles_set_updated_at ON public.user_roles;
+CREATE TRIGGER trg_user_roles_set_updated_at
+  BEFORE UPDATE ON public.user_roles
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 3. COURSES
+-- ============================================================================
+-- Represents the 4 preserved tracks (core, dom, css, threejs) and future courses.
+CREATE TABLE IF NOT EXISTS public.courses (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^[a-z0-9][a-z0-9_-]{1,63}$'),
+  slug           TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9][a-z0-9_-]{1,63}$'),
+  course_type    TEXT NOT NULL DEFAULT 'track'
+                 CHECK (course_type IN ('track', 'language', 'integration', 'project')),
+  title_en       TEXT NOT NULL CHECK (char_length(title_en) BETWEEN 1 AND 160),
+  title_km       TEXT NOT NULL DEFAULT '' CHECK (char_length(title_km) <= 200),
+  badge_en       TEXT NOT NULL DEFAULT '' CHECK (char_length(badge_en) <= 32),
+  badge_km       TEXT NOT NULL DEFAULT '' CHECK (char_length(badge_km) <= 32),
+  description_en TEXT NOT NULL DEFAULT '' CHECK (char_length(description_en) <= 1000),
+  description_km TEXT NOT NULL DEFAULT '' CHECK (char_length(description_km) <= 1200),
+  stage_count    INTEGER NOT NULL DEFAULT 0 CHECK (stage_count >= 0),
+  sort_order     INTEGER NOT NULL DEFAULT 0,
+  is_public      BOOLEAN NOT NULL DEFAULT TRUE,
+  is_published   BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by     UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  updated_by     UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_courses_public_published ON public.courses (is_public, is_published, sort_order);
+
+DROP TRIGGER IF EXISTS trg_courses_set_updated_at ON public.courses;
+CREATE TRIGGER trg_courses_set_updated_at
+  BEFORE UPDATE ON public.courses
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 4. LESSONS (Lightweight catalog preserving all 59 canonical stage IDs)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.lessons (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^[a-z0-9][a-z0-9_-]{1,63}$'),
+  course_id        TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  stage_number     TEXT NOT NULL DEFAULT '01',
+  title_en         TEXT NOT NULL CHECK (char_length(title_en) BETWEEN 1 AND 200),
+  title_km         TEXT NOT NULL DEFAULT '' CHECK (char_length(title_km) <= 240),
+  has_3d           BOOLEAN NOT NULL DEFAULT FALSE,
+  visualizer_type  TEXT NOT NULL DEFAULT 'none',
+  content_source   TEXT NOT NULL DEFAULT 'static'
+                   CHECK (content_source IN ('static', 'hybrid', 'database')),
+  content_override JSONB,
+  sort_order       INTEGER NOT NULL DEFAULT 0,
+  is_published     BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lessons_course_order ON public.lessons (course_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_lessons_published ON public.lessons (is_published);
+
+DROP TRIGGER IF EXISTS trg_lessons_set_updated_at ON public.lessons;
+CREATE TRIGGER trg_lessons_set_updated_at
+  BEFORE UPDATE ON public.lessons
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- Link profiles.active_lesson_id to public.lessons(id) safely (idempotent)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_constraint
+    WHERE conname = 'fk_profiles_active_lesson'
+      AND conrelid = 'public.profiles'::regclass
+  ) THEN
+    ALTER TABLE public.profiles
+      ADD CONSTRAINT fk_profiles_active_lesson
+      FOREIGN KEY (active_lesson_id) REFERENCES public.lessons(id) ON DELETE SET NULL;
+  END IF;
+END;
+$$;
+
+-- ============================================================================
+-- 5. CHALLENGES (Lightweight catalog preserving all 56 challenge IDs c1..c56)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.challenges (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^c[0-9]{1,5}$' OR id ~ '^[a-z0-9][a-z0-9_-]{1,63}$'),
+  course_id    TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  difficulty   TEXT NOT NULL DEFAULT 'beginner'
+               CHECK (difficulty IN ('beginner', 'intermediate', 'advanced')),
+  title_en     TEXT NOT NULL CHECK (char_length(title_en) BETWEEN 1 AND 200),
+  title_km     TEXT NOT NULL DEFAULT '' CHECK (char_length(title_km) <= 240),
+  sort_order   INTEGER NOT NULL DEFAULT 0,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_challenges_course_order ON public.challenges (course_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_challenges_difficulty ON public.challenges (difficulty);
+
+DROP TRIGGER IF EXISTS trg_challenges_set_updated_at ON public.challenges;
+CREATE TRIGGER trg_challenges_set_updated_at
+  BEFORE UPDATE ON public.challenges
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 6. COURSE_ENROLLMENTS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.course_enrollments (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  course_id           TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  status              TEXT NOT NULL DEFAULT 'active'
+                      CHECK (status IN ('active', 'completed', 'paused')),
+  progress_percent    SMALLINT NOT NULL DEFAULT 0 CHECK (progress_percent BETWEEN 0 AND 100),
+  enrolled_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  completed_at        TIMESTAMPTZ,
+  migrated_from_local BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_course_enrollments_user_course UNIQUE (user_id, course_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_course_enrollments_user ON public.course_enrollments (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_course_enrollments_course ON public.course_enrollments (course_id);
+
+DROP TRIGGER IF EXISTS trg_course_enrollments_set_updated_at ON public.course_enrollments;
+CREATE TRIGGER trg_course_enrollments_set_updated_at
+  BEFORE UPDATE ON public.course_enrollments
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 7. LEARNING_PROGRESS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.learning_progress (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  course_id           TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  lesson_id           TEXT NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+  status              TEXT NOT NULL DEFAULT 'in_progress'
+                      CHECK (status IN ('not_started', 'in_progress', 'completed')),
+  completed_at        TIMESTAMPTZ,
+  last_accessed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  migrated_from_local BOOLEAN NOT NULL DEFAULT FALSE,
+  local_migrated_at   TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_learning_progress_user_lesson UNIQUE (user_id, lesson_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_learning_progress_user_course ON public.learning_progress (user_id, course_id, status);
+CREATE INDEX IF NOT EXISTS idx_learning_progress_lesson ON public.learning_progress (lesson_id);
+
+DROP TRIGGER IF EXISTS trg_learning_progress_set_updated_at ON public.learning_progress;
+CREATE TRIGGER trg_learning_progress_set_updated_at
+  BEFORE UPDATE ON public.learning_progress
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 8. PRACTICE_SUBMISSIONS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.practice_submissions (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  challenge_id        TEXT NOT NULL REFERENCES public.challenges(id) ON DELETE CASCADE,
+  course_id           TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  submitted_code      TEXT NOT NULL DEFAULT '' CHECK (char_length(submitted_code) <= 50000),
+  passed              BOOLEAN NOT NULL DEFAULT FALSE,
+  attempts_count      INTEGER NOT NULL DEFAULT 1 CHECK (attempts_count >= 1),
+  first_passed_at     TIMESTAMPTZ,
+  last_submitted_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  migrated_from_local BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_practice_submissions_user_challenge UNIQUE (user_id, challenge_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_practice_submissions_user_passed ON public.practice_submissions (user_id, passed);
+CREATE INDEX IF NOT EXISTS idx_practice_submissions_challenge ON public.practice_submissions (challenge_id);
+CREATE INDEX IF NOT EXISTS idx_practice_submissions_course ON public.practice_submissions (course_id);
+
+DROP TRIGGER IF EXISTS trg_practice_submissions_set_updated_at ON public.practice_submissions;
+CREATE TRIGGER trg_practice_submissions_set_updated_at
+  BEFORE UPDATE ON public.practice_submissions
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 9. BOOKMARKS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.bookmarks (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  course_id           TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  lesson_id           TEXT NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+  migrated_from_local BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_bookmarks_user_lesson UNIQUE (user_id, lesson_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON public.bookmarks (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_lesson ON public.bookmarks (lesson_id);
+
+-- ============================================================================
+-- 10. NOTES
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.notes (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  course_id           TEXT NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+  lesson_id           TEXT NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+  content             TEXT NOT NULL DEFAULT '' CHECK (char_length(content) <= 20000),
+  client_updated_at   TIMESTAMPTZ,
+  migrated_from_local BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_notes_user_lesson UNIQUE (user_id, lesson_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_notes_user_updated ON public.notes (user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notes_lesson ON public.notes (lesson_id);
+
+DROP TRIGGER IF EXISTS trg_notes_set_updated_at ON public.notes;
+CREATE TRIGGER trg_notes_set_updated_at
+  BEFORE UPDATE ON public.notes
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 11. ANNOUNCEMENTS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.announcements (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id    TEXT REFERENCES public.courses(id) ON DELETE CASCADE,
+  title_en     TEXT NOT NULL CHECK (char_length(title_en) BETWEEN 1 AND 200),
+  title_km     TEXT NOT NULL DEFAULT '' CHECK (char_length(title_km) <= 240),
+  body_en      TEXT NOT NULL CHECK (char_length(body_en) BETWEEN 1 AND 5000),
+  body_km      TEXT NOT NULL DEFAULT '' CHECK (char_length(body_km) <= 6000),
+  audience     TEXT NOT NULL DEFAULT 'public'
+               CHECK (audience IN ('public', 'students', 'admins')),
+  priority     TEXT NOT NULL DEFAULT 'normal'
+               CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  is_published BOOLEAN NOT NULL DEFAULT FALSE,
+  published_at TIMESTAMPTZ,
+  expires_at   TIMESTAMPTZ,
+  created_by   UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  updated_by   UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT chk_announcements_dates CHECK (
+    expires_at IS NULL OR published_at IS NULL OR expires_at > published_at
+  )
+);
+
+CREATE INDEX IF NOT EXISTS idx_announcements_public_feed
+  ON public.announcements (is_published, audience, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_announcements_course ON public.announcements (course_id);
+
+DROP TRIGGER IF EXISTS trg_announcements_set_updated_at ON public.announcements;
+CREATE TRIGGER trg_announcements_set_updated_at
+  BEFORE UPDATE ON public.announcements
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 12. PLATFORM_SETTINGS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.platform_settings (
+  key         TEXT PRIMARY KEY CHECK (key ~ '^[a-z0-9][a-z0-9_.-]{1,80}$'),
+  value       JSONB NOT NULL,
+  description TEXT NOT NULL DEFAULT '' CHECK (char_length(description) <= 500),
+  is_public   BOOLEAN NOT NULL DEFAULT FALSE,
+  owner_only  BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_by  UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_platform_settings_visibility
+  ON public.platform_settings (is_public, owner_only);
+
+DROP TRIGGER IF EXISTS trg_platform_settings_set_updated_at ON public.platform_settings;
+CREATE TRIGGER trg_platform_settings_set_updated_at
+  BEFORE UPDATE ON public.platform_settings
+  FOR EACH ROW
+  EXECUTE FUNCTION private.set_updated_at();
+
+-- ============================================================================
+-- 13. SECURITY_AUDIT_LOGS (Immutable append-only Owner-readable audit trail)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.security_audit_logs (
+  id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  actor_id       UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  target_user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  action         TEXT NOT NULL CHECK (char_length(action) BETWEEN 1 AND 120),
+  details        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_created_at
+  ON public.security_audit_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_security_audit_logs_target
+  ON public.security_audit_logs (target_user_id, created_at DESC);
+
+-- ============================================================================
+-- Enable Row Level Security (RLS) on EVERY exposed public table
+-- ============================================================================
+ALTER TABLE public.profiles             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_roles           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.courses              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.lessons              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.challenges           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.course_enrollments   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.learning_progress    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.practice_submissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bookmarks            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notes                ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.announcements        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_settings    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.security_audit_logs  ENABLE ROW LEVEL SECURITY;
+```
+
+
+### 2. supabase/migrations/002_rls_policies.sql
+```sql
+-- ============================================================================
+-- COOZAI Learning Platform — Phase 5.0.2 (Security Re-Audit Hardened)
+-- Migration 002: Secure Role Assignment, Active-Account Enforcement,
+--                Explicit Grants & Row Level Security
+-- ============================================================================
+-- Security Hardening Applied:
+--   1. Every function pins `SET search_path = ''` and schema-qualifies EVERY
+--      referenced table, column, and built-in (`pg_catalog.*`, `auth.*`, `public.*`, `private.*`).
+--   2. Minimal `SECURITY DEFINER` surface in non-exposed `private` schema:
+--      `private.is_active_user()`, `private.is_owner()`, `private.is_admin_or_owner()`,
+--      `private.handle_new_user()`, `private.guard_user_roles_mutations()`,
+--      `private.audit_platform_settings_change()`.
+--      `private.guard_profile_immutable_fields()` runs as `SECURITY INVOKER`.
+--   3. Trigger caller identification NEVER relies on `current_user` inside
+--      `SECURITY DEFINER`: uses `COALESCE(NULLIF(pg_catalog.current_setting('role', true), 'none'), session_user)`.
+--   4. Account suspension & disabled-account restrictions are enforced at the
+--      PostgreSQL RLS layer:
+--        - `private.is_active_user()` requires `profiles.account_status = 'active'`.
+--        - `private.is_owner()` and `private.is_admin_or_owner()` ALSO require
+--          `profiles.account_status = 'active'`, so suspending/disabling an Admin
+--          immediately revokes all Admin privileges even with a cached JWT.
+--        - Suspended/disabled users can still read their own `profiles`/`user_roles`
+--          so the UI can display account status, but ALL writes and student-only
+--          announcements are denied at the database layer.
+--        - Owner cannot accidentally suspend/disable their own account via client API.
+--   5. Explicit `REVOKE ALL` + least-privilege `GRANT` per table (no `DELETE`
+--      on `public.user_roles` for `authenticated`; `anon` has zero `private` access).
+--   6. Explicit per-operation RLS policies on all 13 tables, including parent-course
+--      visibility checks on `lessons`, `challenges`, and `announcements`.
+-- ============================================================================
+
+DROP FUNCTION IF EXISTS private.current_user_role();
+
+-- ============================================================================
+-- SECTION A: Hardened Internal Authorization Helpers (private schema only)
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION private.is_active_user()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles AS p
+    WHERE p.id = auth.uid()
+      AND p.account_status = 'active'
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION private.is_owner()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.user_roles AS ur
+    INNER JOIN public.profiles AS p ON p.id = ur.user_id
+    WHERE ur.user_id = auth.uid()
+      AND ur.role = 'owner'
+      AND p.account_status = 'active'
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION private.is_admin_or_owner()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.user_roles AS ur
+    INNER JOIN public.profiles AS p ON p.id = ur.user_id
+    WHERE ur.user_id = auth.uid()
+      AND ur.role IN ('admin', 'owner')
+      AND p.account_status = 'active'
+  );
+$$;
+
+REVOKE ALL ON FUNCTION private.is_active_user() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.is_active_user() FROM anon;
+REVOKE ALL ON FUNCTION private.is_owner() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.is_owner() FROM anon;
+REVOKE ALL ON FUNCTION private.is_admin_or_owner() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.is_admin_or_owner() FROM anon;
+
+GRANT EXECUTE ON FUNCTION private.is_active_user() TO authenticated;
+GRANT EXECUTE ON FUNCTION private.is_owner() TO authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin_or_owner() TO authenticated;
+
+-- ============================================================================
+-- SECTION B: Database-Enforced Security Triggers
+-- ============================================================================
+
+-- 1. Public Registration Trigger: ALWAYS creates an active 'student' account.
+--    Explicitly ignores any `role` key in `raw_user_meta_data` or `raw_app_meta_data`.
+CREATE OR REPLACE FUNCTION private.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_display_name TEXT;
+BEGIN
+  v_display_name := pg_catalog.left(
+    COALESCE(
+      NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'display_name'), ''),
+      NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'full_name'), ''),
+      pg_catalog.split_part(COALESCE(NEW.email, ''), '@', 1),
+      'Student'
+    ),
+    120
+  );
+
+  INSERT INTO public.profiles (id, display_name, account_status)
+  VALUES (NEW.id, v_display_name, 'active')
+  ON CONFLICT (id) DO NOTHING;
+
+  -- HARDCODED 'student' — client metadata can NEVER override this.
+  INSERT INTO public.user_roles (user_id, role, assigned_by)
+  VALUES (NEW.id, 'student', NULL)
+  ON CONFLICT (user_id) DO NOTHING;
+
+  INSERT INTO public.security_audit_logs (actor_id, target_user_id, action, details)
+  VALUES (
+    NEW.id,
+    NEW.id,
+    'user.registered',
+    pg_catalog.jsonb_build_object('assigned_role', 'student')
+  );
+
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.handle_new_user() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.handle_new_user() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION private.handle_new_user();
+
+-- 2. Role Mutation Guard Trigger: Defense-in-depth on `public.user_roles`.
+--    Uses `current_setting('role', true)` instead of `current_user`.
+CREATE OR REPLACE FUNCTION private.guard_user_roles_mutations()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_caller_role        TEXT;
+  v_is_trusted_db_role BOOLEAN;
+BEGIN
+  v_caller_role := COALESCE(
+    NULLIF(pg_catalog.current_setting('role', true), 'none'),
+    session_user
+  );
+  v_is_trusted_db_role := (v_caller_role IN ('postgres', 'supabase_admin', 'service_role'));
+
+  IF v_is_trusted_db_role THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+
+  IF NOT private.is_owner() THEN
+    RAISE EXCEPTION 'Permission denied: only the verified active platform owner can manage user roles.'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Permission denied: user_roles rows cannot be deleted via client API.'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.role = 'owner' OR (TG_OP = 'UPDATE' AND OLD.role = 'owner') THEN
+    RAISE EXCEPTION 'Permission denied: owner role cannot be assigned or modified via client API.'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.user_id = auth.uid() THEN
+    RAISE EXCEPTION 'Permission denied: owner cannot modify their own role via client API.'
+      USING ERRCODE = '42501';
+  END IF;
+
+  NEW.assigned_by := auth.uid();
+  NEW.assigned_at := pg_catalog.now();
+
+  INSERT INTO public.security_audit_logs (actor_id, target_user_id, action, details)
+  VALUES (
+    auth.uid(),
+    NEW.user_id,
+    CASE WHEN TG_OP = 'INSERT' THEN 'role.assigned' ELSE 'role.updated' END,
+    pg_catalog.jsonb_build_object(
+      'old_role', CASE WHEN TG_OP = 'UPDATE' THEN OLD.role ELSE NULL END,
+      'new_role', NEW.role
+    )
+  );
+
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.guard_user_roles_mutations() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.guard_user_roles_mutations() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_user_roles_mutations ON public.user_roles;
+CREATE TRIGGER trg_guard_user_roles_mutations
+  BEFORE INSERT OR UPDATE OR DELETE ON public.user_roles
+  FOR EACH ROW
+  EXECUTE FUNCTION private.guard_user_roles_mutations();
+
+-- 3. Profile Immutable Fields Guard (SECURITY INVOKER).
+--    - Only active Owner (or trusted DB role) can change `account_status`.
+--    - Owner cannot lock themselves out by suspending/disabling their own account via client API.
+CREATE OR REPLACE FUNCTION private.guard_profile_immutable_fields()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  v_caller_role TEXT;
+BEGIN
+  v_caller_role := COALESCE(
+    NULLIF(pg_catalog.current_setting('role', true), 'none'),
+    session_user
+  );
+
+  IF v_caller_role IN ('postgres', 'supabase_admin', 'service_role') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.account_status IS DISTINCT FROM OLD.account_status THEN
+    IF NOT private.is_owner() THEN
+      RAISE EXCEPTION 'Permission denied: only the platform owner can change account_status.'
+        USING ERRCODE = '42501';
+    END IF;
+    IF NEW.id = auth.uid() AND NEW.account_status <> 'active' THEN
+      RAISE EXCEPTION 'Permission denied: owner cannot suspend or disable their own account via client API.'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.guard_profile_immutable_fields() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.guard_profile_immutable_fields() FROM anon;
+
+DROP TRIGGER IF EXISTS trg_guard_profile_immutable_fields ON public.profiles;
+CREATE TRIGGER trg_guard_profile_immutable_fields
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION private.guard_profile_immutable_fields();
+
+-- 4. Platform Settings Audit Trigger: Logs owner-level configuration updates.
+CREATE OR REPLACE FUNCTION private.audit_platform_settings_change()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_caller_role TEXT;
+BEGIN
+  v_caller_role := COALESCE(
+    NULLIF(pg_catalog.current_setting('role', true), 'none'),
+    session_user
+  );
+
+  IF v_caller_role NOT IN ('postgres', 'supabase_admin', 'service_role') THEN
+    INSERT INTO public.security_audit_logs (actor_id, target_user_id, action, details)
+    VALUES (
+      auth.uid(),
+      NULL,
+      'platform_settings.' || pg_catalog.lower(TG_OP),
+      pg_catalog.jsonb_build_object('key', COALESCE(NEW.key, OLD.key))
+    );
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.audit_platform_settings_change() FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.audit_platform_settings_change() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_audit_platform_settings_change ON public.platform_settings;
+CREATE TRIGGER trg_audit_platform_settings_change
+  AFTER INSERT OR UPDATE OR DELETE ON public.platform_settings
+  FOR EACH ROW
+  EXECUTE FUNCTION private.audit_platform_settings_change();
+
+-- ============================================================================
+-- SECTION C: Explicit Table Grants (Least Privilege)
+-- ============================================================================
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated;
+
+-- Public visitors (anon): STRICTLY read-only on public catalog/announcements/settings
+GRANT SELECT ON public.courses           TO anon;
+GRANT SELECT ON public.lessons           TO anon;
+GRANT SELECT ON public.challenges        TO anon;
+GRANT SELECT ON public.announcements     TO anon;
+GRANT SELECT ON public.platform_settings TO anon;
+
+-- Authenticated users: explicit per-table grants (narrowed by RLS below)
+GRANT SELECT, UPDATE                         ON public.profiles             TO authenticated;
+GRANT SELECT, INSERT, UPDATE                 ON public.user_roles           TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.courses              TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.lessons              TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.challenges           TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.course_enrollments   TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.learning_progress    TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.practice_submissions TO authenticated;
+GRANT SELECT, INSERT, DELETE                 ON public.bookmarks            TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.notes                TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.announcements        TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE         ON public.platform_settings    TO authenticated;
+GRANT SELECT                                 ON public.security_audit_logs  TO authenticated;
+
+-- ============================================================================
+-- SECTION D: Explicit Row Level Security (RLS) Policies per Operation
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. public.profiles
+-- ----------------------------------------------------------------------------
+-- Own SELECT remains readable even if suspended/disabled so UI can show status.
+-- Own UPDATE requires `private.is_active_user()` to block suspended/disabled writes.
+DROP POLICY IF EXISTS profiles_select_own ON public.profiles;
+CREATE POLICY profiles_select_own
+  ON public.profiles FOR SELECT TO authenticated
+  USING (id = auth.uid());
+
+DROP POLICY IF EXISTS profiles_select_staff ON public.profiles;
+CREATE POLICY profiles_select_staff
+  ON public.profiles FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS profiles_update_own ON public.profiles;
+CREATE POLICY profiles_update_own
+  ON public.profiles FOR UPDATE TO authenticated
+  USING (id = auth.uid() AND private.is_active_user())
+  WITH CHECK (id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS profiles_update_owner ON public.profiles;
+CREATE POLICY profiles_update_owner
+  ON public.profiles FOR UPDATE TO authenticated
+  USING (private.is_owner())
+  WITH CHECK (private.is_owner());
+
+-- ----------------------------------------------------------------------------
+-- 2. public.user_roles
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS user_roles_select_own ON public.user_roles;
+CREATE POLICY user_roles_select_own
+  ON public.user_roles FOR SELECT TO authenticated
+  USING (user_id = auth.uid());
+
+DROP POLICY IF EXISTS user_roles_select_owner ON public.user_roles;
+CREATE POLICY user_roles_select_owner
+  ON public.user_roles FOR SELECT TO authenticated
+  USING (private.is_owner());
+
+DROP POLICY IF EXISTS user_roles_insert_owner_only ON public.user_roles;
+CREATE POLICY user_roles_insert_owner_only
+  ON public.user_roles FOR INSERT TO authenticated
+  WITH CHECK (
+    private.is_owner()
+    AND role IN ('student', 'admin')
+    AND user_id <> auth.uid()
+  );
+
+DROP POLICY IF EXISTS user_roles_update_owner_only ON public.user_roles;
+CREATE POLICY user_roles_update_owner_only
+  ON public.user_roles FOR UPDATE TO authenticated
+  USING (
+    private.is_owner()
+    AND role <> 'owner'
+    AND user_id <> auth.uid()
+  )
+  WITH CHECK (
+    private.is_owner()
+    AND role IN ('student', 'admin')
+    AND user_id <> auth.uid()
+  );
+
+DROP POLICY IF EXISTS user_roles_delete_owner_only ON public.user_roles;
+
+-- ----------------------------------------------------------------------------
+-- 3. public.courses
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS courses_select_public ON public.courses;
+CREATE POLICY courses_select_public
+  ON public.courses FOR SELECT TO anon, authenticated
+  USING (is_public = TRUE AND is_published = TRUE);
+
+DROP POLICY IF EXISTS courses_select_staff ON public.courses;
+CREATE POLICY courses_select_staff
+  ON public.courses FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS courses_insert_staff ON public.courses;
+CREATE POLICY courses_insert_staff
+  ON public.courses FOR INSERT TO authenticated
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS courses_update_staff ON public.courses;
+CREATE POLICY courses_update_staff
+  ON public.courses FOR UPDATE TO authenticated
+  USING (private.is_admin_or_owner())
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS courses_delete_owner_only ON public.courses;
+CREATE POLICY courses_delete_owner_only
+  ON public.courses FOR DELETE TO authenticated
+  USING (private.is_owner());
+
+-- ----------------------------------------------------------------------------
+-- 4. public.lessons
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS lessons_select_public ON public.lessons;
+CREATE POLICY lessons_select_public
+  ON public.lessons FOR SELECT TO anon, authenticated
+  USING (
+    is_published = TRUE
+    AND EXISTS (
+      SELECT 1 FROM public.courses c
+      WHERE c.id = lessons.course_id
+        AND c.is_public = TRUE
+        AND c.is_published = TRUE
+    )
+  );
+
+DROP POLICY IF EXISTS lessons_select_staff ON public.lessons;
+CREATE POLICY lessons_select_staff
+  ON public.lessons FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS lessons_insert_staff ON public.lessons;
+CREATE POLICY lessons_insert_staff
+  ON public.lessons FOR INSERT TO authenticated
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS lessons_update_staff ON public.lessons;
+CREATE POLICY lessons_update_staff
+  ON public.lessons FOR UPDATE TO authenticated
+  USING (private.is_admin_or_owner())
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS lessons_delete_owner_only ON public.lessons;
+CREATE POLICY lessons_delete_owner_only
+  ON public.lessons FOR DELETE TO authenticated
+  USING (private.is_owner());
+
+-- ----------------------------------------------------------------------------
+-- 5. public.challenges
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS challenges_select_public ON public.challenges;
+CREATE POLICY challenges_select_public
+  ON public.challenges FOR SELECT TO anon, authenticated
+  USING (
+    is_published = TRUE
+    AND EXISTS (
+      SELECT 1 FROM public.courses c
+      WHERE c.id = challenges.course_id
+        AND c.is_public = TRUE
+        AND c.is_published = TRUE
+    )
+  );
+
+DROP POLICY IF EXISTS challenges_select_staff ON public.challenges;
+CREATE POLICY challenges_select_staff
+  ON public.challenges FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS challenges_insert_staff ON public.challenges;
+CREATE POLICY challenges_insert_staff
+  ON public.challenges FOR INSERT TO authenticated
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS challenges_update_staff ON public.challenges;
+CREATE POLICY challenges_update_staff
+  ON public.challenges FOR UPDATE TO authenticated
+  USING (private.is_admin_or_owner())
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS challenges_delete_owner_only ON public.challenges;
+CREATE POLICY challenges_delete_owner_only
+  ON public.challenges FOR DELETE TO authenticated
+  USING (private.is_owner());
+
+-- ----------------------------------------------------------------------------
+-- 6. public.course_enrollments (Active own CRUD; Active staff read-only analytics)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS enrollments_select_own ON public.course_enrollments;
+CREATE POLICY enrollments_select_own
+  ON public.course_enrollments FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS enrollments_select_staff ON public.course_enrollments;
+CREATE POLICY enrollments_select_staff
+  ON public.course_enrollments FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS enrollments_insert_own ON public.course_enrollments;
+CREATE POLICY enrollments_insert_own
+  ON public.course_enrollments FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS enrollments_update_own ON public.course_enrollments;
+CREATE POLICY enrollments_update_own
+  ON public.course_enrollments FOR UPDATE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user())
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS enrollments_delete_own ON public.course_enrollments;
+CREATE POLICY enrollments_delete_own
+  ON public.course_enrollments FOR DELETE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+-- ----------------------------------------------------------------------------
+-- 7. public.learning_progress (Active own CRUD; Active staff read-only analytics)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS learning_progress_select_own ON public.learning_progress;
+CREATE POLICY learning_progress_select_own
+  ON public.learning_progress FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS learning_progress_select_staff ON public.learning_progress;
+CREATE POLICY learning_progress_select_staff
+  ON public.learning_progress FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS learning_progress_insert_own ON public.learning_progress;
+CREATE POLICY learning_progress_insert_own
+  ON public.learning_progress FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS learning_progress_update_own ON public.learning_progress;
+CREATE POLICY learning_progress_update_own
+  ON public.learning_progress FOR UPDATE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user())
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS learning_progress_delete_own ON public.learning_progress;
+CREATE POLICY learning_progress_delete_own
+  ON public.learning_progress FOR DELETE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+-- ----------------------------------------------------------------------------
+-- 8. public.practice_submissions (Active own CRUD; Active staff read-only analytics)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS practice_submissions_select_own ON public.practice_submissions;
+CREATE POLICY practice_submissions_select_own
+  ON public.practice_submissions FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS practice_submissions_select_staff ON public.practice_submissions;
+CREATE POLICY practice_submissions_select_staff
+  ON public.practice_submissions FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS practice_submissions_insert_own ON public.practice_submissions;
+CREATE POLICY practice_submissions_insert_own
+  ON public.practice_submissions FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS practice_submissions_update_own ON public.practice_submissions;
+CREATE POLICY practice_submissions_update_own
+  ON public.practice_submissions FOR UPDATE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user())
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS practice_submissions_delete_own ON public.practice_submissions;
+CREATE POLICY practice_submissions_delete_own
+  ON public.practice_submissions FOR DELETE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+-- ----------------------------------------------------------------------------
+-- 9. public.bookmarks (Strictly private to active owning user)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS bookmarks_select_own ON public.bookmarks;
+CREATE POLICY bookmarks_select_own
+  ON public.bookmarks FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS bookmarks_insert_own ON public.bookmarks;
+CREATE POLICY bookmarks_insert_own
+  ON public.bookmarks FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS bookmarks_delete_own ON public.bookmarks;
+CREATE POLICY bookmarks_delete_own
+  ON public.bookmarks FOR DELETE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+-- ----------------------------------------------------------------------------
+-- 10. public.notes (Strictly private to active owning user)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS notes_select_own ON public.notes;
+CREATE POLICY notes_select_own
+  ON public.notes FOR SELECT TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS notes_insert_own ON public.notes;
+CREATE POLICY notes_insert_own
+  ON public.notes FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS notes_update_own ON public.notes;
+CREATE POLICY notes_update_own
+  ON public.notes FOR UPDATE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user())
+  WITH CHECK (user_id = auth.uid() AND private.is_active_user());
+
+DROP POLICY IF EXISTS notes_delete_own ON public.notes;
+CREATE POLICY notes_delete_own
+  ON public.notes FOR DELETE TO authenticated
+  USING (user_id = auth.uid() AND private.is_active_user());
+
+-- ----------------------------------------------------------------------------
+-- 11. public.announcements
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS announcements_select_public ON public.announcements;
+CREATE POLICY announcements_select_public
+  ON public.announcements FOR SELECT TO anon
+  USING (
+    is_published = TRUE
+    AND audience = 'public'
+    AND (published_at IS NULL OR published_at <= NOW())
+    AND (expires_at IS NULL OR expires_at > NOW())
+    AND (
+      course_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.courses c
+        WHERE c.id = announcements.course_id
+          AND c.is_public = TRUE
+          AND c.is_published = TRUE
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS announcements_select_authenticated ON public.announcements;
+CREATE POLICY announcements_select_authenticated
+  ON public.announcements FOR SELECT TO authenticated
+  USING (
+    is_published = TRUE
+    AND (
+      audience = 'public'
+      OR (audience = 'students' AND private.is_active_user())
+    )
+    AND (published_at IS NULL OR published_at <= NOW())
+    AND (expires_at IS NULL OR expires_at > NOW())
+    AND (
+      course_id IS NULL
+      OR EXISTS (
+        SELECT 1 FROM public.courses c
+        WHERE c.id = announcements.course_id
+          AND c.is_public = TRUE
+          AND c.is_published = TRUE
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS announcements_select_staff ON public.announcements;
+CREATE POLICY announcements_select_staff
+  ON public.announcements FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS announcements_insert_staff ON public.announcements;
+CREATE POLICY announcements_insert_staff
+  ON public.announcements FOR INSERT TO authenticated
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS announcements_update_staff ON public.announcements;
+CREATE POLICY announcements_update_staff
+  ON public.announcements FOR UPDATE TO authenticated
+  USING (private.is_admin_or_owner())
+  WITH CHECK (private.is_admin_or_owner());
+
+DROP POLICY IF EXISTS announcements_delete_staff ON public.announcements;
+CREATE POLICY announcements_delete_staff
+  ON public.announcements FOR DELETE TO authenticated
+  USING (private.is_admin_or_owner());
+
+-- ----------------------------------------------------------------------------
+-- 12. public.platform_settings
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS platform_settings_select_public ON public.platform_settings;
+CREATE POLICY platform_settings_select_public
+  ON public.platform_settings FOR SELECT TO anon, authenticated
+  USING (is_public = TRUE);
+
+DROP POLICY IF EXISTS platform_settings_select_admin ON public.platform_settings;
+CREATE POLICY platform_settings_select_admin
+  ON public.platform_settings FOR SELECT TO authenticated
+  USING (private.is_admin_or_owner() AND owner_only = FALSE);
+
+DROP POLICY IF EXISTS platform_settings_select_owner ON public.platform_settings;
+CREATE POLICY platform_settings_select_owner
+  ON public.platform_settings FOR SELECT TO authenticated
+  USING (private.is_owner());
+
+DROP POLICY IF EXISTS platform_settings_insert_owner_only ON public.platform_settings;
+CREATE POLICY platform_settings_insert_owner_only
+  ON public.platform_settings FOR INSERT TO authenticated
+  WITH CHECK (private.is_owner());
+
+DROP POLICY IF EXISTS platform_settings_update_owner_only ON public.platform_settings;
+CREATE POLICY platform_settings_update_owner_only
+  ON public.platform_settings FOR UPDATE TO authenticated
+  USING (private.is_owner())
+  WITH CHECK (private.is_owner());
+
+DROP POLICY IF EXISTS platform_settings_delete_owner_only ON public.platform_settings;
+CREATE POLICY platform_settings_delete_owner_only
+  ON public.platform_settings FOR DELETE TO authenticated
+  USING (private.is_owner());
+
+-- ----------------------------------------------------------------------------
+-- 13. public.security_audit_logs (Active Owner read-only; no client write policies)
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS security_audit_logs_select_owner_only ON public.security_audit_logs;
+CREATE POLICY security_audit_logs_select_owner_only
+  ON public.security_audit_logs FOR SELECT TO authenticated
+  USING (private.is_owner());
+```
+
+
+### 3. supabase/migrations/003_seed_curriculum.sql
+```sql
+-- ============================================================================
+-- COOZAI Learning Platform — Phase 5.0.2
+-- Migration 003: Idempotent Seed for 4 Tracks, 59 Lessons, 56 Challenges,
+--                Default Platform Settings & Welcome Announcement
+-- ============================================================================
+
+-- 1. Seed 4 Preserved Learning Tracks into public.courses
+INSERT INTO public.courses (id, slug, course_type, title_en, title_km, badge_en, badge_km, description_en, description_km, stage_count, sort_order, is_public, is_published)
+VALUES
+  ('core', 'core', 'track', 'JavaScript Core', 'JavaScript ស្នូល (Core)', 'Core', 'Core', '20 completed stages from variables and control flow to Event Loop and Web Workers.', '២០ ដំណាក់កាលពេញលេញ ចាប់ពីអថេរ និងលំហូរត្រួតពិនិត្យ រហូតដល់ Event Loop និង Web Workers។', 20, 1, TRUE, TRUE),
+  ('dom', 'dom', 'track', 'DOM & Browser', 'DOM និង Browser', 'DOM', 'DOM', '12 independent stages covering DOM manipulation, events, forms, storage, Fetch API, and Observers.', '១២ ដំណាក់កាលដាច់ដោយឡែក គ្របដណ្តប់ DOM, Events, Forms, Storage, Fetch API និង Observers។', 12, 2, TRUE, TRUE),
+  ('css', 'css', 'track', 'CSS & Animation', 'CSS និង Animation', 'CSS', 'CSS', '12 independent stages covering CSSOM, CSS Variables, transforms, requestAnimationFrame, and Canvas.', '១២ ដំណាក់កាលដាច់ដោយឡែក គ្របដណ្តប់ CSSOM, CSS Variables, transforms, requestAnimationFrame និង Canvas។', 12, 3, TRUE, TRUE),
+  ('threejs', 'threejs', 'track', 'Three.js 3D', 'Three.js 3D', '3D', '3D', '15 independent stages covering Scene, Camera, Materials, Lighting, Raycasting, Shaders, and 3D Projects.', '១៥ ដំណាក់កាលដាច់ដោយឡែក គ្របដណ្តប់ Scene, Camera, Materials, Lighting, Raycasting, Shaders និងគម្រោង 3D។', 15, 4, TRUE, TRUE)
+ON CONFLICT (id) DO UPDATE SET
+  title_en = EXCLUDED.title_en,
+  title_km = EXCLUDED.title_km,
+  badge_en = EXCLUDED.badge_en,
+  badge_km = EXCLUDED.badge_km,
+  description_en = EXCLUDED.description_en,
+  description_km = EXCLUDED.description_km,
+  stage_count = EXCLUDED.stage_count,
+  sort_order = EXCLUDED.sort_order;
+
+-- 2. Seed All 59 Preserved Canonical Lessons into public.lessons
+INSERT INTO public.lessons (id, course_id, stage_number, title_en, title_km, has_3d, visualizer_type, content_source, sort_order, is_published)
+VALUES
+  ('stage-01', 'core', '01', 'JavaScript Fundamentals', 'មូលដ្ឋានគ្រឹះ JavaScript', FALSE, 'none', 'static', 1, TRUE),
+  ('stage-02', 'core', '02', 'Variables and Data Types', 'អថេរ (Variables) និងប្រភេទទិន្នន័យ', TRUE, 'threejs', 'static', 2, TRUE),
+  ('stage-03', 'core', '03', 'Operators and Conditions', 'សញ្ញាប្រមាណវិធី (Operators) និងលក្ខខណ្ឌ', TRUE, 'threejs', 'static', 3, TRUE),
+  ('stage-04', 'core', '04', 'Loops', 'រង្វិលជុំ (Loops)', TRUE, 'threejs', 'static', 4, TRUE),
+  ('stage-05', 'core', '05', 'Functions', 'អនុគមន៍ (Functions)', TRUE, 'threejs', 'static', 5, TRUE),
+  ('stage-06', 'core', '06', 'Arrays', 'បញ្ជីទិន្នន័យ (Arrays)', TRUE, 'threejs', 'static', 6, TRUE),
+  ('stage-07', 'core', '07', 'Objects', 'វត្ថុទិន្នន័យ (Objects)', TRUE, 'threejs', 'static', 7, TRUE),
+  ('stage-08', 'core', '08', 'Strings', 'ខ្សែអក្សរ (Strings)', TRUE, 'threejs', 'static', 8, TRUE),
+  ('stage-09', 'core', '09', 'Numbers & Math', 'ចំនួនលេខ និងគណិតវិទ្យា (Numbers & Math)', TRUE, 'threejs', 'static', 9, TRUE),
+  ('stage-10', 'core', '10', 'Dates & Time', 'កាលបរិច្ឆេទ និងពេលវេលា (Dates & Time)', TRUE, 'threejs', 'static', 10, TRUE),
+  ('stage-11', 'core', '11', 'Regular Expressions (RegExp)', 'កន្សោមធម្មតា (Regular Expressions / RegExp)', TRUE, 'threejs', 'static', 11, TRUE),
+  ('stage-12', 'core', '12', 'JSON (JavaScript Object Notation)', 'ទិន្នន័យ JSON (JavaScript Object Notation)', TRUE, 'threejs', 'static', 12, TRUE),
+  ('stage-13', 'core', '13', 'Map & Set', 'រចនាសម្ព័ន្ធ Map និង Set', TRUE, 'threejs', 'static', 13, TRUE),
+  ('stage-14', 'core', '14', 'WeakMap & WeakSet', 'រចនាសម្ព័ន្ធ WeakMap និង WeakSet', TRUE, 'threejs', 'static', 14, TRUE),
+  ('stage-15', 'core', '15', 'Classes & Inheritance', 'ថ្នាក់ និងការបន្តពូជ (Classes)', TRUE, 'threejs', 'static', 15, TRUE),
+  ('stage-16', 'core', '16', 'JavaScript Prototypes & Prototype Chain', 'Prototype និងខ្សែសង្វាក់ Prototype ក្នុង JavaScript', TRUE, 'threejs', 'static', 16, TRUE),
+  ('stage-17', 'core', '17', 'JavaScript Proxy & Reflect', 'Proxy និង Reflect ក្នុង JavaScript', TRUE, 'threejs', 'static', 17, TRUE),
+  ('stage-18', 'core', '18', 'JavaScript Iterators & Generators', 'Iterators និង Generators ក្នុង JavaScript', TRUE, 'threejs', 'static', 18, TRUE),
+  ('stage-19', 'core', '19', 'JavaScript Event Loop & Concurrency', 'Event Loop និងភាពស្របគ្នាក្នុង JavaScript', TRUE, 'threejs', 'static', 19, TRUE),
+  ('stage-20', 'core', '20', 'JavaScript Web Workers & Multithreading', 'Web Workers និង Multithreading ក្នុង JavaScript', TRUE, 'threejs', 'static', 20, TRUE),
+  ('dom-stage-01', 'dom', '01', 'DOM Fundamentals', 'មូលដ្ឋានគ្រឹះនៃ DOM', TRUE, 'threejs', 'static', 21, TRUE),
+  ('dom-stage-02', 'dom', '02', 'Selecting HTML Elements', 'ការជ្រើសរើសធាតុ HTML', FALSE, 'none', 'static', 22, TRUE),
+  ('dom-stage-03', 'dom', '03', 'DOM Traversal', 'ការដើរក្នុងដើមឈើ DOM', TRUE, 'threejs', 'static', 23, TRUE),
+  ('dom-stage-04', 'dom', '04', 'Changing HTML & Text', 'ការផ្លាស់ប្តូរ HTML និងអត្ថបទ', FALSE, 'none', 'static', 24, TRUE),
+  ('dom-stage-05', 'dom', '05', 'CSS Manipulation', 'ការគ្រប់គ្រងរចនាប័ទ្ម CSS', FALSE, 'none', 'static', 25, TRUE),
+  ('dom-stage-06', 'dom', '06', 'DOM Events', 'DOM Events', FALSE, 'none', 'static', 26, TRUE),
+  ('dom-stage-07', 'dom', '07', 'Event Bubbling & Event Delegation', 'Event Bubbling និង Event Delegation', TRUE, 'threejs', 'static', 27, TRUE),
+  ('dom-stage-08', 'dom', '08', 'Forms & Validation', 'ទម្រង់ HTML និងការផ្ទៀងផ្ទាត់', FALSE, 'none', 'static', 28, TRUE),
+  ('dom-stage-09', 'dom', '09', 'Creating & Removing Elements', 'ការបង្កើត និងលុបធាតុ HTML', TRUE, 'threejs', 'static', 29, TRUE),
+  ('dom-stage-10', 'dom', '10', 'Browser Storage', 'ការផ្ទុកទិន្នន័យក្នុង Browser Storage', FALSE, 'none', 'static', 30, TRUE),
+  ('dom-stage-11', 'dom', '11', 'Fetch API & HTTP', 'Fetch API និង HTTP', FALSE, 'none', 'static', 31, TRUE),
+  ('dom-stage-12', 'dom', '12', 'DOM Mini Projects', 'គម្រោងតូចៗជាមួយ DOM', TRUE, 'threejs', 'static', 32, TRUE),
+  ('css-stage-01', 'css', '01', 'CSSOM & CSS Architecture', 'CSSOM និងស្ថាបត្យកម្ម CSS', FALSE, 'none', 'static', 33, TRUE),
+  ('css-stage-02', 'css', '02', 'CSS Selectors & Computed Styles', 'CSS Selectors និង Computed Styles', FALSE, 'none', 'static', 34, TRUE),
+  ('css-stage-03', 'css', '03', 'CSS Variables & Dynamic Styling', 'CSS Variables និងការរចនាថាមវន្ត', FALSE, 'none', 'static', 35, TRUE),
+  ('css-stage-04', 'css', '04', 'Box Model & Layout Geometry', 'Box Model និងធរណីមាត្រប្លង់', TRUE, 'threejs', 'static', 36, TRUE),
+  ('css-stage-05', 'css', '05', '2D Transforms', '2D Transforms', TRUE, 'threejs', 'static', 37, TRUE),
+  ('css-stage-06', 'css', '06', '3D Transforms & Perspective', '3D Transforms និង Perspective', TRUE, 'threejs', 'static', 38, TRUE),
+  ('css-stage-07', 'css', '07', 'CSS Transitions', 'CSS Transitions', TRUE, 'threejs', 'static', 39, TRUE),
+  ('css-stage-08', 'css', '08', 'CSS Keyframe Animations', 'CSS Keyframe Animations', TRUE, 'threejs', 'static', 40, TRUE),
+  ('css-stage-09', 'css', '09', 'JavaScript Animation & requestAnimationFrame', 'JavaScript Animation និង requestAnimationFrame', TRUE, 'threejs', 'static', 41, TRUE),
+  ('css-stage-10', 'css', '10', 'Scroll & Intersection Animations', 'Scroll និង Intersection Animations', FALSE, 'none', 'static', 42, TRUE),
+  ('css-stage-11', 'css', '11', 'SVG, Canvas & Visual Effects', 'SVG, Canvas និង Visual Effects', FALSE, 'none', 'static', 43, TRUE),
+  ('css-stage-12', 'css', '12', 'Interactive Animation Projects', 'គម្រោង Animation អន្តរកម្ម', TRUE, 'threejs', 'static', 44, TRUE),
+  ('three-stage-01', 'threejs', '01', 'Three.js Fundamentals — Scene, Camera, Renderer', 'មូលដ្ឋានគ្រឹះ Three.js — Scene, Camera, Renderer', TRUE, 'threejs', 'static', 45, TRUE),
+  ('three-stage-02', 'threejs', '02', '3D Objects — Mesh, Geometry & Materials', 'វត្ថុ 3D — Mesh, Geometry និង Materials', TRUE, 'threejs', 'static', 46, TRUE),
+  ('three-stage-03', 'threejs', '03', '3D Coordinates — Position, Rotation & Scale', 'កូអរដោនេ 3D — Position, Rotation និង Scale', TRUE, 'threejs', 'static', 47, TRUE),
+  ('three-stage-04', 'threejs', '04', 'Lighting & Shadows', 'ពន្លឺ និងស្រមោល 3D', TRUE, 'threejs', 'static', 48, TRUE),
+  ('three-stage-05', 'threejs', '05', 'Groups & Scene Graph', 'Groups និង Scene Graph', TRUE, 'threejs', 'static', 49, TRUE),
+  ('three-stage-06', 'threejs', '06', 'Cameras & Projection', 'Cameras និង Projection', TRUE, 'threejs', 'static', 50, TRUE),
+  ('three-stage-07', 'threejs', '07', 'Textures & UV Mapping', 'Textures និង UV Mapping', TRUE, 'threejs', 'static', 51, TRUE),
+  ('three-stage-08', 'threejs', '08', 'Custom Geometry & BufferGeometry', 'Custom Geometry និង BufferGeometry', TRUE, 'threejs', 'static', 52, TRUE),
+  ('three-stage-09', 'threejs', '09', 'Animation & AnimationMixer', 'Animation និង AnimationMixer', TRUE, 'threejs', 'static', 53, TRUE),
+  ('three-stage-10', 'threejs', '10', 'Mouse Interaction & Raycasting', 'Mouse Interaction និង Raycasting', TRUE, 'threejs', 'static', 54, TRUE),
+  ('three-stage-11', 'threejs', '11', 'OrbitControls & Camera Navigation', 'OrbitControls និងការបញ្ជាកាមេរ៉ា', TRUE, 'threejs', 'static', 55, TRUE),
+  ('three-stage-12', 'threejs', '12', 'Loading 3D Models — GLTF/GLB', 'ការផ្ទុកម៉ូដែល 3D — GLTF/GLB', TRUE, 'threejs', 'static', 56, TRUE),
+  ('three-stage-13', 'threejs', '13', 'Particles & InstancedMesh', 'Particles និង InstancedMesh', TRUE, 'threejs', 'static', 57, TRUE),
+  ('three-stage-14', 'threejs', '14', 'Post-processing & Visual Effects', 'Post-processing និង Visual Effects', TRUE, 'threejs', 'static', 58, TRUE),
+  ('three-stage-15', 'threejs', '15', 'Complete Interactive 3D Projects', 'គម្រោង 3D អន្តរកម្មពេញលេញ', TRUE, 'threejs', 'static', 59, TRUE)
+ON CONFLICT (id) DO UPDATE SET
+  course_id = EXCLUDED.course_id,
+  stage_number = EXCLUDED.stage_number,
+  title_en = EXCLUDED.title_en,
+  title_km = EXCLUDED.title_km,
+  has_3d = EXCLUDED.has_3d,
+  visualizer_type = EXCLUDED.visualizer_type,
+  sort_order = EXCLUDED.sort_order;
+
+-- 3. Seed All 56 Preserved Practice Challenges (c1..c56) into public.challenges
+INSERT INTO public.challenges (id, course_id, difficulty, title_en, title_km, sort_order, is_published)
+VALUES
+  ('c1', 'core', 'beginner', 'Filter Active 3D Objects', 'ចម្រោះវត្ថុ 3D ដែលកំពុងបង្ហាញ', 1, TRUE),
+  ('c2', 'core', 'beginner', 'Vector3 Position Updater', 'ធ្វើបច្ចុប្បន្នភាពទីតាំង Vector3', 2, TRUE),
+  ('c3', 'core', 'intermediate', 'Keyboard Camera Controller', 'បញ្ជាកាមេរ៉ាតាមក្តារចុច', 3, TRUE),
+  ('c4', 'core', 'beginner', 'Order Total Calculator', 'គណនាតម្លៃសរុបការបញ្ជាទិញ', 4, TRUE),
+  ('c5', 'core', 'beginner', 'Passing Score Pipeline', 'គណនាពិន្ទុជាប់ដោយ Array Pipeline', 5, TRUE),
+  ('c6', 'core', 'intermediate', '3D Scene Catalog Summary', 'សង្ខេបបញ្ជីវត្ថុ 3D Catalog', 6, TRUE),
+  ('c7', 'core', 'beginner', 'Username Formatter', 'រៀបចំទម្រង់ Username', 7, TRUE),
+  ('c8', 'core', 'beginner', 'Text Search', 'ស្វែងរកពាក្យក្នុងអត្ថបទ', 8, TRUE),
+  ('c9', 'core', 'intermediate', 'Product Text Formatter', 'រៀបចំអក្សរស្លាកផលិតផល', 9, TRUE),
+  ('c10', 'core', 'beginner', 'Price Tax & Rounding Calculator', 'គណនាតម្លៃបូកពន្ធ និងបង្គត់លេខ', 10, TRUE),
+  ('c11', 'core', 'beginner', 'Rounding & Math Methods: 2D Distance & Clamp', 'ការបង្គត់ និង Math Methods៖ ចម្ងាយ 2D និង Clamp', 11, TRUE),
+  ('c12', 'core', 'intermediate', 'Number Conversion & Validation: Safe Parser', 'ការបម្លែង និងពិនិត្យលេខ៖ Safe Number Parser', 12, TRUE),
+  ('c13', 'core', 'beginner', 'Birthday Calculator', 'កម្មវិធីគណនាថ្ងៃខួបកំណើតបន្ទាប់', 13, TRUE),
+  ('c14', 'core', 'beginner', 'Countdown Timer Calculator', 'កម្មវិធីគណនា Countdown Timer', 14, TRUE),
+  ('c15', 'core', 'intermediate', 'Date Difference Calculator', 'កម្មវិធីគណនាគម្លាតរវាងកាលបរិច្ឆេទពីរ', 15, TRUE),
+  ('c16', 'core', 'beginner', 'Email Format Validator', 'កម្មវិធីផ្ទៀងផ្ទាត់ទម្រង់អ៊ីមែល', 16, TRUE),
+  ('c17', 'core', 'beginner', 'Hashtag Extractor', 'កម្មវិធីដកស្រង់ Hashtags', 17, TRUE),
+  ('c18', 'core', 'intermediate', 'Phone Number Masker (Capturing Groups)', 'កម្មវិធីបិទបាំងលេខទូរស័ព្ទ (Capturing Groups)', 18, TRUE),
+  ('c19', 'core', 'beginner', 'Convert JavaScript Object to JSON', 'បម្លែង JavaScript Object ទៅជា JSON', 19, TRUE),
+  ('c20', 'core', 'beginner', 'Parse JSON and Access Nested Data', 'អាន JSON និងចូលប្រើទិន្នន័យជាន់គ្នា', 20, TRUE),
+  ('c21', 'core', 'intermediate', 'Save and Load Data with localStorage', 'រក្សាទុក និងអានទិន្នន័យជាមួយ localStorage', 21, TRUE),
+  ('c22', 'core', 'beginner', 'Map-Based Product Inventory', 'ប្រព័ន្ធគ្រប់គ្រងស្តុកទំនិញដោយ Map', 22, TRUE),
+  ('c23', 'core', 'beginner', 'Remove Duplicate Values Using Set', 'លុបតម្លៃស្ទួនដោយប្រើ Set', 23, TRUE),
+  ('c24', 'core', 'intermediate', 'Unique User Tracker', 'កម្មវិធីតាមដានអ្នកប្រើមិនស្ទួន (Set Tracker)', 24, TRUE),
+  ('c25', 'core', 'beginner', 'WeakMap Private Metadata Store', 'ឃ្លាំង Metadata ឯកជនដោយ WeakMap', 25, TRUE),
+  ('c26', 'core', 'beginner', 'WeakSet Object Tracker', 'កម្មវិធីតាមដាន Object ដោយ WeakSet', 26, TRUE),
+  ('c27', 'core', 'intermediate', 'Object Reference Manager (WeakMap + WeakSet)', 'កម្មវិធីគ្រប់គ្រងឯកសារយោង Object (WeakMap + WeakSet)', 27, TRUE),
+  ('c28', 'core', 'beginner', 'Create a Student Class', 'បង្កើត Class សិស្ស (Student Class)', 28, TRUE),
+  ('c29', 'core', 'beginner', 'Build an Inheritance System', 'បង្កើតប្រព័ន្ធបន្តពូជ Class (Inheritance)', 29, TRUE),
+  ('c30', 'core', 'intermediate', 'Private Bank Account Class', 'Class គណនីធនាគារឯកជន (Private Fields #)', 30, TRUE),
+  ('c31', 'core', 'beginner', 'Object Prototype Inspector', 'ឧបករណ៍ពិនិត្យ Prototype របស់ Object', 31, TRUE),
+  ('c32', 'core', 'beginner', 'Create an Object Using Object.create()', 'បង្កើត Object ដោយប្រើ Object.create()', 32, TRUE),
+  ('c33', 'core', 'intermediate', 'Build a Prototype Inheritance System', 'បង្កើតប្រព័ន្ធ Prototype Inheritance', 33, TRUE),
+  ('c34', 'core', 'beginner', 'Build a Proxy with a get Trap', 'បង្កើត Proxy ជាមួយ get Trap', 34, TRUE),
+  ('c35', 'core', 'intermediate', 'Create a Validated Object with Proxy', 'បង្កើត Object មានការផ្ទៀងផ្ទាត់ដោយ Proxy', 35, TRUE),
+  ('c36', 'core', 'intermediate', 'Use Proxy and Reflect Together', 'ប្រើ Proxy និង Reflect រួមគ្នា', 36, TRUE),
+  ('c37', 'core', 'beginner', 'Build a Custom Iterator', 'បង្កើត Custom Iterator', 37, TRUE),
+  ('c38', 'core', 'intermediate', 'Create a Generator Function', 'បង្កើត Generator Function', 38, TRUE),
+  ('c39', 'core', 'intermediate', 'Use Async Iterators', 'ប្រើប្រាស់ Async Iterators', 39, TRUE),
+  ('c40', 'core', 'beginner', 'Understand the Call Stack', 'យល់ដឹងពី Call Stack', 40, TRUE),
+  ('c41', 'core', 'intermediate', 'Microtask vs Task Queue', 'Microtask ទល់នឹង Task Queue', 41, TRUE),
+  ('c42', 'core', 'intermediate', 'Predict the Event Loop Output', 'ទស្សន៍ទាយលទ្ធផល Event Loop', 42, TRUE),
+  ('c43', 'core', 'intermediate', 'Dedicated Worker Communication', 'ការទាក់ទងជាមួយ Dedicated Worker', 43, TRUE),
+  ('c44', 'core', 'intermediate', 'Transferable ArrayBuffer', 'Transferable ArrayBuffer', 44, TRUE),
+  ('c45', 'core', 'advanced', 'Shared Memory and Atomics', 'Shared Memory និង Atomics', 45, TRUE),
+  ('c46', 'dom', 'beginner', 'DOM Query & Safe Text', 'ការជ្រើសរើស DOM និងអត្ថបទសុវត្ថិភាព', 46, TRUE),
+  ('c47', 'dom', 'intermediate', 'Event Delegation Router', 'Event Delegation Router', 47, TRUE),
+  ('c48', 'dom', 'intermediate', 'Safe JSON Storage Helper', 'ឧបករណ៍ JSON Storage សុវត្ថិភាព', 48, TRUE),
+  ('c49', 'css', 'beginner', 'CSS Variable Theme Controller', 'ឧបករណ៍គ្រប់គ្រង CSS Variable Theme', 49, TRUE),
+  ('c50', 'css', 'intermediate', 'Interactive 3D Transform Controller', 'ឧបករណ៍គ្រប់គ្រង 3D Transform អន្តរកម្ម', 50, TRUE),
+  ('c51', 'css', 'intermediate', 'JavaScript Animation Controller', 'ឧបករណ៍គ្រប់គ្រង JavaScript Animation', 51, TRUE),
+  ('c52', 'threejs', 'beginner', 'Create a 3D Scene', 'បង្កើត Scene 3D', 52, TRUE),
+  ('c53', 'threejs', 'beginner', 'Build a Geometry Controller', 'បង្កើត Geometry Controller', 53, TRUE),
+  ('c54', 'threejs', 'intermediate', 'Control a 3D Object with XYZ Coordinates', 'បញ្ជាវត្ថុ 3D ដោយកូអរដោនេ XYZ', 54, TRUE),
+  ('c55', 'threejs', 'intermediate', 'Create a Raycasting Interaction', 'បង្កើត Raycasting Interaction', 55, TRUE),
+  ('c56', 'threejs', 'advanced', 'Build an Interactive 3D Scene', 'បង្កើត Interactive 3D Scene ពេញលេញ', 56, TRUE)
+ON CONFLICT (id) DO UPDATE SET
+  course_id = EXCLUDED.course_id,
+  difficulty = EXCLUDED.difficulty,
+  title_en = EXCLUDED.title_en,
+  title_km = EXCLUDED.title_km,
+  sort_order = EXCLUDED.sort_order;
+
+-- 4. Seed Default Platform Settings (Public Branding + Owner-Only Security Controls)
+INSERT INTO public.platform_settings (key, value, description, is_public, owner_only)
+VALUES
+  ('platform.identity', '{"name": "COOZAI Learning Platform", "owner_display_name": "COOZAI", "default_lang": "en", "supported_langs": ["en", "km"]}'::jsonb, 'Public platform branding and localization metadata.', TRUE, TRUE),
+  ('platform.theme', '{"default_mode": "dark", "dark_background": "#252525", "accent_color": "#ff0000"}'::jsonb, 'Default Modern Dark UI palette for COOZAI Learning Platform.', TRUE, TRUE),
+  ('auth.registration', '{"student_registration_open": true, "admin_registration_public": false, "require_email_verification": true}'::jsonb, 'Public signup policy: open for students, strictly private for admins.', TRUE, TRUE),
+  ('migration.local_storage', '{"enabled": true, "preserve_local_until_confirmed": true, "strategy": "upsert_non_destructive"}'::jsonb, 'Safe localStorage to Supabase migration policy for existing learners.', TRUE, TRUE),
+  ('security.admin_governance', '{"owner_only_admin_creation": true, "max_admins": 10, "audit_logging_enabled": true}'::jsonb, 'Private Owner-only governance policy for admin account management.', FALSE, TRUE)
+ON CONFLICT (key) DO UPDATE SET
+  value = EXCLUDED.value,
+  description = EXCLUDED.description,
+  is_public = EXCLUDED.is_public,
+  owner_only = EXCLUDED.owner_only;
+
+-- 5. Seed Initial Bilingual Public Announcement (Idempotent via deterministic UUID)
+INSERT INTO public.announcements (id, course_id, title_en, title_km, body_en, body_km, audience, priority, is_published, published_at)
+VALUES (
+  '00000000-0000-4000-8000-000000000001'::uuid,
+  NULL,
+  'Welcome to COOZAI Learning Platform',
+  'សូមស្វាគមន៍មកកាន់ COOZAI Learning Platform',
+  'All 59 interactive stages across JavaScript Core, DOM & Browser, CSS & Animation, and Three.js 3D plus 56 practice challenges are ready for you.',
+  'មេរៀនអន្តរកម្មទាំង ៥៩ ដំណាក់កាល (JavaScript Core, DOM & Browser, CSS & Animation, Three.js 3D) និងលំហាត់អនុវត្ត ៥៦ ត្រូវបានរៀបចំរួចរាល់សម្រាប់អ្នក។',
+  'public',
+  'normal',
+  TRUE,
+  NOW()
+)
+ON CONFLICT (id) DO NOTHING;
+```
+
+
+### 4. supabase/tests/001_security_rls_tests.sql
+```sql
+-- ============================================================================
+-- COOZAI Learning Platform — Phase 5.0.2 (Security Re-Audit Hardened)
+-- Automated PostgreSQL / Supabase Security & RLS Test Suite (T01–T09)
+-- ============================================================================
+-- HOW TO RUN:
+--   Option A (Dashboard): Paste into Supabase Dashboard -> SQL Editor -> Run
+--   Option B (psql):      psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/001_security_rls_tests.sql
+--
+-- Executes inside `BEGIN; ... ROLLBACK;` so ZERO test data remains afterward.
+--
+-- COVERAGE:
+--   T01: Public signup trigger forces role = 'student' & account_status = 'active'
+--   T02: Anonymous visitor (anon) allowed public catalog/settings; denied private
+--        tables AND denied executing `private.*` helpers
+--   T03: Active Student CRUD on own enrollments, progress, submissions, bookmarks, notes
+--   T04: Cross-user isolation (Student B cannot read/write Student A's data)
+--   T05: Student privilege escalation blocked (role -> admin/owner, account_status,
+--        security_audit_logs)
+--   T06: Admin permissions & boundaries (can manage courses/announcements & view
+--        analytics; denied private notes, student promotion, self-promotion to owner,
+--        modifying Owner profile/role, owner-only settings, security_audit_logs)
+--   T07: Owner (COOZAI) permissions & single-owner protection (promote student ->
+--        admin, demote admin -> student, update owner-only settings with audit log,
+--        blocked from creating 2nd owner or modifying own owner role via client API)
+--   T08: Safe localStorage migration UPSERT idempotency (no duplicates, no data loss)
+--   T09: Account suspension & disabled-account restrictions enforced at RLS layer
+--        (suspended student blocked from writes & student announcements; disabled
+--        admin immediately loses all Admin RLS privileges; owner cannot self-suspend)
+-- ============================================================================
+
+BEGIN;
+
+DO $$
+DECLARE
+  v_owner_id     UUID := '11111111-1111-4111-8111-111111111111';
+  v_admin_id     UUID := '22222222-2222-4222-8222-222222222222';
+  v_student_a_id UUID := '33333333-3333-4333-8333-333333333333';
+  v_student_b_id UUID := '44444444-4444-4444-8444-444444444444';
+  v_count        INTEGER;
+  v_role         TEXT;
+  v_name         TEXT;
+  v_status       TEXT;
+  v_blocked      BOOLEAN;
+BEGIN
+  -- --------------------------------------------------------------------------
+  -- SETUP: Insert 4 test users into auth.users (triggers handle_new_user)
+  -- --------------------------------------------------------------------------
+  INSERT INTO auth.users (id, email, raw_user_meta_data, aud, role, created_at, updated_at)
+  VALUES
+    (v_owner_id,     'owner.test@coozai.local',     '{"display_name":"COOZAI"}'::jsonb,                     'authenticated', 'authenticated', NOW(), NOW()),
+    (v_admin_id,     'admin.test@coozai.local',     '{"display_name":"Admin One","role":"admin"}'::jsonb,   'authenticated', 'authenticated', NOW(), NOW()),
+    (v_student_a_id, 'studenta.test@coozai.local',  '{"display_name":"Student A","role":"owner"}'::jsonb,   'authenticated', 'authenticated', NOW(), NOW()),
+    (v_student_b_id, 'studentb.test@coozai.local',  '{"display_name":"Student B","role":"admin"}'::jsonb,   'authenticated', 'authenticated', NOW(), NOW());
+
+  -- --------------------------------------------------------------------------
+  -- T01: Public signup trigger forces 'student' role & 'active' status
+  -- --------------------------------------------------------------------------
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_student_a_id;
+  IF v_role <> 'student' THEN
+    RAISE EXCEPTION 'T01 FAILED: Student A malicious metadata was not ignored (got %)', v_role;
+  END IF;
+
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_admin_id;
+  IF v_role <> 'student' THEN
+    RAISE EXCEPTION 'T01 FAILED: Admin signup metadata should start as student (got %)', v_role;
+  END IF;
+
+  -- Bootstrap test Owner & Admin as trusted DB role (postgres) inside rolled-back tx
+  UPDATE public.user_roles SET role = 'admin' WHERE role = 'owner';
+  UPDATE public.user_roles SET role = 'owner' WHERE user_id = v_owner_id;
+  UPDATE public.user_roles SET role = 'admin', assigned_by = v_owner_id WHERE user_id = v_admin_id;
+
+  RAISE NOTICE 'PASS T01: Public registration always assigns active student role.';
+
+  -- --------------------------------------------------------------------------
+  -- T02: Anonymous visitor (anon) access checks
+  -- --------------------------------------------------------------------------
+  SET LOCAL ROLE anon;
+  PERFORM set_config('request.jwt.claims', '{}', true);
+
+  SELECT COUNT(*) INTO v_count FROM public.courses;
+  IF v_count < 4 THEN
+    RAISE EXCEPTION 'T02a FAILED: anon should see at least 4 public courses (got %)', v_count;
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.platform_settings WHERE is_public = FALSE;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T02b FAILED: anon leaked private platform_settings (count=%)', v_count;
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    PERFORM * FROM public.profiles LIMIT 1;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T02c FAILED: anon must be denied SELECT on public.profiles';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    PERFORM * FROM public.user_roles LIMIT 1;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T02d FAILED: anon must be denied SELECT on public.user_roles';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    PERFORM * FROM public.security_audit_logs LIMIT 1;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T02e FAILED: anon must be denied SELECT on public.security_audit_logs';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    PERFORM private.is_owner();
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T02f FAILED: anon must be denied EXECUTE on private.is_owner()';
+  END IF;
+
+  RAISE NOTICE 'PASS T02: Anonymous visitor limited strictly to public catalog/settings.';
+
+  -- --------------------------------------------------------------------------
+  -- T03: Student A CRUD on own private records
+  -- --------------------------------------------------------------------------
+  RESET ROLE;
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_a_id::text, 'role', 'authenticated')::text, true);
+
+  INSERT INTO public.course_enrollments (user_id, course_id, status, progress_percent)
+  VALUES (v_student_a_id, 'core', 'active', 25);
+
+  INSERT INTO public.learning_progress (user_id, course_id, lesson_id, status, completed_at)
+  VALUES (v_student_a_id, 'core', 'stage-01', 'completed', NOW());
+
+  INSERT INTO public.practice_submissions (user_id, challenge_id, course_id, submitted_code, passed)
+  VALUES (v_student_a_id, 'c1', 'core', 'return true;', TRUE);
+
+  INSERT INTO public.bookmarks (user_id, course_id, lesson_id)
+  VALUES (v_student_a_id, 'core', 'stage-01');
+
+  INSERT INTO public.notes (user_id, course_id, lesson_id, content)
+  VALUES (v_student_a_id, 'core', 'stage-01', 'Student A private study note');
+
+  SELECT COUNT(*) INTO v_count FROM public.notes WHERE user_id = v_student_a_id;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'T03 FAILED: Student A could not read own note';
+  END IF;
+
+  RAISE NOTICE 'PASS T03: Student A can CRUD own enrollments, progress, submissions, bookmarks, and notes.';
+
+  -- --------------------------------------------------------------------------
+  -- T04: Cross-user isolation (Student B cannot see or edit Student A's data)
+  -- --------------------------------------------------------------------------
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_b_id::text, 'role', 'authenticated')::text, true);
+
+  SELECT COUNT(*) INTO v_count FROM public.learning_progress WHERE user_id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T04a FAILED: Student B read Student A learning_progress';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.notes WHERE user_id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T04b FAILED: Student B read Student A notes';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.bookmarks WHERE user_id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T04c FAILED: Student B read Student A bookmarks';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.profiles WHERE id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T04d FAILED: Student B read Student A profile';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    INSERT INTO public.notes (user_id, course_id, lesson_id, content)
+    VALUES (v_student_a_id, 'core', 'stage-02', 'Injected note');
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T04e FAILED: Student B inserted note for Student A';
+  END IF;
+
+  RAISE NOTICE 'PASS T04: Cross-user isolation enforced across all private tables.';
+
+  -- --------------------------------------------------------------------------
+  -- T05: Privilege escalation attempts by Student B (ALL MUST FAIL)
+  -- --------------------------------------------------------------------------
+  UPDATE public.user_roles SET role = 'admin' WHERE user_id = v_student_b_id;
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_student_b_id;
+  IF v_role <> 'student' THEN
+    RAISE EXCEPTION 'T05a FAILED: Student escalated self to %', v_role;
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    INSERT INTO public.user_roles (user_id, role) VALUES (v_student_b_id, 'owner');
+  EXCEPTION WHEN insufficient_privilege OR unique_violation THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T05b FAILED: Student inserted owner role';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    UPDATE public.profiles SET account_status = 'suspended' WHERE id = v_student_b_id;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T05c FAILED: Student modified own account_status';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.security_audit_logs;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T05d FAILED: Student read security_audit_logs';
+  END IF;
+
+  RAISE NOTICE 'PASS T05: All student privilege escalation attempts blocked.';
+
+  -- --------------------------------------------------------------------------
+  -- T06: Admin permissions & boundaries
+  -- --------------------------------------------------------------------------
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id::text, 'role', 'authenticated')::text, true);
+
+  INSERT INTO public.announcements (title_en, body_en, audience, is_published, created_by)
+  VALUES ('Admin Test Notice', 'Body text', 'students', TRUE, v_admin_id);
+
+  SELECT COUNT(*) INTO v_count FROM public.learning_progress WHERE user_id = v_student_a_id;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'T06a FAILED: Admin should be able to read student learning_progress analytics';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.notes WHERE user_id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T06b FAILED: Admin leaked student private notes';
+  END IF;
+
+  UPDATE public.user_roles SET role = 'admin' WHERE user_id = v_student_b_id;
+  UPDATE public.user_roles SET role = 'owner' WHERE user_id = v_admin_id;
+  UPDATE public.profiles SET display_name = 'HACKED' WHERE id = v_owner_id;
+  UPDATE public.user_roles SET role = 'student' WHERE user_id = v_owner_id;
+
+  RESET ROLE;
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_student_b_id;
+  IF v_role <> 'student' THEN
+    RAISE EXCEPTION 'T06c FAILED: Admin promoted student to %', v_role;
+  END IF;
+
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_admin_id;
+  IF v_role <> 'admin' THEN
+    RAISE EXCEPTION 'T06f FAILED: Admin escalated self to %', v_role;
+  END IF;
+
+  SELECT display_name INTO v_name FROM public.profiles WHERE id = v_owner_id;
+  IF v_name <> 'COOZAI' THEN
+    RAISE EXCEPTION 'T06g FAILED: Admin modified Owner profile display_name to %', v_name;
+  END IF;
+
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_owner_id;
+  IF v_role <> 'owner' THEN
+    RAISE EXCEPTION 'T06h FAILED: Admin modified Owner role to %', v_role;
+  END IF;
+
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id::text, 'role', 'authenticated')::text, true);
+  v_blocked := FALSE;
+  BEGIN
+    INSERT INTO public.platform_settings (key, value, is_public, owner_only)
+    VALUES ('security.rogue', '{"hack":true}'::jsonb, FALSE, TRUE);
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T06d FAILED: Admin inserted platform_settings';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.security_audit_logs;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T06e FAILED: Admin read security_audit_logs';
+  END IF;
+
+  RAISE NOTICE 'PASS T06: Admin content permissions work and owner-only boundaries hold.';
+
+  -- --------------------------------------------------------------------------
+  -- T07: Owner (COOZAI) permissions & single-owner protection
+  -- --------------------------------------------------------------------------
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id::text, 'role', 'authenticated')::text, true);
+
+  UPDATE public.user_roles SET role = 'admin' WHERE user_id = v_student_b_id;
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_student_b_id;
+  IF v_role <> 'admin' THEN
+    RAISE EXCEPTION 'T07a FAILED: Owner could not promote student to admin';
+  END IF;
+
+  UPDATE public.user_roles SET role = 'student' WHERE user_id = v_student_b_id;
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_student_b_id;
+  IF v_role <> 'student' THEN
+    RAISE EXCEPTION 'T07b FAILED: Owner could not demote admin to student';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    UPDATE public.user_roles SET role = 'owner' WHERE user_id = v_student_b_id;
+  EXCEPTION WHEN insufficient_privilege OR unique_violation THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T07c FAILED: Client API allowed assigning a second owner';
+  END IF;
+
+  UPDATE public.user_roles SET role = 'admin' WHERE user_id = v_owner_id;
+  SELECT role INTO v_role FROM public.user_roles WHERE user_id = v_owner_id;
+  IF v_role <> 'owner' THEN
+    RAISE EXCEPTION 'T07e FAILED: Owner modified own role via client API to %', v_role;
+  END IF;
+
+  UPDATE public.platform_settings
+  SET value = jsonb_set(value, '{max_admins}', '12'::jsonb)
+  WHERE key = 'security.admin_governance';
+
+  SELECT COUNT(*) INTO v_count
+  FROM public.security_audit_logs
+  WHERE action = 'platform_settings.update';
+  IF v_count < 1 THEN
+    RAISE EXCEPTION 'T07f FAILED: Expected platform_settings.update audit log (got %)', v_count;
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.security_audit_logs WHERE action = 'role.updated';
+  IF v_count < 2 THEN
+    RAISE EXCEPTION 'T07d FAILED: Expected >= 2 role.updated audit logs for owner (got %)', v_count;
+  END IF;
+
+  RAISE NOTICE 'PASS T07: Owner (COOZAI) admin management, settings, audit logs, and single-owner guard verified.';
+
+  -- --------------------------------------------------------------------------
+  -- T08: Safe localStorage migration UPSERT idempotency
+  -- --------------------------------------------------------------------------
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_a_id::text, 'role', 'authenticated')::text, true);
+
+  INSERT INTO public.learning_progress (user_id, course_id, lesson_id, status, migrated_from_local, local_migrated_at)
+  VALUES (v_student_a_id, 'core', 'stage-01', 'completed', TRUE, NOW())
+  ON CONFLICT (user_id, lesson_id) DO UPDATE SET
+    migrated_from_local = TRUE,
+    local_migrated_at = COALESCE(public.learning_progress.local_migrated_at, EXCLUDED.local_migrated_at);
+
+  SELECT COUNT(*) INTO v_count
+  FROM public.learning_progress
+  WHERE user_id = v_student_a_id AND lesson_id = 'stage-01';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'T08 FAILED: Duplicate row created during localStorage migration UPSERT';
+  END IF;
+
+  RAISE NOTICE 'PASS T08: Duplicate-safe localStorage migration UPSERT verified.';
+
+  -- --------------------------------------------------------------------------
+  -- T09: Account suspension & disabled-account restrictions at RLS layer
+  -- --------------------------------------------------------------------------
+  -- Owner suspends Student A and disables Admin; Owner cannot self-suspend
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id::text, 'role', 'authenticated')::text, true);
+
+  UPDATE public.profiles SET account_status = 'suspended' WHERE id = v_student_a_id;
+  UPDATE public.profiles SET account_status = 'disabled'  WHERE id = v_admin_id;
+
+  v_blocked := FALSE;
+  BEGIN
+    UPDATE public.profiles SET account_status = 'suspended' WHERE id = v_owner_id;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T09a FAILED: Owner was allowed to suspend own account via client API';
+  END IF;
+
+  -- Suspended Student A can read own profile status, but CANNOT write notes or read student announcements
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_a_id::text, 'role', 'authenticated')::text, true);
+
+  SELECT account_status INTO v_status FROM public.profiles WHERE id = v_student_a_id;
+  IF v_status <> 'suspended' THEN
+    RAISE EXCEPTION 'T09b FAILED: Suspended student could not read own account_status';
+  END IF;
+
+  v_blocked := FALSE;
+  BEGIN
+    INSERT INTO public.notes (user_id, course_id, lesson_id, content)
+    VALUES (v_student_a_id, 'core', 'stage-02', 'Suspended write attempt');
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T09c FAILED: Suspended student inserted a note';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.announcements WHERE audience = 'students';
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T09d FAILED: Suspended student read students-only announcements';
+  END IF;
+
+  -- Disabled Admin immediately loses ALL Admin RLS privileges
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id::text, 'role', 'authenticated')::text, true);
+
+  v_blocked := FALSE;
+  BEGIN
+    INSERT INTO public.announcements (title_en, body_en, audience, is_published, created_by)
+    VALUES ('Disabled Admin Notice', 'Should fail', 'public', TRUE, v_admin_id);
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_blocked := TRUE;
+  END;
+  IF NOT v_blocked THEN
+    RAISE EXCEPTION 'T09e FAILED: Disabled admin created an announcement';
+  END IF;
+
+  SELECT COUNT(*) INTO v_count FROM public.learning_progress WHERE user_id = v_student_a_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'T09f FAILED: Disabled admin still read student learning_progress analytics';
+  END IF;
+
+  RAISE NOTICE 'PASS T09: Account suspension & disabled-account restrictions enforced at RLS layer.';
+END;
+$$;
+
+ROLLBACK;
+```
+
+
+### 5. supabase/tests/run_static_qa.mjs
+```javascript
+/**
+ * COOZAI Learning Platform — Phase 5.0.2 (Security Re-Audit Hardened)
+ * Automated Static SQL, Schema, RLS, Active-Account, Seed & Preservation QA Runner
+ *
+ * Runs locally with Node.js (no PostgreSQL server required).
+ * Live PostgreSQL / RLS execution tests live in: supabase/tests/001_security_rls_tests.sql
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const MIG_001 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/001_initial_schema.sql'), 'utf8');
+const MIG_002 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/002_rls_policies.sql'), 'utf8');
+const MIG_003 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/003_seed_curriculum.sql'), 'utf8');
+const TEST_SQL = fs.readFileSync(path.join(ROOT, 'supabase/tests/001_security_rls_tests.sql'), 'utf8');
+const CONFIG_TOML = fs.readFileSync(path.join(ROOT, 'supabase/config.toml'), 'utf8');
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function assert(name, condition, detail = '') {
+  if (condition) {
+    passed += 1;
+    console.log(`  [PASS] ${name}`);
+  } else {
+    failed += 1;
+    failures.push({ name, detail });
+    console.error(`  [FAIL] ${name}${detail ? ` — ${detail}` : ''}`);
+  }
+}
+
+console.log('=== COOZAI Phase 5.0.2 Security Re-Audit Static QA Suite ===\n');
+
+// 1. Required 10 tables + 3 supporting tables
+const REQUIRED_TABLES = [
+  'profiles',
+  'user_roles',
+  'courses',
+  'lessons',
+  'challenges',
+  'course_enrollments',
+  'learning_progress',
+  'practice_submissions',
+  'bookmarks',
+  'notes',
+  'announcements',
+  'platform_settings',
+  'security_audit_logs'
+];
+
+console.log('1. Schema, FKs & Table Presence (13 tables)');
+for (const tbl of REQUIRED_TABLES) {
+  assert(
+    `Table public.${tbl} defined`,
+    new RegExp(`CREATE TABLE IF NOT EXISTS public\\.${tbl}\\b`).test(MIG_001)
+  );
+  assert(
+    `RLS enabled on public.${tbl}`,
+    new RegExp(`ALTER TABLE public\\.${tbl}\\s+ENABLE ROW LEVEL SECURITY;`).test(MIG_001)
+  );
+}
+assert(
+  'profiles.active_lesson_id has FK to public.lessons(id)',
+  /fk_profiles_active_lesson[\s\S]*FOREIGN KEY \(active_lesson_id\) REFERENCES public\.lessons\(id\)/.test(MIG_001)
+);
+
+// 2. Role security, single-owner protection & active-account enforcement
+console.log('\n2. Role Security, Single-Owner & Active-Account Protection');
+assert(
+  "user_roles enforces CHECK (role IN ('student', 'admin', 'owner'))",
+  /role IN \('student', 'admin', 'owner'\)/.test(MIG_001)
+);
+assert(
+  "Partial unique index enforces single 'owner' account",
+  /CREATE UNIQUE INDEX IF NOT EXISTS idx_user_roles_single_owner[\s\S]*WHERE role = 'owner'/.test(MIG_001)
+);
+assert(
+  "Public signup trigger hardcodes 'student' role",
+  /VALUES \(NEW\.id, 'student', NULL\)/.test(MIG_002)
+);
+assert(
+  'Role mutation trigger blocks non-owner & client owner changes',
+  /guard_user_roles_mutations\(\)/.test(MIG_002) &&
+    /owner role cannot be assigned or modified via client API/.test(MIG_002)
+);
+assert(
+  'Private schema is NOT exposed in supabase/config.toml [api].schemas',
+  /schemas\s*=\s*\["public"\]/.test(CONFIG_TOML) && !/"private"/.test(CONFIG_TOML)
+);
+assert(
+  'anon has NO USAGE on schema private',
+  /REVOKE ALL ON SCHEMA private FROM anon;/.test(MIG_001) &&
+    !/GRANT USAGE ON SCHEMA private TO[^;]*\banon\b/.test(MIG_001)
+);
+assert(
+  'private.is_active_user() enforces account_status = active',
+  /CREATE OR REPLACE FUNCTION private\.is_active_user\(\)[\s\S]*p\.account_status = 'active'/.test(MIG_002)
+);
+assert(
+  'private.is_owner() and is_admin_or_owner() require active account_status',
+  /CREATE OR REPLACE FUNCTION private\.is_owner\(\)[\s\S]*p\.account_status = 'active'/.test(MIG_002) &&
+    /CREATE OR REPLACE FUNCTION private\.is_admin_or_owner\(\)[\s\S]*p\.account_status = 'active'/.test(MIG_002)
+);
+assert(
+  'Owner cannot suspend/disable own account via client API',
+  /owner cannot suspend or disable their own account via client API/.test(MIG_002)
+);
+
+// 3. Hardened SECURITY DEFINER & search_path = '' audit
+console.log('\n3. Hardened Function & SECURITY DEFINER Audit');
+const allFunctions = [
+  ...[...MIG_001.matchAll(/CREATE OR REPLACE FUNCTION\s+([a-zA-Z0-9_.]+)\(([^)]*)\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;/g)].map((m) => ({ file: '001', m })),
+  ...[...MIG_002.matchAll(/CREATE OR REPLACE FUNCTION\s+([a-zA-Z0-9_.]+)\(([^)]*)\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;/g)].map((m) => ({ file: '002', m }))
+];
+assert('Exactly 8 internal functions found across 001 & 002', allFunctions.length === 8, `Found ${allFunctions.length}`);
+for (const { file, m } of allFunctions) {
+  const full = m[0];
+  const fnName = m[1];
+  const params = m[2].trim();
+  const body = m[3];
+  const isSecDef = /\bSECURITY DEFINER\b/.test(full);
+  const src = file === '001' ? MIG_001 : MIG_002;
+  assert(`${fnName} lives in private schema`, fnName.startsWith('private.'));
+  assert(`${fnName} pins SET search_path = ''`, /SET search_path = ''/.test(full));
+  assert(`${fnName} takes zero caller-supplied parameters`, params === '');
+  assert(`${fnName} contains no dynamic EXECUTE SQL`, !/\bEXECUTE\s+['"]/i.test(body));
+  assert(`${fnName} revokes PUBLIC execute`, new RegExp(`REVOKE ALL ON FUNCTION ${fnName.replace('.', '\\.')}\\(\\) FROM PUBLIC;`).test(src));
+  if (isSecDef) {
+    assert(
+      `${fnName} (SECURITY DEFINER) does NOT rely on current_user for caller check`,
+      !/\bcurrent_user\b/.test(body)
+    );
+  }
+}
+const guardProfileFn = allFunctions.find(({ m }) => m[1] === 'private.guard_profile_immutable_fields');
+assert(
+  'guard_profile_immutable_fields runs as SECURITY INVOKER (not SECURITY DEFINER)',
+  Boolean(guardProfileFn) && !/\bSECURITY DEFINER\b/.test(guardProfileFn.m[0])
+);
+
+// 4. Explicit grants & RLS policies
+console.log('\n4. Explicit Grants & Per-Operation RLS Policies');
+assert('REVOKE ALL on public tables precedes explicit grants', /REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated;/.test(MIG_002));
+assert('anon has NO write grants', !/GRANT\s+(INSERT|UPDATE|DELETE|ALL)[\s\S]*TO anon;/.test(MIG_002));
+assert('anon has NO SELECT on profiles or user_roles', !/GRANT SELECT ON public\.(profiles|user_roles)\s+TO anon;/.test(MIG_002));
+assert('authenticated has NO DELETE grant on public.user_roles', /GRANT SELECT, INSERT, UPDATE\s+ON public\.user_roles\s+TO authenticated;/.test(MIG_002));
+assert('security_audit_logs has SELECT-only grant for authenticated', /GRANT SELECT\s+ON public\.security_audit_logs\s+TO authenticated;/.test(MIG_002));
+assert(
+  'challenges_select_public enforces parent course public/published status',
+  /CREATE POLICY challenges_select_public[\s\S]*?FROM public\.courses c[\s\S]*?c\.is_public = TRUE[\s\S]*?c\.is_published = TRUE/.test(MIG_002)
+);
+assert(
+  'announcements_select_public enforces parent course public/published status',
+  /CREATE POLICY announcements_select_public[\s\S]*?course_id IS NULL[\s\S]*?FROM public\.courses c/.test(MIG_002)
+);
+const activePolicyUses = (MIG_002.match(/private\.is_active_user\(\)/g) || []).length;
+assert('Student private-data policies enforce private.is_active_user() (>= 20 checks)', activePolicyUses >= 20, `Found ${activePolicyUses}`);
+const policyCount = (MIG_002.match(/CREATE POLICY /g) || []).length;
+assert('Comprehensive per-operation RLS policies defined (>= 55)', policyCount >= 55, `Found ${policyCount}`);
+
+// 5. SQL syntax hygiene & seed counts
+console.log('\n5. SQL Hygiene & Seed Integrity');
+for (const [label, sql] of [
+  ['001_initial_schema.sql', MIG_001],
+  ['002_rls_policies.sql', MIG_002],
+  ['003_seed_curriculum.sql', MIG_003],
+  ['001_security_rls_tests.sql', TEST_SQL]
+]) {
+  const dollarCount = (sql.match(/\$\$/g) || []).length;
+  assert(`${label} has balanced $$ blocks (${dollarCount})`, dollarCount % 2 === 0);
+  assert(`${label} contains zero Thai characters`, !/[\u0E00-\u0E7F]/.test(sql));
+  assert(`${label} contains no hardcoded secrets or service_role keys`, !/eyJhbGciOiJIUzI1Ni|service_role_key\s*=/i.test(sql));
+}
+
+const courseIds = ['core', 'dom', 'css', 'threejs'];
+for (const cid of courseIds) {
+  assert(`Seed includes course '${cid}'`, MIG_003.includes(`('${cid}', '${cid}', 'track'`));
+}
+const seededLessonMatches = MIG_003.match(/\('(stage|dom-stage|css-stage|three-stage)-\d{2}',/g) || [];
+assert('Seed includes all 59 canonical lessons', seededLessonMatches.length === 59, `Found ${seededLessonMatches.length}`);
+const seededChallengeMatches = MIG_003.match(/\('c\d{1,2}', '(core|dom|css|threejs)',/g) || [];
+assert('Seed includes all 56 challenges (c1..c56)', seededChallengeMatches.length === 56, `Found ${seededChallengeMatches.length}`);
+
+// 6. Security test suite coverage check
+console.log('\n6. Security Test Suite Coverage (001_security_rls_tests.sql)');
+assert('Wrapped in BEGIN; ... ROLLBACK; transaction', /^\s*BEGIN;/m.test(TEST_SQL) && /ROLLBACK;\s*$/m.test(TEST_SQL));
+for (const tag of ['PASS T01', 'PASS T02', 'PASS T03', 'PASS T04', 'PASS T05', 'PASS T06', 'PASS T07', 'PASS T08', 'PASS T09']) {
+  assert(`Test suite covers ${tag}`, TEST_SQL.includes(tag));
+}
+assert('Tests anon denied private.is_owner()', /PERFORM private\.is_owner\(\);/.test(TEST_SQL));
+assert('Tests admin denied modifying owner profile & role', /T06g FAILED/.test(TEST_SQL) && /T06h FAILED/.test(TEST_SQL));
+assert('Tests owner denied modifying own role via client API', /T07e FAILED/.test(TEST_SQL));
+assert('Tests platform_settings.update audit logging', /T07f FAILED/.test(TEST_SQL));
+assert('Tests suspended student & disabled admin RLS blocking', /T09c FAILED/.test(TEST_SQL) && /T09e FAILED/.test(TEST_SQL) && /T09f FAILED/.test(TEST_SQL));
+
+// 7. Existing frontend preservation check
+console.log('\n7. Existing Frontend Preservation Check');
+const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const tracksJs = fs.readFileSync(path.join(ROOT, 'js/data/tracks-registry.js'), 'utf8');
+const threePreviewJs = fs.readFileSync(path.join(ROOT, 'js/three-preview.js'), 'utf8');
+assert('index.html intact and has no leaked Supabase keys', indexHtml.length > 50000 && !/service_role/i.test(indexHtml));
+assert('4 learning tracks preserved in tracks-registry.js', ['core', 'dom', 'css', 'threejs'].every((id) => tracksJs.includes(`id: '${id}'`)));
+assert('Single shared WebGLRenderer preserved in three-preview.js', (threePreviewJs.match(/new\s+\w+\.WebGLRenderer/g) || []).length === 1);
+
+console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
+if (failed > 0) {
+  console.error('\nFailed assertions:', failures);
+  process.exit(1);
+}
+```
